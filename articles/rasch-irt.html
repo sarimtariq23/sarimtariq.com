@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505"><title>The Rasch Model — SARIM.QUANT</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js" onload="window.renderMath=function(el){renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})};renderMath(document.body)"></script>
+
+</head><body><div class="top"></div>
+<header><div class="wrap nav"><a class="brand" href="../index.html">SARIM<b>.</b>QUANT</a>
+<nav class="links"><a href="../index.html#research">Research</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="status">● RESEARCH ARTICLE</div></div></header>
+
+<main class="article">
+<a class="back" href="../index.html">← BACK TO PORTFOLIO</a>
+<div class="eyebrow">RESEARCH ARTICLE / ITEM RESPONSE THEORY</div>
+<h1 class="article-title">The Rasch Model: Measuring What We Cannot Directly Observe</h1>
+<p class="dek">A mathematical introduction to latent ability, item difficulty, logistic response probabilities, likelihood estimation, item information, pairwise ranking, measurement invariance, and the limits of the model.</p>
+<div class="article-meta">MATHEMATICAL FOUNDATIONS · IRT / PSYCHOMETRICS · ILLUSTRATIVE EXAMPLES · ~20 MIN READ</div><nav class="toc"><a href="#measurement">01 The measurement problem</a><br><a href="#model">02 Building the probability model</a><br><a href="#curve">03 Reading the logistic curve</a><br><a href="#example">04 A numerical example</a><br><a href="#logit">05 The logit transformation</a><br><a href="#map">06 The person–item map</a><br><a href="#sufficiency">07 The raw score is all you need</a><br><a href="#estimation">08 Estimating ability from responses</a><br><a href="#information">09 Item information and measurement precision</a><br><a href="#estimator">10 Interactive ability estimator</a><br><a href="#twopl">11 Rasch versus the 2PL model</a><br><a href="#bradley-terry">12 Rasch as logistic regression and Bradley–Terry</a><br><a href="#assumptions">13 Assumptions and model fit</a><br><a href="#explorer">14 Interactive probability explorer</a><br><a href="#finance">15 Why this matters beyond education</a><br><a href="#takeaways">16 Takeaways</a><br></nav>
+
+<h2 id="measurement">01 — The measurement problem</h2>
+<p>Suppose we want to measure a person's mathematical ability. We cannot observe ability directly in the way we observe height or weight. Instead, we observe answers to questions. Some questions are easy, some are difficult, and a person's responses provide indirect evidence about the ability we are trying to measure.</p>
+<p>This is a <em>latent-variable</em> problem. The quantity of interest is hidden; the data we collect are observable outcomes that depend partly on it.</p>
+<figure class="visual">
+<svg viewBox="0 0 820 245" role="img" aria-label="Latent ability leads through the Rasch probability model to observed responses">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#b7f36b" stroke-width="1.2"/></marker></defs>
+<rect x="28" y="66" width="205" height="112" rx="4" fill="#101010" stroke="#4a5a3b"/><text x="130" y="103" text-anchor="middle" fill="#b7f36b" font-size="13" font-family="monospace">LATENT TRAIT</text><text x="130" y="137" text-anchor="middle" fill="#eee" font-size="25" font-family="Georgia">Ability θ</text>
+<path d="M236 122 H330" stroke="#b7f36b" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="340" y="66" width="185" height="112" rx="4" fill="#101010" stroke="#4a5a3b"/><text x="432" y="103" text-anchor="middle" fill="#b7f36b" font-size="13" font-family="monospace">PROBABILITY MODEL</text><text x="432" y="137" text-anchor="middle" fill="#eee" font-size="21" font-family="Georgia">Rasch model</text>
+<path d="M528 122 H620" stroke="#b7f36b" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="630" y="66" width="162" height="112" rx="4" fill="#101010" stroke="#4a5a3b"/><text x="711" y="103" text-anchor="middle" fill="#b7f36b" font-size="13" font-family="monospace">OBSERVATION</text><text x="711" y="137" text-anchor="middle" fill="#eee" font-size="22" font-family="Georgia">0 or 1</text>
+<g fill="#888" font-size="11" font-family="monospace"><text x="130" y="211" text-anchor="middle">NOT OBSERVED DIRECTLY</text><text x="432" y="211" text-anchor="middle">LINKS TRAIT TO RESPONSE</text><text x="711" y="211" text-anchor="middle">CORRECT / INCORRECT</text></g>
+</svg><figcaption>Figure 1. Infer a hidden trait from observable responses through a probability model.</figcaption>
+</figure>
+<p>The Rasch model formalises this idea for binary responses, such as correct/incorrect answers, and places person ability and item difficulty on a common latent scale.</p>
+
+<h2 id="model">02 — Building the probability model</h2>
+<p>Let \(X_{ni}\) represent the response of person \(n\) to item \(i\). A correct response is coded as \(X_{ni}=1\); an incorrect response is coded as \(X_{ni}=0\). We assign two parameters: \(\theta_n\), the ability of person \(n\), and \(b_i\), the difficulty of item \(i\).</p>
+<div class="math-panel">\[
+\Pr(X_{ni}=1\mid\theta_n,b_i)
+=\frac{\exp(\theta_n-b_i)}{1+\exp(\theta_n-b_i)}
+=\frac{1}{1+\exp[-(\theta_n-b_i)]}.
+\]</div>
+<p>The model depends on the <strong>difference</strong> \(\theta_n-b_i\), not the two values separately. If ability is much larger than difficulty, the probability approaches one. If ability is much smaller, it approaches zero.</p>
+<div class="callout"><strong>The key intuition:</strong> an item is not “easy” or “hard” in isolation. Its probability of being answered correctly depends on how its difficulty compares with the person's ability.</div>
+
+<h2 id="curve">03 — Reading the logistic curve</h2>
+<p>The logistic function converts any real-valued ability–difficulty difference into a probability between zero and one. When \(\theta=b\), the difference is zero and the probability is exactly \(0.5\).</p>
+<figure class="visual">
+<svg viewBox="0 0 820 390" role="img" aria-label="Logistic item response curve">
+<g stroke="#303030" stroke-width="1"><line x1="95" y1="55" x2="95" y2="315"/><line x1="95" y1="315" x2="760" y2="315"/><line x1="95" y1="185" x2="760" y2="185" stroke-dasharray="5 5"/><line x1="427" y1="55" x2="427" y2="315" stroke-dasharray="5 5"/><line x1="95" y1="55" x2="760" y2="55" stroke-dasharray="3 6"/></g>
+<g fill="#999" font-size="12" font-family="monospace"><text x="68" y="319">0</text><text x="58" y="189">0.5</text><text x="68" y="59">1</text><text x="95" y="339" text-anchor="middle">−4</text><text x="261" y="339" text-anchor="middle">−2</text><text x="427" y="339" text-anchor="middle">0</text><text x="593" y="339" text-anchor="middle">2</text><text x="760" y="339" text-anchor="middle">4</text><text x="427" y="373" text-anchor="middle">Ability minus difficulty (θ − b)</text><text transform="translate(22 185) rotate(-90)" text-anchor="middle">Probability of correct response</text></g>
+<path d="M95 309 C160 308 202 302 250 285 C315 260 350 224 385 204 C405 193 416 188 427 185 C438 182 449 177 469 166 C504 146 539 110 604 85 C652 68 694 62 760 61" fill="none" stroke="#b7f36b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="427" cy="185" r="6" fill="#b7f36b" stroke="#050505" stroke-width="2"/><text x="445" y="170" fill="#b7f36b" font-size="13" font-family="monospace">θ = b → P = 0.5</text>
+</svg><figcaption>Figure 2. Rasch item characteristic curve. The horizontal axis is the ability–difficulty difference, not ability alone.</figcaption>
+</figure>
+<p>The curve is steepest around \(\theta-b=0\). Items near a person's ability level can therefore be especially informative about that person's location on the scale.</p>
+
+<h2 id="example">04 — A numerical example</h2>
+<p>Suppose an item has difficulty \(b=1\). Consider three people with different ability levels:</p>
+<div class="table-wrap"><table><thead><tr><th>Ability \(\theta\)</th><th>Difference \(\theta-b\)</th><th>Probability correct</th><th>Interpretation</th></tr></thead><tbody>
+<tr><td>\(-1\)</td><td>\(-2\)</td><td>\(0.119\)</td><td>Item is relatively difficult</td></tr><tr><td>\(1\)</td><td>\(0\)</td><td>\(0.500\)</td><td>Ability equals difficulty</td></tr><tr><td>\(3\)</td><td>\(2\)</td><td>\(0.881\)</td><td>Item is relatively easy</td></tr>
+</tbody></table></div>
+<p>These are model probabilities, not guarantees about any single response. A person with ability equal to an item's difficulty can still answer incorrectly.</p>
+
+<h2 id="logit">05 — The logit transformation</h2>
+<p>Let \(P\) denote the probability of a correct response. The odds are \(P/(1-P)\). Under the Rasch model:</p>
+<div class="math-panel">\[\frac{P}{1-P}=\exp(\theta-b).\]</div>
+<p>Taking natural logarithms gives:</p>
+<div class="math-panel">\[\log\left(\frac{P}{1-P}\right)=\theta-b.\]</div>
+<p>The left side is the <strong>logit</strong>. The logistic model is nonlinear in probability space, but linear on the log-odds scale. Ability and item difficulty can therefore be interpreted as additive locations on one measurement scale.</p>
+
+<h2 id="map">06 — The person–item map</h2>
+<p>Because ability and difficulty are expressed on the same scale, we can place people and items on a common line. A person located above an item has an estimated probability of success greater than one half; a person below it has a probability lower than one half.</p>
+<figure class="visual">
+<svg viewBox="0 0 820 330" role="img" aria-label="Person item map with people and item markers on a common latent scale">
+<line x1="410" y1="35" x2="410" y2="292" stroke="#555" stroke-width="2"/><g stroke="#333"><line x1="180" y1="75" x2="640" y2="75"/><line x1="180" y1="145" x2="640" y2="145"/><line x1="180" y1="215" x2="640" y2="215"/><line x1="180" y1="285" x2="640" y2="285"/></g>
+<g fill="#999" font-family="monospace" font-size="12"><text x="410" y="22" text-anchor="middle">HIGHER LATENT LOCATION</text><text x="410" y="319" text-anchor="middle">LOWER LATENT LOCATION</text><text x="410" y="60" text-anchor="middle">+2</text><text x="410" y="130" text-anchor="middle">+1</text><text x="410" y="200" text-anchor="middle">0</text><text x="410" y="270" text-anchor="middle">−1</text></g>
+<g fill="#b7f36b" font-family="monospace" font-size="13"><text x="200" y="47">PERSONS (θ)</text><text x="620" y="47" text-anchor="end">ITEMS (b)</text></g>
+<g fill="#e8e8e8"><circle cx="270" cy="85" r="7"/><circle cx="320" cy="155" r="7"/><circle cx="245" cy="225" r="7"/><circle cx="350" cy="260" r="7"/></g>
+<g fill="#b7f36b"><rect x="540" y="65" width="14" height="14"/><rect x="585" y="135" width="14" height="14"/><rect x="520" y="205" width="14" height="14"/><rect x="570" y="275" width="14" height="14"/></g>
+<g fill="#aaa" font-family="monospace" font-size="11"><text x="290" y="89">P1</text><text x="340" y="159">P2</text><text x="265" y="229">P3</text><text x="370" y="264">P4</text><text x="560" y="77">I1</text><text x="605" y="147">I2</text><text x="540" y="217">I3</text><text x="590" y="287">I4</text></g>
+</svg><figcaption>Figure 3. Schematic person–item map. Dots represent people; squares represent items. Positions are illustrative, not estimated data.</figcaption>
+</figure>
+<p>This map can reveal whether a test is well-targeted. If nearly all items are much easier than the people taking the test, the assessment may provide little information about differences among those people.</p>
+
+<h2 id="sufficiency">07 — The raw score is all you need</h2><p>Here is a remarkable property of the Rasch model. Write the probability of a whole response pattern \(\mathbf{x}_n=(x_{n1},\dots,x_{nI})\) for person \(n\), assuming local independence:</p>
+<div class="math-panel">\[\Pr(\mathbf{x}_n\mid\theta_n,\mathbf b)=\prod_{i=1}^{I}\frac{e^{x_{ni}(\theta_n-b_i)}}{1+e^{\theta_n-b_i}}=\frac{\exp\!\left(\theta_n r_n-\sum_i x_{ni}b_i\right)}{\prod_i\left(1+e^{\theta_n-b_i}\right)},\qquad r_n=\sum_{i=1}^{I}x_{ni}.\]</div>
+<p>The ability \(\theta_n\) touches the data only through the <strong>raw score</strong> \(r_n\), the number of correct answers. In statistical language, \(r_n\) is a <em>sufficient statistic</em> for \(\theta_n\): two people with the same total score receive the same ability estimate, no matter <em>which</em> items they got right.</p>
+<div class="callout"><strong>Why this is special:</strong> sufficiency of the raw score is exactly what the equal-slope restriction buys. In the 2PL model the sufficient statistic becomes the weighted score \(\sum_i a_i x_{ni}\), so the scale depends on the estimated discriminations. The same factorisation lets item difficulties be estimated by <em>conditioning</em> on \(r_n\), which removes \(\theta_n\) from the likelihood altogether (conditional maximum likelihood, Andersen 1970).</div>
+<h2 id="estimation">08 — Estimating ability from responses</h2>
+<p>In real applications, ability and item difficulty are unknown. For one person answering \(I\) items, assuming item parameters are known, the likelihood is:</p>
+<div class="math-panel">\[L(\theta)=\prod_{i=1}^{I}P_i(\theta)^{x_i}[1-P_i(\theta)]^{1-x_i}.\]</div>
+<p>Here \(x_i\) is the observed response, and \(P_i(\theta)\) is the Rasch probability for item \(i\). Taking logarithms turns the product into a sum:</p>
+<div class="math-panel">\[\ell(\theta)=\sum_{i=1}^{I}\left[x_i\log P_i(\theta)+(1-x_i)\log(1-P_i(\theta))\right].\]</div>
+<p>The maximum-likelihood estimate is the value of \(\theta\) that maximises this log-likelihood. A person who answers every item correctly or every item incorrectly can produce an infinite unadjusted maximum-likelihood estimate. Conditional maximum likelihood, marginal maximum likelihood, or Bayesian estimation may be used depending on the design and inferential goal.</p>
+
+
+<h3 style="font:normal 21px var(--serif);margin:30px 0 8px">Deriving the score equation</h3>
+<p>Differentiate one term of the log-likelihood. Since \(P_i'(\theta)=P_i(\theta)\,[1-P_i(\theta)]\) for the logistic function,</p>
+<div class="math-panel">\[\frac{\partial}{\partial\theta}\Big[x_i\log P_i+(1-x_i)\log(1-P_i)\Big]=x_i(1-P_i)-(1-x_i)P_i=x_i-P_i(\theta).\]</div>
+<p>Summing over items gives the <strong>score function</strong> and setting it to zero gives the estimating equation:</p>
+<div class="math-panel">\[\ell'(\theta)=\sum_{i=1}^{I}\big(x_i-P_i(\theta)\big)=0\quad\Longleftrightarrow\quad\sum_{i=1}^{I}P_i(\hat\theta)=r.\]</div>
+<p>This is a beautiful result: the maximum-likelihood ability is the value of \(\theta\) at which the <em>expected</em> score equals the <em>observed</em> score. It also confirms the sufficiency result above, because only \(r\) appears.</p>
+<h3 style="font:normal 21px var(--serif);margin:30px 0 8px">Newton–Raphson</h3>
+<p>The equation has no closed form, so we solve it iteratively. The second derivative is \(\ell''(\theta)=-\sum_i P_i(1-P_i)<0\), so the log-likelihood is strictly concave and has at most one maximum. Newton's method updates</p>
+<div class="math-panel">\[\theta_{k+1}=\theta_k-\frac{\ell'(\theta_k)}{\ell''(\theta_k)}=\theta_k+\frac{\sum_i\big(x_i-P_i(\theta_k)\big)}{\sum_i P_i(\theta_k)\big(1-P_i(\theta_k)\big)}.\]</div>
+<p><strong>Worked example.</strong> Three items with difficulties \(b=(-1,\,0,\,1)\). A person answers the first two correctly and the third incorrectly, so \(r=2\). Start at \(\theta_0=0\):</p>
+<div class="table-wrap"><table><thead><tr><th>Iteration \(k\)</th><th>\(\theta_k\)</th><th>\(\ell'(\theta_k)=r-\sum_iP_i\)</th><th>\(\sum_iP_i(1-P_i)\)</th></tr></thead><tbody>
+<tr><td>\(0\)</td><td>\(0.0000\)</td><td>\(0.5000\)</td><td>\(0.6432\)</td></tr>
+<tr><td>\(1\)</td><td>\(0.7773\)</td><td>\(0.0150\)</td><td>\(0.5864\)</td></tr>
+<tr><td>\(2\)</td><td>\(0.8029\)</td><td>\(0.0000\)</td><td>\(0.5827\)</td></tr>
+</tbody></table></div>
+<p>Convergence takes two steps: \(\hat\theta\approx0.803\). The standard error, from the next section, is \(1/\sqrt{0.5827}\approx1.31\) logits, which is large because three items carry very little information.</p>
+<div class="callout"><strong>Edge case:</strong> if \(r=0\) or \(r=I\), the equation \(\sum_iP_i(\hat\theta)=r\) has no finite solution, because \(\sum_i P_i\) only approaches \(0\) and \(I\) asymptotically. Practical fixes include Warm's weighted likelihood estimator or a Bayesian prior such as \(\theta\sim\mathcal N(0,1)\).</div>
+<h2 id="information">09 — Item information and measurement precision</h2>
+<p>How precisely does an item measure ability? Fisher information answers this. For a single Rasch item, it equals the negative expected second derivative of the log-likelihood:</p>
+<div class="math-panel">\[I_i(\theta)=P_i(\theta)\big[1-P_i(\theta)\big],\qquad I(\theta)=\sum_{i=1}^{I}I_i(\theta),\qquad \operatorname{SE}(\hat\theta)\approx\frac{1}{\sqrt{I(\hat\theta)}}.\]</div>
+<p>Each item's information peaks at \(\theta=b_i\), where it equals \(\tfrac14\), and decays towards zero on both sides. An item far too easy or far too hard for someone tells you almost nothing about them. Test information is additive, so a test measures well wherever its items are concentrated.</p>
+<figure class="visual"><svg id="infoChart" viewBox="0 0 820 360" role="img" aria-label="Item information curves, total test information and standard error"></svg>
+<figcaption>Figure 4. Information for four items with \(b\in\{-1.5,-0.5,0.5,1.5\}\) (thin lines), total test information (thick lime), and standard error \(1/\sqrt{I(\theta)}\) (dashed, right axis). Precision is best in the middle of the item range.</figcaption></figure>
+<p>This idea drives <strong>computerised adaptive testing</strong>: after each answer, re-estimate \(\hat\theta\) and give the item whose difficulty is closest to it, the one with maximum information. With the standard error falling as \(1/\sqrt{\sum_i I_i}\), an adaptive test can reach the same precision with far fewer items than a fixed one.</p>
+<h2 id="estimator">10 — Interactive ability estimator</h2>
+<p>Tick the items a hypothetical person answered correctly. The eight items have known difficulties from \(-2\) to \(+2\). The estimator runs the Newton–Raphson iteration from section 08 live and reports \(\hat\theta\) with its standard error.</p>
+<div class="sim"><div class="kicker">RASCH MODEL / MAXIMUM LIKELIHOOD, LIVE</div>
+<div class="est" id="items"></div>
+<div class="stats"><div><b id="eR">0</b><span>Raw score r</span></div><div><b id="eT">—</b><span>Estimate θ̂</span></div><div><b id="eS">—</b><span>Std. error</span></div><div><b id="eN">—</b><span>Iterations</span></div></div>
+<div class="iter" id="eLog"></div>
+<p class="small" id="eMsg"></p></div>
+<p>Try two experiments. First, get exactly four items right, but choose the four easiest and then the four hardest: \(\hat\theta\) does not change, which is sufficiency in action. Second, move from four to seven correct and watch the standard error grow, because the estimate moves to where the test has fewer informative items.</p>
+<h2 id="twopl">11 — Rasch versus the 2PL model</h2>
+<p>The Rasch model is often described as a one-parameter logistic (1PL) model. Its defining restriction is that items differ in difficulty, but not in their discrimination parameter. The slope of the item response curve is fixed across items on the chosen scale.</p>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Rasch model</th><th>General 2PL model</th></tr></thead><tbody>
+<tr><td>Item difficulty</td><td>Yes, \(b_i\)</td><td>Yes, \(b_i\)</td></tr><tr><td>Item discrimination</td><td>Constrained equal</td><td>Varies by item, \(a_i\)</td></tr><tr><td>Response function</td><td>\(\sigma(\theta-b_i)\)</td><td>\(\sigma(a_i(\theta-b_i))\)</td></tr><tr><td>Interpretation</td><td>Common measurement scale under model fit</td><td>More flexible item response slopes</td></tr>
+</tbody></table></div>
+<p>The 2PL model can fit a wider range of item behaviours, but additional flexibility changes the measurement properties and introduces more parameters. The Rasch restriction is part of its measurement claim and should be evaluated rather than assumed.</p>
+
+<h2 id="bradley-terry">12 — Rasch as logistic regression and Bradley–Terry</h2>
+<p><strong>Rasch is a logistic regression.</strong> Stack every person–item response as one row. Create a dummy variable for each person and each item. Then the Rasch model is ordinary logistic regression with these fixed effects:</p>
+<div class="math-panel">\[\operatorname{logit}\Pr(X_{ni}=1)=\sum_{m}\theta_m\,\mathbb 1[m=n]-\sum_{j}b_j\,\mathbb 1[j=i].\]</div>
+<p>One constraint, such as \(\sum_i b_i=0\), fixes the origin, since adding a constant to every \(\theta\) and \(b\) leaves the model unchanged. There is a catch: the number of person parameters grows with the sample, so joint maximum likelihood gives inconsistent item estimates when tests are short. This is the <em>incidental parameters problem</em> (Neyman and Scott, 1948). With two items, joint ML difficulty differences converge to twice their true value, and this is why conditional and marginal likelihood exist.</p>
+<p><strong>Rasch is Bradley–Terry.</strong> The Bradley–Terry model for paired comparisons says that object \(i\) beats object \(j\) with probability</p>
+<div class="math-panel">\[\Pr(i\succ j)=\frac{e^{\beta_i}}{e^{\beta_i}+e^{\beta_j}}=\sigma(\beta_i-\beta_j),\qquad\sigma(z)=\frac{1}{1+e^{-z}}.\]</div>
+<p>Compare this with \(\Pr(X_{ni}=1)=\sigma(\theta_n-b_i)\). A Rasch response is a contest between a person and an item. Bradley–Terry is the same mathematics when both sides of the contest come from one population. Elo chess ratings are an online, stochastic-gradient version of the same model.</p>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Contest</th><th>Probability</th><th>Typical use</th></tr></thead><tbody>
+<tr><td>Rasch</td><td>Person \(n\) vs item \(i\)</td><td>\(\sigma(\theta_n-b_i)\)</td><td>Tests, surveys, ratings</td></tr>
+<tr><td>Bradley–Terry</td><td>Object \(i\) vs object \(j\)</td><td>\(\sigma(\beta_i-\beta_j)\)</td><td>Sports, preferences, rankings</td></tr>
+<tr><td>Elo</td><td>Player vs player, sequential</td><td>\(\sigma\big((R_i-R_j)\ln 10/400\big)\)</td><td>Online rating updates</td></tr>
+<tr><td>Logistic regression</td><td>Features vs outcome</td><td>\(\sigma(\mathbf x^\top\boldsymbol\beta)\)</td><td>General binary prediction</td></tr>
+</tbody></table></div>
+<h3 style="font:normal 21px var(--serif);margin:30px 0 8px">A quant application: ranking from pairwise outcomes</h3>
+<p>Suppose that each week, for many pairs of stocks \((i,j)\) in the same sector, we record which one had the higher risk-adjusted return. Fitting Bradley–Terry yields a latent "strength" \(\beta_i\) per stock on a common logit scale. This is a neat way to build a <strong>cross-sectional ranking</strong>, and it handles unbalanced comparisons, such as stocks that only trade on some days, more gracefully than raw average returns. The same set-up can rank fund managers, analysts' forecast accuracy, or model variants in a research tournament.</p>
+<div class="callout"><strong>Reality check:</strong> unlike item difficulties, financial "strengths" drift over time, and pairwise outcomes are cross-correlated through common factors, which violates local independence. A credible version would use rolling windows or a dynamic, state-space \(\beta_{i,t}\), would remove market and sector factors before forming pairs, and would test any ranking signal out of sample, net of transaction costs. It is a measurement tool, not an edge by itself.</div>
+<h2 id="assumptions">13 — Assumptions and model fit</h2>
+<ul><li><strong>Unidimensionality:</strong> responses are driven primarily by one latent trait.</li><li><strong>Local independence:</strong> conditional on ability, item responses are independent.</li><li><strong>Monotonicity:</strong> the probability of a correct response increases with ability.</li><li><strong>Invariant item parameters:</strong> item difficulty should not shift systematically across relevant groups or conditions, subject to model fit and study design.</li></ul>
+<p>For example, two questions that share a passage may remain statistically dependent even after controlling for ability. A test that unintentionally measures both algebra and reading comprehension may not be adequately unidimensional.</p>
+
+<h2 id="explorer">14 — Interactive probability explorer</h2>
+<p>Move the sliders to see how the probability changes as ability and difficulty move relative to each other.</p>
+<div class="sim"><div class="kicker">RASCH MODEL / LIVE CALCULATION</div>
+<label for="theta">Person ability \(\theta\) <output id="thetaVal">0.0</output></label><input id="theta" type="range" min="-3" max="3" step="0.1" value="0">
+<label for="difficulty">Item difficulty \(b\) <output id="difficultyVal">0.0</output></label><input id="difficulty" type="range" min="-3" max="3" step="0.1" value="0">
+<div class="prob" id="prob">50.0%</div><div class="small">PROBABILITY OF A CORRECT RESPONSE UNDER THE RASCH MODEL</div>
+<div class="meter"><div id="meterFill"></div></div><p id="interpretation" class="small">Ability equals difficulty: the model assigns a 50% chance of a correct response.</p></div>
+
+<h2 id="finance">15 — Why this matters beyond education</h2>
+<p>The Rasch model is a measurement model, not a trading strategy. Its broader intellectual appeal is the idea that observable outcomes can be connected to hidden quantities through a clearly specified probabilistic mechanism.</p>
+<p>In finance, researchers also work with latent concepts: market regimes, liquidity conditions, investor sentiment, or unobserved risk states. Those problems generally require models tailored to financial data, but the same disciplined questions apply: what is the latent quantity, which observations provide information about it, what assumptions connect the two, and how can we test whether the resulting scale is stable and useful?</p>
+
+<h2 id="takeaways">16 — Takeaways</h2>
+<div class="takeaways">
+<div><strong>01</strong><span>Ability and item difficulty sit on one shared logit scale, and only the difference \(\theta-b\) matters.</span></div>
+<div><strong>02</strong><span>The raw score \(r\) is a sufficient statistic for \(\theta\), a property that is unique to the equal-slope model.</span></div>
+<div><strong>03</strong><span>The MLE solves \(\sum_iP_i(\hat\theta)=r\). Newton–Raphson converges fast because \(\ell(\theta)\) is concave.</span></div>
+<div><strong>04</strong><span>Information \(P(1-P)\) peaks at \(\theta=b\), and \(\operatorname{SE}\approx1/\sqrt{I(\theta)}\) guides test design.</span></div>
+<div><strong>05</strong><span>Rasch is logistic regression with fixed effects, and the same \(\sigma(\cdot-\cdot)\) form as Bradley–Terry and Elo.</span></div>
+<div><strong>06</strong><span>Assumptions such as unidimensionality, local independence and invariance must be tested, especially in finance.</span></div>
+</div>
+<h2 id="refs">References for further study</h2>
+<ol class="references"><li>Rasch, G. (1960). <em>Probabilistic Models for Some Intelligence and Attainment Tests.</em> Danish Institute for Educational Research.</li><li>Andersen, E. B. (1970). Asymptotic properties of conditional maximum-likelihood estimators. <em>Journal of the Royal Statistical Society B</em>, 32(2), 283–301.</li><li>Bradley, R. A., &amp; Terry, M. E. (1952). Rank analysis of incomplete block designs I. <em>Biometrika</em>, 39(3/4), 324–345.</li><li>Neyman, J., &amp; Scott, E. L. (1948). Consistent estimates based on partially consistent observations. <em>Econometrica</em>, 16(1), 1–32.</li><li>Warm, T. A. (1989). Weighted likelihood estimation of ability in item response theory. <em>Psychometrika</em>, 54(3), 427–450.</li><li>Wright, B. D., &amp; Stone, M. H. (1979). <em>Best Test Design.</em> MESA Press.</li><li>Bond, T. G., Yan, Z., &amp; Heene, M. (2020). <em>Applying the Rasch Model: Fundamental Measurement in the Human Sciences.</em> Routledge.</li><li>Embretson, S. E., &amp; Reise, S. P. (2000). <em>Item Response Theory for Psychologists.</em> Lawrence Erlbaum Associates.</li></ol>
+<p class="small">Educational introduction. Diagrams and numerical examples are illustrative; they are not empirical estimates or claims of model fit.</p>
+<a class="back" href="../index.html">← RETURN TO PORTFOLIO</a>
+</main>
+<footer><div class="wrap footrow"><span>© 2026 SARIM.QUANT</span><span>ITEM RESPONSE THEORY / RASCH MODEL</span></div></footer>
+<script>
+const sig=z=>1/(1+Math.exp(-z));
+// explorer
+const theta=document.getElementById('theta'),difficulty=document.getElementById('difficulty');
+function updateRasch(){const t=Number(theta.value),b=Number(difficulty.value),p=sig(t-b);
+ thetaVal.textContent=t.toFixed(1);difficultyVal.textContent=b.toFixed(1);prob.textContent=(100*p).toFixed(1)+'%';meterFill.style.width=(100*p)+'%';
+ interpretation.textContent=Math.abs(t-b)<1e-9?'Ability equals difficulty: the model assigns a 50% chance of a correct response.':t>b?'Ability is above item difficulty: the model assigns a probability greater than 50%.':'Ability is below item difficulty: the model assigns a probability below 50%.';}
+theta.addEventListener('input',updateRasch);difficulty.addEventListener('input',updateRasch);updateRasch();
+// information chart
+(function(){const svg=document.getElementById('infoChart'),bs=[-1.5,-.5,.5,1.5],x0=80,x1=740,y0=300,y1=40;
+ const X=t=>x0+(t+4)/8*(x1-x0),YI=v=>y0-v/1.0*(y0-y1),YS=v=>y0-v/4*(y0-y1);let h='';
+ h+=`<g stroke="#303030"><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}"/><line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}"/><line x1="${x1}" y1="${y1}" x2="${x1}" y2="${y0}"/></g>`;
+ h+='<g fill="#999" font-size="12" font-family="monospace">';for(let t=-4;t<=4;t+=2)h+=`<text x="${X(t)}" y="${y0+20}" text-anchor="middle">${t}</text>`;
+ for(const v of[0,.5,1])h+=`<text x="${x0-10}" y="${YI(v)+4}" text-anchor="end">${v}</text>`;for(const v of[0,2,4])h+=`<text x="${x1+10}" y="${YS(v)+4}">${v}</text>`;
+ h+=`<text x="${(x0+x1)/2}" y="${y0+45}" text-anchor="middle">Ability θ</text><text transform="translate(28 170) rotate(-90)" text-anchor="middle">Information</text><text transform="translate(800 170) rotate(90)" text-anchor="middle">Standard error</text></g>`;
+ const path=f=>{let d='';for(let t=-4;t<=4.001;t+=.05){const [x,y]=f(t);d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+ for(const b of bs)h+=`<path d="${path(t=>{const p=sig(t-b);return[X(t),YI(p*(1-p))]})}" fill="none" stroke="#5d7444" stroke-width="1.5"/>`;
+ const tot=t=>bs.reduce((s,b)=>{const p=sig(t-b);return s+p*(1-p)},0);
+ h+=`<path d="${path(t=>[X(t),YI(tot(t))])}" fill="none" stroke="#b7f36b" stroke-width="3.5"/>`;
+ h+=`<path d="${path(t=>[X(t),YS(Math.min(4,1/Math.sqrt(tot(t))))])}" fill="none" stroke="#eee" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+ h+=`<text x="${X(0)}" y="${YI(tot(0))-10}" text-anchor="middle" fill="#b7f36b" font-size="12" font-family="monospace">TEST INFORMATION</text>`;
+ svg.innerHTML=h;})();
+// estimator
+(function(){const bs=[-2,-1.5,-1,-.5,.5,1,1.5,2],box=document.getElementById('items');
+ bs.forEach((b,i)=>{box.insertAdjacentHTML('beforeend',`<label><input type="checkbox" data-i="${i}" ${i<5?'checked':''}> Item ${i+1} <span class="small">b=${b>0?'+':''}${b}</span></label>`)});
+ function run(){const x=[...box.querySelectorAll('input')].map(c=>c.checked?1:0),r=x.reduce((a,b)=>a+b,0);eR.textContent=r;
+  if(r===0||r===bs.length){eT.textContent=r?'+∞':'−∞';eS.textContent='—';eN.textContent='—';eLog.textContent='';eMsg.textContent='Perfect or zero score: the likelihood keeps rising forever, so no finite MLE exists. Use a prior or weighted likelihood.';return}
+  let t=0,log='k   theta     score     info\n';let k=0;
+  for(;k<30;k++){const P=bs.map(b=>sig(t-b)),g=r-P.reduce((a,b)=>a+b,0),I=P.reduce((a,p)=>a+p*(1-p),0);
+   log+=`${k}`.padEnd(4)+t.toFixed(4).padStart(7)+g.toFixed(4).padStart(10)+I.toFixed(4).padStart(9)+'\n';if(Math.abs(g)<1e-8)break;t+=g/I;}
+  const I=bs.reduce((a,b)=>{const p=sig(t-b);return a+p*(1-p)},0);
+  eT.textContent=(t>=0?'+':'')+t.toFixed(3);eS.textContent=(1/Math.sqrt(I)).toFixed(3);eN.textContent=k;eLog.textContent=log;
+  eMsg.textContent=`Expected score at θ̂ equals the observed score r = ${r}. Only r matters, not which items were correct.`;}
+ box.addEventListener('change',run);run();})();
+</script></body></html>
+
