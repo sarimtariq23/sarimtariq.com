@@ -112,7 +112,7 @@ nav .in{gap:0;justify-content:space-between}nav .brand{display:none}nav a{font-s
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}h1::after{animation:none}.btn{transition:none}}
 
 /* theme switcher (preview only) */
-#looks{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:8;display:flex;gap:4px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;padding:5px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#looks{position:fixed;width:max-content;left:50%;bottom:12px;transform:translateX(-50%);z-index:8;display:flex;gap:4px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;padding:5px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #looks button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border:0;border-radius:99px;background:none;color:var(--text)}
 #looks button[aria-pressed=true]{background:var(--blue);color:var(--on)}
 #looks s{width:26px;height:26px;border-radius:50%;border:2px solid var(--line)}
