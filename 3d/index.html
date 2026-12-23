@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sarim Tariq</title>
+<meta name="claude:search" content="Interactive 3D personal portfolio of a quantitative finance student. An ASCII probability surface forms out of noise, projects hang from a chain as glass charms that swing and open, and a 3D study can be explored with a small robot: filter lab, Galton board, Rubik's cube, whiteboard, day and night lights. Dark navy with pale blue type.">
+<meta name="description" content="Sarim Tariq: quantitative research on noisy markets, in an interactive 3D portfolio.">
+<meta name="theme-color" content="#0a0f1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+
+<header id="intro">
+  <canvas id="surface" aria-hidden="true"></canvas>
+  <div class="title">
+    <h1>Sarim Tariq</h1>
+    <a href="#about">[ scroll to enter ]</a>
+  </div>
+</header>
+
+<nav aria-label="Main"><div class="in">
+  <a class="brand" href="#intro">Sarim <i>Tariq</i></a>
+  <a href="#about">About</a><a href="#projects">Projects</a><a href="#path">Path</a><a href="#room">Room</a><a href="#contact">Contact</a>
+</div></nav>
+
+<main>
+<section id="about">
+  <canvas class="cube tr" aria-hidden="true"></canvas>
+  <h2>Hi, I'm Sarim. <span class="dim">I look for</span> structure <span class="dim">in</span> <i>noisy markets.</i></h2>
+  <p>I study Accounting and Finance at LUMS with a minor in Computer Science. When I needed tick data for the Pakistan Stock Exchange, I built my own collector.</p>
+  <canvas class="cube bl" aria-hidden="true"></canvas>
+</section>
+
+<section id="projects" class="dots">
+  <h2>Selected <i>projects.</i></h2>
+  <p class="sub" id="chainHint">Swing them with your cursor. Click one to open it.</p>
+  <div id="chain" hidden><div class="track"><canvas></canvas></div></div>
+  <div class="grid wrap" id="cards"></div>
+</section>
+
+<section id="path" class="wrap">
+  <h2>Where I've <i>been.</i></h2>
+  <div class="jobs">
+    <div><span>Now</span><div><h3>Independent PSX research</h3><p>Tick data pipeline and cost-aware backtests.</p></div></div>
+    <div><span>Now</span><div><h3>CFA program</h3><p>Investment foundations.</p></div></div>
+    <div><span>2026</span><div><h3>Legal and compliance support, <i>Halan Microfinance Bank</i></h3></div></div>
+    <div><span>2026</span><div><h3>Audit intern, <i>Grant Thornton Anjum Rahman</i></h3></div></div>
+    <div><span>2026</span><div><h3>Analytics, part-time, <i>US-based soccer analytics firm</i></h3></div></div>
+  </div>
+  <ul class="tags"><li>Python<li>Linear algebra<li>Probability and statistics<li>Optimisation<li>Time series<li>Econometrics<li>Machine learning<li>Signal processing<li>Market microstructure<li>Manim</ul>
+</section>
+
+<section id="room" class="dots">
+  <h2>Come into my <i>study.</i></h2>
+  <p class="sub">Drag to look around, walk the robot, and tap anything with a glowing dot.</p>
+  <div class="win wrap">
+    <div class="stage" id="stage">
+      <canvas id="rcanvas" tabindex="0" aria-label="3D study. Drag to rotate, arrow keys to walk the robot. The buttons below open each object."></canvas>
+      <div class="over" id="rover">Building the room…</div>
+      <div id="rtip" hidden></div>
+      <aside id="panel" hidden aria-live="polite"><button class="x" id="pclose" aria-label="Close">×</button><div id="pbody"></div></aside>
+    </div>
+    <div class="ctrl">
+      <div class="seg" id="views"></div>
+      <button id="night" aria-pressed="true">Night</button>
+      <div class="pad" aria-label="Walk"><button data-m="u" aria-label="Walk up">↑</button><button data-m="l" aria-label="Walk left">←</button><button data-m="d" aria-label="Walk down">↓</button><button data-m="r" aria-label="Walk right">→</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <h2>Let's find some <i>structure.</i></h2>
+  <p>Open to research conversations, collaborations, and thoughtful feedback.</p>
+  <a class="btn" href="https://github.com/sarimtariq23">GitHub ↗</a>
+</section>
+</main>
+<footer class="wrap"><span>Sarim Tariq</span><span>© 2026</span></footer>
+
+<dialog id="view" aria-labelledby="vtitle">
+  <div class="vin">
+    <div class="vstage"><canvas id="vcanvas" aria-hidden="true"></canvas><p>Drag to spin</p></div>
+    <article id="vcard"></article>
+  </div>
+  <button class="x" id="vclose" aria-label="Close">×</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
