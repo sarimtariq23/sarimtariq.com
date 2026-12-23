@@ -1,6 +1,7 @@
 // The study: a cutaway 3D room with a robot to walk and objects to use.
 import * as THREE from 'three';
 import { std, box, cyl, ball, at, makeCube } from './parts.js';
+import { T, onTheme } from './theme.js';
 import { EQUATIONS } from './board.js';
 
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -99,7 +100,7 @@ export function start() {
   anim.push(t => leds.forEach((m, i) => { m.emissiveIntensity = Math.sin(t * (3 + i % 5) + i * 2.3) > 0 ? 2.4 : .15; })); spot('rack', 'PSX collector', rack, [-3.3, 1.9, 3.4]);
 
   // rug, table, cube, tea
-  const rugT = tex(512, 512, (g, w) => { for (let i = 0; i < 9; i++) { g.fillStyle = ['#17294f', '#b3cfec', '#1f3a70', '#eef3fa', '#8b2f3a', '#1f3a70', '#ffb46a', '#17294f', '#b3cfec'][i]; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = (250 - i * 27) * (k % 2 ? .9 : 1); g.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); } g.fill(); } });
+  const rugT = tex(512, 512, (g, w, h, C = T.room.rug) => { for (let i = 0; i < 9; i++) { g.fillStyle = C[i]; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = (250 - i * 27) * (k % 2 ? .9 : 1); g.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); } g.fill(); } });
   const rug = at(new THREE.Mesh(new THREE.CircleGeometry(2.1, 64), std('#fff', { map: rugT, roughness: 1 })), 1, .012, 1.2, scene); rug.rotation.x = -Math.PI / 2;
   const table = grp(1.6, 0, 1.5); at(cyl(.85, .85, .08, wood, 48), 0, .82, 0, table); at(cyl(.07, .1, .8, wood2), 0, .4, 0, table); at(cyl(.45, .5, .05, wood2, 32), 0, .03, 0, table); solid(1.6, 1.5, .6, .6);
   const cube = makeCube(.72); at(cube.group, -.12, 1.28, -.1, table); cube.group.rotation.y = .5; let bob = 0;
@@ -127,9 +128,9 @@ export function start() {
   // light
   const hemi = new THREE.HemisphereLight('#cfe2ff', '#6b4a35', 1), sun = new THREE.DirectionalLight('#fff', 1); sun.position.set(5, 9, 5); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, far: 25 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 5; scene.add(hemi, sun);
   const lp = at(new THREE.PointLight('#ffad60', 1, 11, 1.6), 3.4, 2.5, -2.1, scene), sl = at(new THREE.PointLight('#8dbdff', 1, 5, 1.6), 1.75, 1.9, -2.7, scene), fl = at(new THREE.PointLight('#ffbf85', 1, 9, 1.7), -1.6, 3.2, 2, scene);
-  let night = 1, nT = 1; const sunN = new THREE.Color('#8fb0ff'), sunD = new THREE.Color('#fff0d6');
+  let night = 1, nT = 1, booted = false; const sunN = new THREE.Color('#8fb0ff'), sunD = new THREE.Color('#fff0d6');
   function light() { hemi.intensity = lerp(1.9, .62, night); sun.intensity = lerp(3, .75, night); sun.color.lerpColors(sunD, sunN, night); lp.intensity = lerp(0, 26, night); sl.intensity = lerp(0, 9, night); fl.intensity = lerp(0, 14, night); lampM.emissiveIntensity = lerp(.05, 1.7, night); scene.background.lerpColors(bgD, bgN, night); }
-  const setNight = v => { nT = v; redraw(skyT, v); $('#night').textContent = v ? 'Night' : 'Day'; $('#night').setAttribute('aria-pressed', !!v); if (!on) kick(); };
+  const setNight = v => { nT = v; redraw(skyT, v); $('#night').textContent = v ? 'Night' : 'Day'; $('#night').setAttribute('aria-pressed', !!v); if (!on && booted) kick(); };
   $('#night').onclick = () => setNight(1 - nT); light();
   scene.traverse(o => { if (o.isMesh && o !== rug && o !== balls && o.material !== pane) { o.castShadow = o.material !== lampM; o.receiveShadow = true; } });
 
@@ -158,7 +159,7 @@ export function start() {
     if (k === 'cube') { $('#scr').onclick = () => { if (!cube.busy()) cube.scramble(12); }; $('#slv').onclick = () => cube.solve(); }
   }
   function lab() {
-    const c = $('#lab'), s = $('#alpha'), d = Math.min(devicePixelRatio, 2), draw = () => { const a = s.value / 100, w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d'); c.width = w * d; c.height = h * d; g.scale(d, d); plot(g, w, h, noisy, '#4a6695', 1.2); g.setLineDash([5, 5]); plot(g, w, h, truth, '#ffb46a', 2); g.setLineDash([]); plot(g, w, h, ema(a), '#eaf4ff', 2.4); g.font = '13px "Space Grotesk",sans-serif'; [['Price', '#7f9ccb'], ['True signal', '#ffb46a'], ['Filter', '#eaf4ff']].forEach(([n, k], i) => { g.fillStyle = k; g.fillText(n, 4 + [0, 48, 130][i], h - 4); }); $('#av').textContent = a.toFixed(2); $('#err').textContent = rmse(a).toFixed(3); };
+    const c = $('#lab'), s = $('#alpha'), d = Math.min(devicePixelRatio, 2), draw = () => { const ink = T.css, a = s.value / 100, w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d'); c.width = w * d; c.height = h * d; g.scale(d, d); plot(g, w, h, noisy, ink.dim, 1); g.setLineDash([5, 5]); plot(g, w, h, truth, T.warm, 2); g.setLineDash([]); plot(g, w, h, ema(a), ink.text, 2.4); g.font = '13px "Space Grotesk",sans-serif'; [['Price', ink.muted], ['True signal', T.warm], ['Filter', ink.text]].forEach(([n, k], i) => { g.fillStyle = k; g.fillText(n, 4 + [0, 48, 130][i], h - 4); }); $('#av').textContent = a.toFixed(2); $('#err').textContent = rmse(a).toFixed(3); };
     s.oninput = draw; draw(); $('#best').onclick = () => { let b = 1; for (let i = 1; i <= 70; i++) if (rmse(i / 100) < rmse(b / 100)) b = i; s.value = b; draw(); };
   }
   function use(k) {
@@ -192,7 +193,8 @@ export function start() {
     for (const id in spots) { const m = spots[id].m, a = active === 'room'; m.visible = a; m.scale.setScalar((narrow ? .5 : .34) * (1 + (still ? 0 : .16 * Math.sin(t * 3 + m.position.x))) * (hov === id ? 1.4 : 1)); }
     R.render(scene, cam); requestAnimationFrame(frame);
   }
-  let shift = 0; function kick() { on = true; last = performance.now() / 1000; requestAnimationFrame(frame); }
+  let shift = 0; booted = true; function kick() { on = true; last = performance.now() / 1000; requestAnimationFrame(frame); }
+  onTheme(t => { const c = t.room; wall.color.set(c.wall); trim.color.set(c.trim); wood.color.set(c.wood); wood2.color.set(c.wood2); blue.color.set(c.soft); bgN.set(c.night); bgD.set(c.day); redraw(rugT, c.rug); light(); if ((t.light ? 0 : 1) !== nT) setNight(1 - nT); if ($('#lab')) lab(); });
   use('room'); size(); $('#rover').hidden = true;
   new IntersectionObserver(e => { const s = e[e.length - 1].isIntersecting; if (s && !on) kick(); else on = s; }).observe(stage);
 }

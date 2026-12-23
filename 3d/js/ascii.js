@@ -1,6 +1,6 @@
 // ASCII scenes on 2D canvases. Points are splatted into a character grid with a depth buffer.
 const RAMP = ' .`:-=+*cx#%@';
-const COL = ['#40587f', '#6f8fbd', '#b3cfec', '#ffffff'];
+import { T, onTheme } from './theme.js';
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -20,7 +20,7 @@ function grid(cv, cols, rows, fs) {
     draw() {
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cols * cw, rows * fs); g.font = font; g.textBaseline = 'top';
       for (let b = 0; b < 4; b++) {
-        g.fillStyle = COL[b];
+        g.fillStyle = T.ascii[b];
         for (let y = 0; y < rows; y++) {
           let s = '', any = false;
           for (let x = 0; x < cols; x++) {
@@ -37,7 +37,7 @@ function grid(cv, cols, rows, fs) {
 function loop(cv, frame) {
   let on = false, last = 0;
   const tick = now => { if (!on) return; if (now - last > 30) { last = now; frame(now); } requestAnimationFrame(tick); };
-  if (still) { const draw = () => frame(1e5); draw(); addEventListener('resize', draw); return; }
+  if (still) { const draw = () => frame(1e5); draw(); addEventListener('resize', draw); onTheme(draw); return; }
   new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(tick); } else on = v; }).observe(cv);
 }
 

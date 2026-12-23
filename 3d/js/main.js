@@ -1,7 +1,10 @@
 import { surface, cube, sea } from './ascii.js';
 import { PROJECTS, cardHTML } from './projects.js';
 
+import { initTheme } from './theme.js';
+
 const $ = s => document.querySelector(s);
+initTheme();
 surface($('#surface'));
 document.querySelectorAll('.cube').forEach((c, i) => cube(c, i));
 sea($('#sea'));

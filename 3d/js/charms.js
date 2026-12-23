@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { std, box, cyl, ball, at, makeCube } from './parts.js';
+import { T, onTheme } from './theme.js';
 import { PROJECTS, cardHTML } from './projects.js';
 
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const blue = '#7fb2ee', warm = '#ff9a3d';
-const glow = (c, i = .5) => std(c, { emissive: c, emissiveIntensity: i, roughness: .4 });
+const blue = 'main', warm = 'warm', tinted = { main: new Set(), warm: new Set() };
+const glow = (c, i = .5) => { const m = std(T[c], { emissive: T[c], emissiveIntensity: i, roughness: .4 }); tinted[c].add(m); return m; };
 const UP = new THREE.Vector3(0, 1, 0);
 function rod(a, b, r, mat) { const m = cyl(r, r, 1, mat, 10); setRod(m, a, b); return m; }
 function setRod(m, a, b) { const d = b.clone().sub(a), l = d.length() || .001; m.position.copy(a).addScaledVector(d, .5); m.scale.y = l; m.quaternion.setFromUnitVectors(UP, d.divideScalar(l)); }
@@ -14,7 +15,7 @@ const tube = (fn, r, mat, n = 60) => new THREE.Mesh(new THREE.TubeGeometry(new T
 
 const MODELS = [
   g => { // candlesticks that keep trading
-    const c = Array.from({ length: 7 }, (_, i) => { const up = [1, 1, 0, 1, 0, 1, 1][i], m = up ? std('#9cc6f5', { emissive: '#4f86d6', emissiveIntensity: .5 }) : std('#3a6fc4'); const x = (i - 3) * .2; return { b: at(box(.13, 1, .13, m, .02), x, 0, 0, g), w: at(cyl(.014, .014, 1, m, 6), x, 0, 0, g), i }; });
+    const c = Array.from({ length: 7 }, (_, i) => { const up = [1, 1, 0, 1, 0, 1, 1][i], m = up ? glow(blue, .35) : glow(warm, .25); const x = (i - 3) * .2; return { b: at(box(.13, 1, .13, m, .02), x, 0, 0, g), w: at(cyl(.014, .014, 1, m, 6), x, 0, 0, g), i }; });
     return t => c.forEach(({ b, w, i }) => { const h = .24 + .2 * Math.abs(Math.sin(t * .9 + i * 1.7)), y = -.25 + i * .085 + .1 * Math.sin(t * .8 + i); b.scale.y = h; w.scale.y = h + .3; b.position.y = w.position.y = y; });
   },
   g => { // a rough path and the smooth filter running through it
@@ -48,13 +49,15 @@ const MODELS = [
     return t => { const dt = Math.min(.05, Math.max(0, t - last)); last = t; if (!c.busy()) c.history.length < 8 ? c.scramble(8) : c.solve(); c.update(dt, 1.6); }; },
 ];
 
-const chrome = std('#cfdced', { metalness: 1, roughness: .22 });
+const chrome = std('#cfdced', { metalness: 1, roughness: .22 }), rims = new Set();
+onTheme(t => { chrome.color.set(t.metal); for (const k in tinted) tinted[k].forEach(m => { m.color.set(t[k]); m.emissive.set(t[k]); }); rims.forEach(tintRim); });
+function tintRim(r) { r.uniforms.c.value.set(T.rim); r.blending = T.light ? THREE.NormalBlending : THREE.AdditiveBlending; r.needsUpdate = true; }
 function charm(i) { // hangs from its own origin
   const g = new THREE.Group(), inner = new THREE.Group(), R = 1.12;
   const glass = new THREE.MeshPhysicalMaterial({ color: '#a9c9f0', transparent: true, opacity: .13, roughness: .04, clearcoat: 1, depthWrite: false });
-  const rim = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: .55 } },
+  const rim = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: .55 }, c: { value: new THREE.Color() } },
     vertexShader: 'varying float f;void main(){vec3 n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);f=pow(1.-abs(dot(n,normalize(-p.xyz))),2.6);gl_Position=projectionMatrix*p;}',
-    fragmentShader: 'varying float f;uniform float k;void main(){gl_FragColor=vec4(.70,.81,.93,f*k);}' });
+    fragmentShader: 'varying float f;uniform float k;uniform vec3 c;void main(){gl_FragColor=vec4(c,f*k);\n#include <colorspace_fragment>\n}' }); rims.add(rim); tintRim(rim);
   const cy = -R - .75; const orb = at(ball(R, glass, 40), 0, cy, 0, g); at(ball(R * 1.005, rim, 40), 0, cy, 0, g); orb.userData.i = i;
   at(cyl(.2, .27, .2, chrome), 0, cy + R + .03, 0, g);
   const ring = at(new THREE.Mesh(new THREE.TorusGeometry(.15, .035, 10, 28), chrome), 0, cy + R + .25, 0, g); ring.rotation.y = .5;
@@ -139,7 +142,7 @@ function open(i) {
     cv.onpointermove = e => { if (!d) return; V.vy = (e.clientX - d[0]) * .55; V.pitch = THREE.MathUtils.clamp(V.pitch + (e.clientY - d[1]) * .008, -.9, .9); d = [e.clientX, e.clientY]; };
     document.querySelector('#vclose').onclick = () => modal.close();
   }
-  if (V.c) V.scene.remove(V.c.g); V.c = charm(cur); V.scene.add(V.c.g); V.a = still ? 0 : -.6; V.w = 0; V.pitch = 0; V.yaw = 0; V.vy = 0; V.c.inner.scale.setScalar(1.22);
+  if (V.c) { V.scene.remove(V.c.g); rims.delete(V.c.rim); } V.c = charm(cur); V.scene.add(V.c.g); V.a = still ? 0 : -.6; V.w = 0; V.pitch = 0; V.yaw = 0; V.vy = 0; V.c.inner.scale.setScalar(1.22);
   if (fresh) { V.last = performance.now(); requestAnimationFrame(spin); }
 }
 function spin(now) {
