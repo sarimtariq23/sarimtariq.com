@@ -4,59 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The collector, by Sarim Tariq</title>
-<meta name="claude:search" content="A 3D scrolling article about a program that records the Pakistan Stock Exchange every trading day. Tens of thousands of blocks form a funnel, a day of trading, a ring of voting towers, a wall with missing volume and an archive you fly through. Scroll to read, and move the slider in each chapter to change the scene.">
+<meta name="claude:search" content="A long 3D article about a program that records the Pakistan Stock Exchange every trading day. The text rolls over a live scene of thousands of blocks: a funnel, a day of trading, voting towers, a wall with missing volume and an archive you fly through. Scroll to read, tap the raised words to change the scene, press the text to make it ripple, and move the slider in each chapter.">
 <meta name="theme-color" content="#021114">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <style>
-:root{color-scheme:dark;--ui:#c9fff0;--bg:#021114}
+:root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{background:#021114}
-body{margin:0;color:var(--ui);font:500 18px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#c9fff0;font:500 18px/1.62 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button,a{font:inherit;color:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;touch-action:pan-y;cursor:grab}
 #gl:active{cursor:grabbing}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 
-.hud{position:fixed;z-index:6;font-size:15px}
-.hud .c{background:var(--bg);padding:5px 10px;transition:background .4s,color .4s}
+/* the frame around the article: only this part changes colour with the chapter */
+#frame{--ui:#c9fff0;--bg:#021114;color:var(--ui)}
+.hud{position:fixed;z-index:6;font-size:15px;line-height:1.45}
+.hud{transition:transform .35s cubic-bezier(.3,.7,.2,1)}.away .hud:not(:focus-within){transform:translateY(-80px)}
+.hud .c{background:var(--bg);padding:5px 10px}
 .tl{left:20px;top:16px;font-weight:800;font-size:17px;letter-spacing:-.02em;min-height:44px;display:flex;align-items:center}
 .tr{right:20px;top:16px;display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
 #count{min-height:44px;display:flex;align-items:center}
-.ruler{display:flex;background:var(--bg);padding:0 4px;transition:background .4s}.ruler button{width:16px;height:44px;display:grid;place-items:center}
-.ruler button::before{content:"";width:2px;height:12px;background:currentColor;opacity:.45;transition:height .4s,opacity .4s}
+.ruler{display:flex;background:var(--bg);padding:0 4px}.ruler button{width:16px;height:44px;display:grid;place-items:center}
+.ruler button::before{content:"";width:2px;height:12px;background:currentColor;opacity:.45}
 .ruler button[aria-current=true]::before{height:28px;opacity:1}
-
-#title{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;mix-blend-mode:difference;color:#fff;overflow:hidden}
-#title div{font-weight:850;font-size:100px;line-height:.84;letter-spacing:-.045em;text-transform:uppercase;font-stretch:88%}
-#title .ln{display:block;white-space:nowrap}
-#title .ch{display:inline-block;will-change:transform,opacity}
-#under{position:fixed;z-index:3;left:20px;right:20px;top:60%;text-align:center;pointer-events:none;transition:opacity .35s}
+#under{position:fixed;z-index:3;left:20px;right:20px;top:60%;text-align:center;pointer-events:none;transition:opacity .35s,visibility 0s}
 #under p{margin:0 auto;max-width:30ch;text-wrap:balance;font-size:clamp(17px,1.5vw,21px);line-height:1.75;font-weight:600}
 #under p span{background:var(--bg);padding:4px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .cta{display:inline-flex;align-items:center;pointer-events:auto;margin-top:16px;min-height:48px;padding:0 24px;background:var(--ui);color:var(--bg);font-weight:800;transition:transform .25s}
 .cta:hover{transform:scale(1.06)}
-.out{opacity:0!important;visibility:hidden;transition:opacity .35s,visibility 0s .35s!important}.out *{pointer-events:none!important}
+#under.out{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 
-/* the article scrolls over the scene; empty space lets touches through to the blocks */
 main{position:relative;z-index:4;pointer-events:none;overflow-x:clip}
-section{padding-bottom:28svh}
-.beat{height:120svh}
-.card,.dock{pointer-events:auto;background:var(--ui);color:var(--bg);width:min(460px,calc(100% - 40px));margin-inline:6vw auto}
-.r .card,.r .dock{margin-inline:auto 6vw}
-.card{padding:26px 28px;margin-bottom:18svh;transform-origin:50% 100%;will-change:transform}
-.card p{margin:0 0 14px}.card p:last-child{margin:0}
-.card h3{font-weight:850;font-size:clamp(28px,2.7vw,38px);line-height:.95;letter-spacing:-.04em;margin:0 0 14px;text-wrap:balance}
-.card .n{display:block;font-weight:850;font-size:clamp(50px,5.4vw,76px);line-height:.95;letter-spacing:-.055em;margin-bottom:10px;font-variant-numeric:tabular-nums}
-.card .m{position:relative;display:block;overflow-x:auto;overflow-y:hidden;padding:4px 0 8px;font-size:19px}
-.card code{font:600 .9em ui-monospace,Menlo,Consolas,monospace}
-.card .go{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--bg);color:var(--ui);font-weight:800;margin-top:4px}
-.play{height:155svh;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:18svh}
-.dock{position:sticky;bottom:20px;padding:16px 20px 14px;font-size:16px;line-height:1.35}
+section{padding-bottom:40svh;color:var(--ui)}
+.beat{height:100svh}
+.page{display:flow-root;pointer-events:auto;touch-action:pan-y pinch-zoom;width:min(600px,calc(100% - 44px));margin-inline:7vw auto}
+.r .page{margin-inline:auto 7vw}
+.ready .page{content-visibility:auto;contain-intrinsic-height:auto var(--h);overflow-clip-margin:90px}
+.page>*{margin:0 0 1.15em;transition:opacity .45s}
+.page .lead{font-size:clamp(25px,2.5vw,34px);line-height:1.16;letter-spacing:-.025em;word-spacing:.03em;font-weight:750;text-wrap:pretty;margin-bottom:.95em}
+.page h3{font-weight:850;font-size:clamp(29px,3vw,42px);line-height:.98;letter-spacing:-.04em;word-spacing:.08em;margin:1.5em 0 .5em;text-wrap:balance}
+.page .q{font-weight:850;font-size:clamp(46px,6.4vw,86px);line-height:.88;letter-spacing:-.05em;font-stretch:88%;text-transform:uppercase;word-spacing:.16em;margin:.75em 0;text-wrap:balance;text-shadow:1px 1px 0 var(--e),2px 2px 0 var(--e),3px 3px 0 var(--e),4px 4px 0 var(--e),5px 5px 0 var(--e),6px 6px 0 var(--e)}
+section{--e:color-mix(in srgb,var(--ui) 48%,var(--bg))}
+.page .m,.page pre{touch-action:auto}
+.page .m{position:relative;overflow-x:auto;overflow-y:hidden;padding:4px 0 6px;font-size:20px}
+.page .katex{position:relative}
+.page pre{background:var(--ui);color:var(--bg);padding:18px 20px;overflow-x:auto;font:500 14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.page code{font:600 .88em ui-monospace,Menlo,Consolas,monospace}
+.page .go{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--ui);color:var(--bg);font-weight:800}
+.page>:first-child{margin-top:0}.page>:last-child{margin-bottom:0}
+.wd{display:inline-block}
+.wd.up{--d:color-mix(in srgb,var(--ui) 30%,var(--bg));text-shadow:.8px .8px 0 var(--d),1.6px 1.6px 0 var(--d)}.q .wd.up{text-shadow:inherit}
+/* words you can press: raised keys that change the scene behind them */
+.w{display:inline;font-weight:750;line-height:1.2;background:var(--ui);color:var(--bg);padding:.08em .42em .1em;margin:0 .22em 0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:1px 1px 0 var(--e),2px 2px 0 var(--e),3px 3px 0 var(--e),4px 4px 0 var(--e);position:relative;transition:translate .12s,box-shadow .12s}
+.w:active,.w.on{translate:4px 4px;box-shadow:none}
+.page.peek>*{opacity:.08}.page.peek>.here{opacity:1}
+
+/* the page is a drum: every paragraph rolls up into place and rolls away at the top. Runs without the main thread. */
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+.page>*{animation:drum linear both;animation-timeline:view()}
+.page>.q{animation-name:drumbig;transform-style:preserve-3d;view-timeline:--q}
+.q .wd{--z:140px;animation:depth linear both;animation-timeline:--q}.q .wd:nth-child(even){--z:-130px}.q .wd:nth-child(3n){--z:50px}}}
+@keyframes drum{0%{transform:perspective(800px) translate3d(0,30px,-120px) rotateX(-52deg)}24%,80%{transform:perspective(800px) translate3d(0,0,0) rotateX(0)}100%{transform:perspective(800px) translate3d(0,-30px,-120px) rotateX(52deg)}}
+@keyframes depth{0%,100%{translate:0 0 var(--z)}40%,66%{translate:0 0 0}}
+@keyframes drumbig{0%{transform:perspective(700px) translate3d(0,60px,-420px) rotateX(-70deg) rotateY(14deg)}40%,66%{transform:perspective(700px) translate3d(0,0,0) rotateX(0) rotateY(0)}100%{transform:perspective(700px) translate3d(0,-40px,-420px) rotateX(70deg) rotateY(-14deg)}}
+
+.play{height:90svh;display:flex;flex-direction:column;justify-content:flex-end;margin-block:8svh}
+.dock{pointer-events:auto;background:var(--ui);color:var(--bg);width:min(460px,calc(100% - 40px));margin-inline:7vw auto;position:sticky;bottom:20px;padding:16px 20px 14px;font-size:16px;line-height:1.35}
+.r .dock{margin-inline:auto 7vw}
 .dock label{font-weight:800;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .dock output{font-weight:850;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dock input{width:100%;height:44px;margin:0;accent-color:var(--bg);touch-action:pan-y;cursor:pointer}
@@ -64,89 +83,202 @@ section{padding-bottom:28svh}
 
 #toc{position:fixed;inset:0;z-index:5;background:#ece7dc;color:#141414;overflow-y:auto;clip-path:inset(100% 0 0 0);visibility:hidden;transition:clip-path .8s cubic-bezier(.7,0,.15,1),visibility 0s .8s;padding:92px 20px 60px}
 #toc.on{clip-path:inset(0);visibility:visible;transition:clip-path .8s cubic-bezier(.7,0,.15,1)}
-#toc button{display:block;width:100%;text-align:left;border-top:2px solid #141414;padding:12px 0;font-weight:850;font-size:clamp(26px,min(5vw,6.6svh),64px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase;transition:background .25s,padding .25s}
-#toc button:hover{background:#ff4a1c;padding-inline:12px}
+#toc button{display:block;width:100%;text-align:left;border-top:2px solid #141414;padding:12px 0;font-weight:850;font-size:clamp(26px,min(5vw,6.6svh),64px);line-height:.95;letter-spacing:-.045em;word-spacing:.12em;text-transform:uppercase}
+#toc button:hover{background:#ff4a1c}
 #load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#021114;color:#c9fff0;font-weight:850;font-size:clamp(64px,16vw,240px);letter-spacing:-.05em;font-variant-numeric:tabular-nums;transition:opacity .7s,visibility .7s}
 #load.off{opacity:0;visibility:hidden}
 
 /* no WebGL: a plain readable article */
-.flat .hud,.flat #title,.flat #under,.flat #load,.flat #gl,.flat #toc,.flat .play{display:none}
-.flat .beat{height:auto}.flat section{padding:32px 0}.flat .card{margin:0 auto;transform:none!important}
-.flat .sr{position:static;width:auto;height:auto;clip-path:none;padding:0 20px;max-width:500px;margin:0 auto 12px}
+.flat .hud,.flat #under,.flat #load,.flat #gl,.flat #toc,.flat .play{display:none}
+.flat .beat{height:auto}.flat section{padding:40px 0;background:var(--bg)}.flat .page,.flat .r .page{margin:0 auto}
+.flat .sr{position:static;width:min(600px,calc(100% - 44px));height:auto;clip-path:none;margin:0 auto 20px;font-size:44px;line-height:1}
 @media(max-width:760px){
-body{font-size:17px}
 .tl{left:16px}.tr{right:16px}.ruler{display:none}
-#title div{font-stretch:78%}
-.card,.dock,.r .card,.r .dock{width:auto;margin-inline:12px}
-.card{padding:20px}.dock{bottom:12px;padding:12px 16px 10px}
+.page,.r .page{margin-inline:22px;width:auto}.page .q{font-stretch:78%}
+.dock,.r .dock{width:auto;margin-inline:12px;bottom:12px;padding:12px 16px 10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<div id="title" aria-hidden="true"><div></div></div>
+<div id="frame">
 <div id="under" aria-hidden="true"><p><span></span></p><button class="cta" tabindex="-1">Start reading</button></div>
 <div class="hud tl"><a class="c" href="../" id="home">← Sarim Tariq</a></div>
 <div class="hud tr"><button id="count" aria-label="Chapters" aria-expanded="false"><span class="c">1 / 8</span></button><div class="ruler"></div></div>
+</div>
 <div id="toc" aria-label="Chapters"></div>
 
 <main>
 <section id="start">
   <div class="beat"><h1 class="sr">The collector: recording the Pakistan Stock Exchange, every trading day</h1></div>
-  <div class="card"><p>Every trading day, minutes after the Pakistan Stock Exchange closes, a small program wakes up. It gathers the day's trades, the bid and ask quotes, the futures and 17 indices. It files them under the right date and goes back to sleep.</p><p>I designed it, and I run it, because I could not find a free history of this data anywhere.</p></div>
+  <div class="page">
+    <p class="lead">At 15:50 on a weekday, the Pakistan Stock Exchange goes quiet. Minutes later, a small program I designed starts asking questions.</p>
+    <p>What did each stock trade at, moment by moment? What were buyers bidding, and what were sellers asking? Where did the futures go? What did the 17 indices do? It asks about 620 stocks and 300 futures contracts, one at a time. It writes down the answers, checks them against each other, and stops until the next trading day.</p>
+    <p>I study accounting and finance, with a minor in computer science, and I want to do quantitative research on this market. That needs tick data: a record of the prices and quotes through the day, not one closing number at the end of it. I could not find a free history of that for Pakistan anywhere, so I started recording my own.</p>
+    <p>The first full day was 8 September 2026. In 17.3 minutes and 1,893 requests, the collector brought back this:</p>
+    <p class="q">1,377,618 rows</p>
+    <p>The scene behind these words is that first run. Every tick pours down the funnel and into one box. Press <button class="w" data-v=".5">halfway</button> or <button class="w" data-v="1">finished</button> to see it fill, or move the slider when you reach it. All the raised words in this article work like that. They change what is behind them.</p>
+    <p>The plain words are loose too. Press a paragraph, or slide a finger along a line, and they lift off the page.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><span class="n">1,377,618</span><p>rows on the first full day, 8 September 2026. That took 1,893 requests and 17.3 minutes.</p><p>Most of them, 1,135,402, are quotes. Another 217,211 are trades, and 25,005 are index levels.</p></div>
+  <div class="page">
+    <h3>What is in the box</h3>
+    <p>Quotes, mostly. Of those rows, 1,135,402 are bids and asks, 217,211 are trades, and 25,005 are index levels. That is about five quotes for every trade.</p>
+    <p>It is tempting to be impressed by a number like that. But roughly 85% of the quotes are repeats: the same bid and the same ask, sent again. That was my first lesson from this project. A large file and a lot of information are two different things.</p>
+    <p>The rest of this article is about the other lessons. Most of them came from the ways it quietly went wrong.</p>
+  </div>
 </section>
 
 <section id="tomorrow" class="r">
   <div class="beat"><h2 class="sr">Gone tomorrow</h2></div>
-  <div class="card"><h3>The exchange only shows today</h3><p>Ask its public portal for last Tuesday and you still get the current session. I tried nineteen variations of the request. Every one of them came back with the same day.</p></div>
+  <div class="page">
+    <p class="lead">You would expect a stock exchange to keep yesterday on its website. It does, until today begins.</p>
+    <p>The exchange's public portal draws a chart for every stock, and behind each chart is a list of times, prices and volumes. My first hope was that the list would accept a date. I would ask for last Tuesday, then the Tuesday before, and work my way back through the years.</p>
+    <p>I tried nineteen variations of that request. A date, a range, a different name for the same page. All nineteen came back with the same thing, byte for byte: the current session.</p>
+    <p>In the scene, each strip is one stock and time runs from left to right. The dark bars are <button class="w" data-v="0">yesterday</button>. Now let the next morning begin and move on to <button class="w" data-v=".5">midday</button>, then to <button class="w" data-v="1">the close</button>.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><h3>So somebody has to be there</h3><p>The history exists only if it is recorded while it is on the screen. A day of quotes I miss is a day I cannot go back for.</p></div>
+  <div class="page">
+    <h3>How a day disappears</h3>
+    <p>Each stock keeps showing its old day until the first trade of the new one. Then the old day is replaced. A busy stock loses yesterday moments after the open. A quiet one can go on showing an old session for days, or for much longer.</p>
+    <p>Two things follow from that. The first is simple. This history exists only if somebody writes it down while it is still on the screen.</p>
+    <p class="q">Miss a day and it is gone</p>
+    <p>The second is less obvious. If a quiet stock can show an old session, then anything I collect might be older than it looks. That turns out to be a trap, and I come back to it in chapter four.</p>
+  </div>
 </section>
 
 <section id="visit">
   <div class="beat"><h2 class="sr">One visit a day</h2></div>
-  <div class="card"><h3>I nearly built the wrong thing</h3><p>My first plan was a machine that never sleeps, listening to a hundred stocks for six months.</p><p>Then I noticed that both of my sources, a brokerage feed and the exchange portal, answer every request with the whole session so far, and keep it up after the close.</p></div>
+  <div class="page">
+    <p class="lead">My first plan was a machine that never sleeps.</p>
+    <p>It would stay connected to the market for six months, listening to about a hundred stocks and writing down each tick as it arrived. That is how most people picture data collection. It also means paying for a server, and trusting a connection not to drop. Every time it does drop, there is a hole in the data that nothing can fill.</p>
+    <p>Then I looked more closely at my two sources, a brokerage's public feed and the exchange portal. Ask either of them about a stock at noon and you do not get the latest tick. You get everything since the open. Ask after the close and you get the whole day, and it stays there for a while.</p>
+    <p>So nobody has to listen all day. Somebody has to turn up once, at the right time.</p>
+    <p>What is the right time? Try a visit at <button class="w" data-v=".184">11:00</button> and see how much of the day has not happened yet. Then try <button class="w" data-v=".786">15:55</button>. Then be late, and arrive at <button class="w" data-v=".985">17:30</button>.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><h3>One appointment, no server</h3><p>A single job starts within minutes of 15:50, or 16:50 on Fridays. It runs on a borrowed cloud machine, so my laptop stays closed.</p><p>It asks for about 620 stocks and 300 futures contracts one at a time, pausing a quarter of a second between requests. It is finished in under an hour.</p></div>
+  <div class="page">
+    <h3>Too early, too late</h3>
+    <p>The official close is 15:30, but the last trades land at 15:49:59, in a short window after it. Arrive before that and the end of the day is missing. Arrive much later and you are trusting the feed to still be there. In November, twice, it was not.</p>
+    <p>Today an outside timer starts the job within minutes of 15:50. On Fridays, when trading stops for prayers and finishes later, it starts at 16:50. The job runs on a borrowed cloud machine that exists for about an hour and is then thrown away. My laptop can be switched off.</p>
+    <p>It makes about 3,500 requests, never two at once, and waits a quarter of a second between them. It could go faster. But these are other people's servers, and I would like to stay welcome.</p>
+  </div>
 </section>
 
 <section id="vote" class="r">
   <div class="beat"><h2 class="sr">What day is it?</h2></div>
-  <div class="card"><h3>A time without a date</h3><p>The brokerage feed stamps each tick with something like 10:42:07. It never says which day.</p><p>If the program trusted its own clock, a public holiday would be saved as a trading day full of old prices.</p></div>
+  <div class="page">
+    <p class="lead">It sounds like a silly question. Get it wrong, and everything you collect is wrong with it.</p>
+    <p>The brokerage feed stamps each tick with a time, such as 10:42:07. It never sends a date. If the program runs on a public holiday, the feed politely hands over the previous session, and nothing in the data says so.</p>
+    <p>The obvious fix is to use the computer's clock. That is exactly how the mistake happens. On a holiday Monday the clock says Monday, the data is Friday's, and Friday gets filed a second time under a day that never traded. Every study built on the archive would then include a day that did not happen.</p>
+    <p>The exchange portal does send full timestamps. So before collecting anything, the program asks ten stocks there which day they last traded. Five are among the most active that day and five are blue chips, so one group having a strange day cannot decide the matter alone.</p>
+    <p>The ten towers are those ten stocks. With <button class="w" data-v=".2">eight agreeing</button>, the date is safe. With <button class="w" data-v=".5">five agreeing</button>, watch what happens.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><h3>So ten stocks vote</h3><p>Five are the day's most active and five are blue chips. Each one carries real timestamps from the exchange. The winning date must satisfy</p><span class="m" data-tex="\dfrac{\text{votes for the winner}}{\text{valid votes}}\;\ge\;0.6"></span><p>with at least three valid votes. If it falls short, the program saves nothing. I would rather lose a day than mislabel one.</p></div>
+  <div class="page">
+    <h3>The rule</h3>
+    <p>There must be at least three valid votes, the winning date must be within five days of today, and it must satisfy</p>
+    <p class="m" data-tex="\dfrac{\text{votes for the winner}}{\text{valid votes}}\;\ge\;0.6"></p>
+    <p>Simplified, the heart of it is only a few lines:</p>
+<pre>votes = Counter(dates)
+day, n = votes.most_common(1)[0]
+share = n / len(dates)
+
+if len(dates) &lt; 3 or share &lt; 0.6:
+    stop("no agreement")</pre>
+    <p>Stopping means saving nothing at all. It is a harsh rule, and I chose it on purpose. A missing day is easy to see in an archive. A mislabelled one is almost impossible to find.</p>
+    <p class="q">Better a lost day than a wrong one</p>
+    <h3>Why not trust one good stock?</h3>
+    <p>Because stocks get stuck. When Engro was renamed, its old ticker kept answering as if nothing had happened, with thousands of trades from January 2025. A vote of ten survives one stock like that. A single trusted stock does not.</p>
+    <p>And on 9 November, a public holiday, the rule did its job. The collector recognised the previous session and saved nothing.</p>
+  </div>
 </section>
 
 <section id="volume">
   <div class="beat"><h2 class="sr">The missing 39%</h2></div>
-  <div class="card"><h3>Right prices, wrong volume</h3><p>For the first two months, stock trades came from the brokerage feed. The prices were fine. The volume was only about 61% of the official figure for a typical stock.</p></div>
+  <div class="page">
+    <p class="lead">For two months the prices were right and the volume was wrong.</p>
+    <p>At first, stock trades came from the brokerage feed. The prices looked fine, and they were fine. Then the totals were compared with the exchange's own volume figures. For a typical stock, the feed held only about 61% of it. For one very active stock it held 23%.</p>
+    <p>The wall behind this text is one day of official volume. <button class="w" data-v="0">What the feed kept</button> is still standing. The rest is on the floor.</p>
+    <p>Missing data is bad enough when it goes missing at random. This did not. The gaps sat exactly where trading was heaviest, which is where a researcher most wants to look.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><h3>One trade per second</h3><p>That is the most the feed keeps. When three trades land in the same second, two of them vanish, so the busiest stocks lose the most.</p><p>Trades now come from the exchange's own series, and every stock is checked against the official total:</p><span class="m" data-tex="\sum_{i} v_i \;=\; V_{\text{official}}"></span><p>On 6 November, 488 stocks matched exactly.</p></div>
+  <div class="page">
+    <h3>One trade per second</h3>
+    <p>The cause was a limit that nobody mentions. The feed keeps at most one trade per second. I tested four liquid stocks and the pattern was perfect: 952 trades in 952 different seconds, 970 in 970, 1,080 in 1,080, and 1,096 in 1,096.</p>
+    <p>Here is what that does. Suppose three trades land in the same second, for 400, 2,000 and 600 shares. The true volume is</p>
+    <p class="m" data-tex="400+2000+600=3000"></p>
+    <p>If the feed keeps only the last of them, it records 600. Four fifths of the volume has vanished, and so has any hope of an honest average price for that second.</p>
+    <h3>Making the numbers add up</h3>
+    <p>Trades now come from <button class="w" data-v="1">the exchange's own series</button>. It also gives one row per second, but it adds the trades together instead of dropping them. So for every stock, the rows have to sum to the official total:</p>
+    <p class="m" data-tex="\sum_{i} v_i \;=\; V_{\text{official}}"></p>
+    <p>The collector checks that for every stock, every day. On 6 November, 488 stocks matched, and the difference was exactly zero.</p>
+    <p>I still collect the old version next to the new one. A second opinion is cheap, and one day it may be the one that is right.</p>
+  </div>
 </section>
 
 <section id="flags" class="r">
   <div class="beat"><h2 class="sr">Flag, don't delete</h2></div>
-  <div class="card"><h3>Raw data lies politely</h3><p>Quotes from before the open cannot be traded. The day ends with a bid of 0.00 against an ask of 0.00. A stock nobody traded today answers with its last session, and that can be years old.</p></div>
+  <div class="page">
+    <p class="lead">The temptation with messy data is to clean it on the way in.</p>
+    <p>There is plenty to clean. Quotes start arriving at 09:15, but trading opens at 09:30, so for fifteen minutes nobody can trade on them. The day ends with a bid of 0.00 against an ask of 0.00, which is the feed's way of saying goodnight. And a stock that did not trade today answers with its last session, sometimes from years ago.</p>
+    <p>Deleting those rows would be easy. But then every mistake in my idea of "bad" would be permanent, and I have already made one.</p>
+    <p>On the first full run, my rule for when a day ends was about two seconds too strict. That goodnight quote arrives just after 15:50:00, and the rule stopped at 15:50:00 sharp. As a result, 568 perfectly good stocks were marked as out of date.</p>
+    <p>Nothing had been deleted. So the rule was corrected, the labels were worked out again, and the day was whole. If the program had thrown those rows away, my first day would have lost most of its market.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><h3>Nothing is thrown away</h3><p>Every row keeps its original values and gains true or false columns, such as <code>session_valid</code> and <code>usable</code>.</p><p>One day I will change my mind about what counts as clean. When I do, the evidence will still be there.</p></div>
+  <div class="page">
+    <h3>Labels instead of scissors</h3>
+    <p>So <button class="w" data-v="0">every row stays</button>, exactly as it arrived, and gains a few true or false columns.</p>
+    <p>The column <code>session_valid</code> says that the row really belongs to <button class="w" data-v=".45">the right day</button>. The column <code>usable</code> says that it is a real price <button class="w" data-v="1">inside trading hours</button>. In the scene, the rows that fail a test lift out of the field. They do not leave it.</p>
+    <p>A study that wants clean data can keep only the rows that pass both. A study of the opening minutes can ask for exactly the rows that everyone else throws away.</p>
+    <p class="q">You can't review what you deleted</p>
+  </div>
 </section>
 
 <section id="silent">
   <div class="beat"><h2 class="sr">200 OK, 0 rows: the silent failure</h2></div>
-  <div class="card"><h3>The day everything was fine</h3><p>On 10 November the brokerage feed answered every request with status 200, which means success, and an empty page.</p><p>The program was built to stop after twenty errors in a row. There were no errors.</p></div>
+  <div class="page">
+    <p class="lead">On 10 November, every request succeeded.</p>
+    <p>When a web server answers, it sends a number first. 404 means not found. 200 means that all is well. That afternoon the brokerage feed answered <button class="w" data-v="0">200</button> to everything, stock after stock, contract after contract.</p>
+    <p>Then you look at what came with it: <button class="w" data-v="1">nothing</button>. Every page was empty.</p>
+    <p>I had planned for failure. After twenty errors in a row, the program gives up on a source instead of hammering on its door. But that rule counts errors, and there were none. An empty page is not an error. It is an answer.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><h3>Count what you received</h3><p>It happened again on 12 November. A different question caught it: how many stocks have usable quotes? Under half, and the day is marked as failed.</p><p>The quotes for those two days are gone for good. The feed had emptied before my 17:30 run, so now the quotes are collected first, minutes after the close.</p></div>
+  <div class="page">
+    <h3>The dull check that worked</h3>
+    <p>At the end of each run, the collector grades itself. One of the questions is very plain: how many stocks have usable quotes? If the answer is under half, the day is marked as failed. That is what caught it.</p>
+    <p>It happened again on 12 November. Something was emptying the feed between the close and my run at 17:30. I never found out exactly when, or why.</p>
+    <p>The exchange's own data for those two days is complete. The quotes are not. The brokerage feed was my only source for them, so 10 and 12 November will always have a hole in them.</p>
+    <p class="q">Count what arrived, not what broke</p>
+    <p>The repair was mostly a change of order. Collect first what you cannot replace. Quotes now come before everything else, and the run starts within minutes of the close instead of an hour and a half later.</p>
+  </div>
 </section>
 
 <section id="archive" class="r">
   <div class="beat"><h2 class="sr">The archive</h2></div>
+  <div class="page">
+    <p class="lead">What is left is one folder for each trading day, with 16 files in it.</p>
+    <p>In the scene, each tower is a day and each row is a week. You can stand at <button class="w" data-v="0">the first week</button>, or go to <button class="w" data-v=".75">the week of 9 November</button> and see the two broken towers. I would rather show those holes than hide them.</p>
+  </div>
   <div class="play"></div>
-  <div class="card"><h3>What it is for</h3><p>With trades and quotes side by side, I can ask who was in a hurry. Compare each trade price with the midpoint of the bid and the ask:</p><span class="m" data-tex="\begin{aligned}m_t&=\tfrac{1}{2}(a_t+b_t)\\[4pt] d_t&=\operatorname{sign}(p_t-m_t)\end{aligned}"></span><p>Above the midpoint, a buyer probably started the trade. Below it, a seller did. Add those signs up and you have order flow.</p></div>
-  <div class="card"><h3>What it is not</h3><p>It is not official or licensed exchange data, and I do not share the raw ticks. It sees the best bid and ask, not the full order book, and at most one trade print per second.</p><p>The 3D scenes here are illustrations. The numbers in the text come from the collector's own records.</p></div>
-  <div class="card"><h3>Next: the cleaning layer</h3><p>Collecting was the first piece. Part two turns these raw folders into data a strategy can be tested on.</p><a class="go" href="../">Back to the site</a></div>
+  <div class="page">
+    <h3>Who was in a hurry?</h3>
+    <p>Why go to this trouble? Because trades and quotes together can answer a question that neither can answer alone. Take the best bid and the best ask, find the point halfway between them, and see which side of it each trade fell on:</p>
+    <p class="m" data-tex="m_t=\tfrac{1}{2}(a_t+b_t)"></p>
+    <p class="m" data-tex="d_t=\operatorname{sign}(p_t-m_t)"></p>
+    <p>Say the bid is 99.50 and the ask is 100.50, so the midpoint is 100. A trade at 100.50 gets a plus one, because somebody paid extra to buy right now. A trade at 99.50 gets a minus one, because somebody accepted less to sell right now.</p>
+    <p>Multiply each sign by the size of its trade and add them all up. The result is called order flow, a running score of which side is pushing harder:</p>
+    <p class="m" data-tex="\text{flow}=\sum_t d_t\,v_t"></p>
+    <p>The gap matters as well. In that example, buying at 100.50 and selling at 99.50 loses one rupee, about 1%, before any commission. A trading idea that predicts a move of half a percent would be right and still lose money. Without quotes, you would never see it.</p>
+    <h3>What this is not</h3>
+    <p>It is not official or licensed exchange data, and I do not share the raw ticks. It sees the best bid and the best ask, not the full queue of orders behind them. It has at most one trade row per second. The 3D scenes are illustrations. The numbers in the text come from the collector's own records.</p>
+    <h3>What comes next</h3>
+    <p>The archive is raw on purpose. The next piece is a cleaning layer. It will adjust for dividends and splits, check volume a second way, and keep the stocks that have since disappeared from the market. After that comes a backtester, and only then a strategy.</p>
+    <p>I am keeping to that order, because a backtest on bad data does not fail. It gives you a confident wrong answer.</p>
+    <p><a class="go" href="../">Back to the site</a></p>
+  </div>
 </section>
 </main>
 <div id="load" role="status">0%</div>
@@ -158,6 +290,10 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = mat
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const hm = h => { const m = Math.round(h * 60); return `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 $$('[data-tex]').forEach(e => { try { katex.render(e.dataset.tex, e); } catch { e.textContent = e.dataset.tex; } });
+
+// Every plain word becomes its own piece, so it can lift off the page later without any new layout.
+const LOOSE = '.page>p:not(.m),.page>h3';
+$$(LOOSE).forEach(p => { const w = [], it = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, { acceptNode: t => t.parentElement.closest('.katex,code,.w,.go') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), ts = []; while (it.nextNode()) ts.push(it.currentNode); for (const t of ts) { const f = document.createDocumentFragment(); for (const s of t.data.split(/(\s+)/)) if (/[\p{L}\d]/u.test(s)) { const e = document.createElement('span'); e.className = 'wd'; e.textContent = s; f.append(e); w.push(e); } else if (s) f.append(s); t.replaceWith(f); } p._w = w; });
 
 // The eight chapters. The same blocks build every scene.
 // cam: position, target, extra distance on a portrait screen. fog: how fast it fades with depth. turn: how far the camera drifts while you read.
@@ -186,32 +322,38 @@ secs.forEach((s, i) => {
   const c = CH[i]; s.style.setProperty('--ui', c.ui); s.style.setProperty('--bg', c.chip || c.bg[0]);
   s.querySelector('.play').innerHTML = `<div class="dock"><label for="k${i}"><span>${c.dial.label}</span><output for="k${i}"></output></label><input id="k${i}" type="range" min="0" max="1" step="${c.dial.step || .001}" value="${c.dial.a}"><p></p></div>`;
 });
-const go = i => scrollTo({ top: i ? secs[i].offsetTop + 2 : 0, behavior: still ? 'auto' : 'smooth' });
-$('.ruler').innerHTML = CH.map((c, i) => `<button data-i="${i}" aria-label="${name(c)}"></button>`).join(''); $('.ruler').onclick = e => { if (e.target.dataset.i) go(+e.target.dataset.i); };
+$('.ruler').innerHTML = CH.map((c, i) => `<button data-i="${i}" aria-label="${name(c)}"></button>`).join('');
 $('#toc').innerHTML = CH.map((c, i) => `<button data-i="${i}">${name(c)}</button>`).join('');
+const go = (i, smooth) => scrollTo({ top: i ? secs[i].offsetTop + 2 : 0, behavior: smooth && !still ? 'smooth' : 'auto' });
 const toc = on => { $('#toc').classList.toggle('on', on); $('#count').setAttribute('aria-expanded', on); };
-$('#count').onclick = () => toc(!$('#toc').classList.contains('on')); $('#toc').onclick = e => { if (e.target.dataset.i) { toc(false); scrollTo({ top: +e.target.dataset.i ? secs[+e.target.dataset.i].offsetTop + 2 : 0 }); } };
+$('.ruler').onclick = e => { if (e.target.dataset.i) go(+e.target.dataset.i, true); };
+$('#count').onclick = () => toc(!$('#toc').classList.contains('on')); $('#toc').onclick = e => { if (e.target.dataset.i) { toc(false); go(+e.target.dataset.i); } };
 addEventListener('keydown', e => { if (e.key === 'Escape') toc(false); });
-$('#under .cta').onclick = () => scrollTo({ top: $('.card').offsetTop - innerHeight * .28, behavior: still ? 'auto' : 'smooth' });
+$('#under .cta').onclick = () => scrollTo({ top: $('.page').offsetTop - innerHeight * .2, behavior: still ? 'auto' : 'smooth' });
 const progress = p => { $('#load').textContent = Math.round(p * 100) + '%'; };
 
+// ---------- shaders ----------
 const NOISE = `
 float h11(float n){return fract(sin(n*127.1)*43758.5453);}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}`;
 const BG = `uniform vec3 uBg0,uBg1;uniform vec2 uRes;vec3 bgc(vec2 u){vec2 q=u-vec2(.5,.46);q.x*=uRes.x/uRes.y;return mix(uBg0,uBg1,smoothstep(1.,.0,length(q)*1.05));}`;
-const VERT = `
-attribute vec2 aG;attribute vec4 aR;attribute vec4 aX;attribute vec4 aC;
-uniform float uT,uM,uN,uPA;uniform int uA,uB;uniform float uK[8];uniform vec3 uRo,uRd;uniform vec4 uL;
-varying vec3 vN,vC,vP;varying float vE,vD;
-${NOISE}
-struct S{vec3 p;vec3 s;vec4 q;vec3 c;float e;float a;};
+const QUAT = `
 vec4 qa(vec3 a,float t){return vec4(a*sin(t*.5),cos(t*.5));}
 vec4 qm(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}
-vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}`;
+const GLSL = '#version 300 es\nprecision highp float;precision highp int;\n';
+// Pass 1 works out where each block is, once per block. The result is stored in a buffer that pass 2 draws from,
+// so the expensive part no longer runs again for all 24 corners of all the blocks.
+const MOVE = GLSL + `
+in vec4 aR,aX,aC;out vec4 oP,oS,oQ,oC;
+uniform float uT,uM,uN,uPA;uniform int uA,uB;uniform float uK[8];uniform vec3 uRo,uRd;uniform vec4 uL;
+vec2 aG;
+${NOISE}${QUAT}
+struct S{vec3 p;vec3 s;vec4 q;vec3 c;float e;float a;};
 float day(float u){return .42+1.5*pow(abs(u-.5)*2.,2.4);} // busy at the open and the close
 S world(int k){
-  S o;o.q=vec4(0,0,0,1);o.e=0.;o.a=0.;o.s=vec3(.03);o.c=vec3(1);o.p=vec3(0);float T=uT,id=float(gl_InstanceID);vec4 r=aR;vec3 Y=vec3(0,1,0);
+  S o;o.q=vec4(0,0,0,1);o.e=0.;o.a=0.;o.s=vec3(.03);o.c=vec3(1);o.p=vec3(0);float T=uT,id=float(gl_VertexID);vec4 r=aR;vec3 Y=vec3(0,1,0);
   if(k==0){ // a funnel of ticks pouring into one box
     float mc=uL.x,K=uK[0]*1.06,ly=floor(id/(mc*mc)),ord=(ly+r.x)/mc,ph=fract(T*.04+r.y),R=mix(6.4,.3,pow(ph,.5))*(.72+.56*r.z),an=r.x*6.283+ph*10.5+T*.22;
     vec3 f=vec3(cos(an)*R,mix(4.9,-.5,ph)+(r.z-.5)*1.1*(1.-ph),sin(an)*R),b=(vec3(mod(id,mc),ly,mod(floor(id/mc),mc))+.5)/mc-.5;float m=step(ly,mc-.5)*smoothstep(ord,ord+.05,K);
@@ -262,133 +404,217 @@ S world(int k){
   return o;
 }
 void main(){
+  float gi=float(gl_VertexID);aG=(vec2(mod(gi,uN),floor(gi/uN))+.5)/uN;
   S o;if(uM<.0005)o=world(uA);else if(uM>.9995)o=world(uB);else{
     S a=world(uA),b=world(uB);float m=clamp(uM*1.7-aR.x*.7,0.,1.);m=m*m*m*(m*(m*6.-15.)+10.);float w=sin(3.14159*m);
     vec3 n=vec3(vn(a.p.xy*.55+uT*.2)-.5,vn(a.p.yz*.55+7.)-.5,vn(a.p.zx*.55+3.)-.5)+(aR.yzw-.5)*.75;float tw=w*2.4;vec3 p=mix(a.p,b.p,m);p.xz=mat2(cos(tw),-sin(tw),sin(tw),cos(tw))*p.xz;
     o.p=p+n*w*6.;vec4 bq=dot(a.q,b.q)<0.?-b.q:b.q;o.q=qm(qa(normalize(aR.xyz-.5+.001),w*7.),normalize(mix(a.q,bq,m)));o.s=mix(mix(a.s,b.s,m),vec3(.045+.03*aR.y),w*.85);o.c=mix(a.c,b.c,m);o.e=mix(a.e,b.e,m);o.a=mix(a.a,b.a,m)*(1.-w);
   }
-  vec3 to=o.p-uRo,pr=to-uRd*dot(to,uRd);float dd=dot(pr,pr),f=uPA*exp(-dd*1.5);o.p+=normalize(pr+vec3(.001))*f*.85+(aR.xyz-.5)*f*.9;o.q=qm(qa(normalize(aR.yzx-.5+.001),f*4.),o.q);o.e=max(o.e,f*.35);
-  vec3 l=position*o.s;vec4 mv=viewMatrix*vec4(o.p+qr(o.q,l),1.);vN=qr(o.q,normal);vC=o.c*mix(1.,.3+.7*smoothstep(-.5,.5,position.y),o.a);vE=o.e;vP=o.p;vD=-mv.z;gl_Position=projectionMatrix*mv;
+  if(uPA>.003){vec3 to=o.p-uRo,pr=to-uRd*dot(to,uRd);float dd=dot(pr,pr),f=uPA*exp(-dd*1.5);o.p+=normalize(pr+vec3(.001))*f*.85+(aR.xyz-.5)*f*.9;o.q=qm(qa(normalize(aR.yzx-.5+.001),f*4.),o.q);o.e=max(o.e,f*.35);}
+  oP=vec4(o.p,o.e);oS=vec4(o.s,o.a);oQ=o.q;oC=vec4(o.c,1.);
 }`;
-const FRAG = `precision highp float;varying vec3 vN,vC,vP;varying float vE,vD;uniform float uF,uD0;uniform vec3 cam;${BG}
-void main(){vec3 n=normalize(vN),v=normalize(cam-vP),L=normalize(vec3(-.45,.8,.55));float d=dot(n,L)*.5+.5,s=pow(max(dot(n,normalize(L+v)),0.),24.);
-vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-exp(-pow(max(vD-uD0*.8,0.)*uF,1.6));gl_FragColor=vec4(mix(c,bgc(gl_FragCoord.xy/uRes),f),vE*(1.-f));}`;
+// Pass 2 draws only the three faces of each block that can face the camera, and lights them per corner.
+const DRAW = GLSL + `
+in vec3 aV,aF;in vec4 iP,iS,iQ,iC;uniform mat4 uVP;uniform vec3 uEye,uFw;uniform float uF,uD0;out vec4 vC;out float vE;
+${QUAT}
+void main(){
+  if(max(iS.x,max(iS.y,iS.z))<.0004){gl_Position=vec4(2.,2.,2.,1.);return;}
+  vec3 ld=qr(vec4(-iQ.xyz,iQ.w),uEye-iP.xyz),sg=vec3(ld.x<0.?-1.:1.,ld.y<0.?-1.:1.,ld.z<0.?-1.:1.),l=aV*sg,n=qr(iQ,aF*sg),w=iP.xyz+qr(iQ,l*iS.xyz),v=normalize(uEye-w),L=vec3(-.4306,.7656,.4785);
+  vec3 b=iC.rgb*mix(1.,.3+.7*smoothstep(-.5,.5,l.y),iS.w);float d=dot(n,L)*.5+.5,s=pow(max(dot(n,normalize(L+v)),0.),24.);
+  vec3 c=b*(.2+.95*d*d)+b*s*.35+vec3(s*.12);c=mix(c,b*1.15+.06,iP.w);float f=1.-exp(-pow(max(dot(w-uEye,uFw)-uD0*.8,0.)*uF,1.6));vC=vec4(c,f);vE=iP.w*(1.-f);gl_Position=uVP*vec4(w,1.);
+}`;
+const DRAWF = GLSL + `in vec4 vC;in float vE;out vec4 o;${BG}void main(){o=vec4(mix(vC.rgb,bgc(gl_FragCoord.xy/uRes),vC.a),vE);}`;
+const FULL = GLSL + 'out vec2 vUv;void main(){vUv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(vUv*2.-1.,.9999,1.);}';
+const BACKF = GLSL + `in vec2 vUv;out vec4 o;${BG}void main(){o=vec4(bgc(vUv),0.);}`;
+const BLUR = GLSL + 'in vec2 vUv;out vec4 o;uniform sampler2D t;uniform vec2 d,us,mx;uniform float pre;void main(){vec4 s=vec4(0.);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)/11.);vec4 c=texture(t,clamp(vUv*us+d*float(i),vec2(0.),mx));s+=(pre>.5?vec4(c.rgb*c.a,1.):c)*k;w+=k;}o=s/w;}';
+// The last pass also lays the page behind the text: a soft sheet in the chapter's colour that travels with the paragraphs.
+const POST = GLSL + `in vec2 vUv;out vec4 o;uniform sampler2D a,g;uniform float v,t,gl;uniform vec2 r,us,ug,mx;uniform vec3 pc;uniform vec4 pg[2];${NOISE}
+void main(){vec2 c=vUv-.5;float d2=dot(c,c);vec2 u=vUv,s=vec2(0.);
+if(abs(v)>.004){u=.5+c*(1.-abs(v)*.05*(1.-2.*d2));float n=vn(vec2(u.x*5.,u.y*11.+t*1.4))-.5,n2=vn(vec2(u.y*8.-t,u.x*16.))-.5;u+=vec2(n,n2*.6)*v*.11;s=(c*.6+vec2(n,.25))*v*.022;}
+vec3 A=abs(v)>.004?vec3(texture(a,min((u+s)*us,mx)).r,texture(a,min(u*us,mx)).g,texture(a,min((u-s)*us,mx)).b):texture(a,min(u*us,mx)).rgb;
+A+=texture(g,u*ug).rgb*gl;A*=1.-d2*.42;float y=1.-vUv.y,m=0.;for(int i=0;i<2;i++){float x=pg[i].w<-.5?1.-smoothstep(.52,.74,vUv.x):pg[i].w>.5?smoothstep(.26,.48,vUv.x):1.;m=max(m,smoothstep(pg[i].x-.1,pg[i].x+.015,y)*smoothstep(pg[i].y+.1,pg[i].y-.015,y)*pg[i].z*x);}
+A=mix(A,pc,m);A+=(h21(vUv*r+fract(t)*61.)-.5)*.035*(1.-m*.6);o=vec4(A,1.);}`;
+// The giant titles: one flat letter per quad, moved in real 3D. White on a "difference" blend, so they invert whatever is behind them.
+const TITLE = GLSL + `in vec4 aQ,aU,aD;uniform vec2 uW,uP;uniform float uAf,uT,uPx,uO,uTl,uPr;out vec2 vU;out float vA;
+void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)&1);float af=abs(uAf),m=smoothstep(0.,.44,af*(1.+aD.w*.4)),sg=sign(uAf);vec2 l=(k-.5)*aQ.zw*uPx;
+vec2 ce=aQ.xy*uPx,dp=ce-uP;float near=uPr*exp(-dot(dp,dp)/(uW.y*uW.y*.03));
+vec3 r=vec3((aD.y-.5)*m*3.4+sin(uT*.7+aD.x*6.)*.05,(aD.x-.5)*m*4.2+sin(uT*.55+aQ.x*1.3)*.09+(uTl+clamp(dp.x/uW.x,-.5,.5)*near*1.6)*(1.-m),(aD.x-.5)*m*.9);
+vec3 p=vec3(l,0.);p.xy=mat2(cos(r.z),sin(r.z),-sin(r.z),cos(r.z))*p.xy;p.xz=mat2(cos(r.y),sin(r.y),-sin(r.y),cos(r.y))*p.xz;p.yz=mat2(cos(r.x),sin(r.x),-sin(r.x),cos(r.x))*p.yz;
+p.xy+=ce*(1.+m*.3)+vec2((aD.x-.5)*180.,(aD.y-.5)*160.+sg*130.)*m;p.z+=(aD.z-.35)*m*420.+near*150.*(1.-m);
+float w=1.-p.z/900.;gl_Position=vec4(p.xy/(uW*.5),0.,w);vU=mix(aU.xy,aU.zw,vec2(k.x,1.-k.y));vA=(1.-m)*uO;}`;
+const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;void main(){float a=texture(t,vU).r*vA;o=vec4(a,a,a,1.);}';
 
 (async () => {
-  const T = await import('three'); progress(.35);
-  await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.ready]), new Promise(r => setTimeout(r, 3500))]); progress(.5);
-  const cv = $('#gl'), R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); R.autoClear = false; T.ColorManagement.enabled = false; R.outputColorSpace = T.LinearSRGBColorSpace;
-  const small = touch || innerWidth < 760; let dpr = Math.min(devicePixelRatio, small ? 1.75 : 2);
-  const col = h => new T.Color(h), BGS = CH.map(s => s.bg.map(col)), K = CH.map(s => s.dial.a), Kt = [...K], held = CH.map(() => false);
+  progress(.2); await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.ready]), new Promise(r => setTimeout(r, 3500))]); progress(.5);
+  const cv = $('#gl'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) throw Error('no WebGL 2');
+  const small = touch || innerWidth < 760, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), BGS = CH.map(c => c.bg.map(hex)), PAGE = CH.map(c => hex(c.chip || c.bg[0]));
+  const K = CH.map(c => c.dial.a), Kt = [...K], held = CH.map(() => false), mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
+
+  // ---------- programs ----------
+  function program(vs, fs, out) {
+    const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); p.logs = [...(p.logs || []), o]; }
+    if (out) gl.transformFeedbackVaryings(p, out, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); return p;
+  }
+  const raw = { move: program(MOVE, GLSL + 'out vec4 o;void main(){o=vec4(0.);}', ['oP', 'oS', 'oQ', 'oC']), draw: program(DRAW, DRAWF), back: program(FULL, BACKF), blur: program(FULL, BLUR), post: program(FULL, POST), title: program(TITLE, TITLEF) }, P = {};
+  for (const [k, p] of Object.entries(raw)) {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(k + ' ' + gl.getProgramInfoLog(p) + p.logs.map(o => gl.getShaderInfoLog(o)).join());
+    const loc = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const u = gl.getActiveUniform(p, i), n = u.name.replace('[0]', ''); loc[n] = [gl.getUniformLocation(p, u.name), u.type, u.size]; }
+    P[k] = { p, at: n => gl.getAttribLocation(p, n), use(o) { gl.useProgram(p); for (const n in o) { const l = loc[n], v = o[n]; if (!l) continue; const [q, t] = l; t === gl.FLOAT ? (v.length ? gl.uniform1fv(q, v) : gl.uniform1f(q, v)) : t === gl.FLOAT_VEC2 ? gl.uniform2fv(q, v) : t === gl.FLOAT_VEC3 ? gl.uniform3fv(q, v) : t === gl.FLOAT_VEC4 ? gl.uniform4fv(q, v) : t === gl.FLOAT_MAT4 ? gl.uniformMatrix4fv(q, false, v) : gl.uniform1i(q, v); } } };
+  }
+  progress(.7);
+  const buffer = (d, use = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, use); return b; };
+  const attr = (b, l, n, stride = 0, off = 0, div = 0) => { if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(l, div); };
 
   // ---------- blocks ----------
-  const U = { uT: { value: 12 }, uM: { value: 0 }, uN: { value: 0 }, uA: { value: 0 }, uB: { value: 1 }, uK: { value: K }, uL: { value: new T.Vector4() }, uRo: { value: new T.Vector3() }, uRd: { value: new T.Vector3(0, 0, 1) }, uPA: { value: 0 }, uF: { value: .03 }, uD0: { value: 10 }, uBg0: { value: col('#000') }, uBg1: { value: col('#000') }, uRes: { value: new T.Vector2(1, 1) }, cam: { value: new T.Vector3() } };
-  const scene = new T.Scene(), mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: U, blending: T.NoBlending }); let blocks = null;
-  const fsq = new T.BufferGeometry(); fsq.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-  const FV = 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,.9999,1.);}';
-  const back = new T.Mesh(fsq, new T.ShaderMaterial({ vertexShader: FV, fragmentShader: `precision highp float;varying vec2 vUv;${BG}void main(){gl_FragColor=vec4(bgc(vUv),0.);}`, uniforms: U, depthWrite: false, depthTest: false, blending: T.NoBlending })); back.frustumCulled = false; back.renderOrder = -1; scene.add(back);
+  // the three faces +x, +y, +z of a unit block; the shader mirrors them towards the camera
+  const V = [], F = [], I = []; [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(([a, b, c], f) => { for (const [u, v] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { const p = [0, 0, 0], n = [0, 0, 0]; p[a] = .5; p[b] = u; p[c] = v; n[a] = 1; V.push(...p); F.push(...n); } I.push(...[0, 1, 2, 0, 2, 3].map(i => i + f * 4)); });
+  const bV = buffer(new Float32Array(V)), bF = buffer(new Float32Array(F)), bI = gl.createBuffer(); const sizes = []; let lod = 0;
   // spell two lines with at most `most` blocks: [x, y, size, on] for each block
   function spell(lines, most, rnd) {
-    let px = [], cw = 0, ch = 0;
-    for (let w = 460; w > 40; w = Math.floor(w * .965)) { const c = document.createElement('canvas'); cw = c.width = w; ch = c.height = Math.round(w * .62); const q = c.getContext('2d', { willReadFrequently: true }); q.font = '900 100px Archivo, Arial Black, sans-serif'; q.textAlign = 'center'; q.fillStyle = '#fff'; const ky = ch * .475 / 71; lines.forEach((t, i) => { q.setTransform(Math.min(w * .985 / q.measureText(t).width, ky * 1.35), 0, 0, ky, w / 2, ch * (.485 + i * .505)); q.fillText(t, 0, 0); }); const d = q.getImageData(0, 0, w, ch).data; px = []; for (let y = 0; y < ch; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 120) px.push([x, y]); if (px.length <= most) break; }
-    for (let i = px.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [px[i], px[j]] = [px[j], px[i]]; }
-    const cell = 10 / cw; return px.map(([x, y]) => [(x - cw / 2) * cell, (ch / 2 - y) * cell, cell, 1]);
+    const raster = w => { const c = document.createElement('canvas'), h = Math.round(w * .62); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.font = '900 100px Archivo, Arial Black, sans-serif'; q.textAlign = 'center'; q.fillStyle = '#fff'; const ky = h * .475 / 71; lines.forEach((t, i) => { q.setTransform(Math.min(w * .985 / q.measureText(t).width, ky * 1.35), 0, 0, ky, w / 2, h * (.485 + i * .505)); q.fillText(t, 0, 0); }); const d = q.getImageData(0, 0, w, h).data, px = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 120) px.push([x, y]); return { px, w, h }; };
+    let a = raster(180); a = raster(Math.floor(180 * Math.sqrt(most / a.px.length) * .985)); const { px, w, h } = a; for (let i = px.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [px[i], px[j]] = [px[j], px[i]]; } const cell = 10 / w; return px.slice(0, most).map(([x, y]) => [(x - w / 2) * cell, (h / 2 - y) * cell, cell, 1]);
   }
   function build(n) {
-    const N = n * n, box = new T.BoxGeometry(1, 1, 1), g = new T.InstancedBufferGeometry(); g.index = box.index; g.setAttribute('position', box.attributes.position); g.setAttribute('normal', box.attributes.normal); g.instanceCount = N;
-    let s = 9173; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, G = new Float32Array(N * 2), r = new Float32Array(N * 4).map(rnd), X = new Float32Array(N * 4), C = new Float32Array(N * 4);
-    for (let i = 0; i < N; i++) { G[i * 2] = (i % n + .5) / n; G[i * 2 + 1] = ((i / n | 0) + .5) / n; }
-    spell(['200', 'OK'], N * .94, rnd).forEach((p, i) => X.set(p, i * 4)); spell(['0', 'ROWS'], N * .94, rnd).forEach((p, i) => C.set(p, i * 4));
-    for (const [k, a, z] of [['aG', G, 2], ['aR', r, 4], ['aX', X, 4], ['aC', C, 4]]) g.setAttribute(k, new T.InstancedBufferAttribute(a, z));
-    U.uN.value = n; U.uL.value.set(Math.floor(Math.cbrt(N) + 1e-6), Math.floor(Math.sqrt(N * .0056)), Math.floor(Math.sqrt(Math.floor(N / 70) / 17)), 0);
-    if (blocks) { scene.remove(blocks); blocks.geometry.dispose(); } blocks = new T.Mesh(g, mat); blocks.frustumCulled = false; scene.add(blocks);
+    const N = n * n; let s = 9173; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, r = new Float32Array(N * 4).map(rnd), X = new Float32Array(N * 4), C = new Float32Array(N * 4);
+    spell(['200', 'OK'], N * .94 | 0, rnd).forEach((p, i) => X.set(p, i * 4)); spell(['0', 'ROWS'], N * .94 | 0, rnd).forEach((p, i) => C.set(p, i * 4));
+    const [bR, bX, bC] = [r, X, C].map(d => buffer(d)), bO = buffer(N * 64, gl.DYNAMIC_COPY), move = gl.createVertexArray(), draw = gl.createVertexArray(), tf = gl.createTransformFeedback();
+    gl.bindVertexArray(move); attr(bR, P.move.at('aR'), 4); attr(bX, P.move.at('aX'), 4); attr(bC, P.move.at('aC'), 4);
+    gl.bindVertexArray(draw); attr(bV, P.draw.at('aV'), 3); attr(bF, P.draw.at('aF'), 3); ['iP', 'iS', 'iQ', 'iC'].forEach((k, i) => attr(bO, P.draw.at(k), 4, 64, i * 16, 1)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, bO); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
+    sizes.push({ n, N, move, draw, tf, uL: [Math.floor(Math.cbrt(N) + 1e-6), Math.floor(Math.sqrt(N * .0056)), Math.floor(Math.sqrt(Math.floor(N / 70) / 17)), 0] });
   }
-  let count = small ? 142 : 216; build(count); progress(.75);
+  gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(I), gl.STATIC_DRAW);
 
-  // ---------- targets and post ----------
-  const cam = new T.PerspectiveCamera(36, 1, .1, 200), RT = (w, h, o) => new T.WebGLRenderTarget(w, h, { type: T.UnsignedByteType, ...o });
-  const main = RT(2, 2, { samples: 4 }), b1 = RT(2, 2, { depthBuffer: false }), b2 = RT(2, 2, { depthBuffer: false });
-  const quad = (f, u) => { const m = new T.Mesh(fsq, new T.ShaderMaterial({ vertexShader: FV, fragmentShader: 'precision highp float;varying vec2 vUv;' + f, uniforms: u, depthTest: false, depthWrite: false, blending: T.NoBlending })); m.frustumCulled = false; const s = new T.Scene(); s.add(m); return { s, u }; }, oc = new T.Camera();
-  const blur = quad('uniform sampler2D t;uniform vec2 d;uniform float pre;void main(){vec4 s=vec4(0.);float w=0.;for(int i=-7;i<=7;i++){float k=exp(-float(i*i)/20.);vec4 c=texture2D(t,vUv+d*float(i));s+=(pre>.5?vec4(c.rgb*c.a,1.):c)*k;w+=k;}gl_FragColor=s/w;}', { t: { value: null }, d: { value: new T.Vector2() }, pre: { value: 1 } });
-  const post = quad(`uniform sampler2D a,g;uniform float v,t,gl;uniform vec2 r;${NOISE}
-  void main(){vec2 c=vUv-.5;float d2=dot(c,c);vec2 u=.5+c*(1.-abs(v)*.05*(1.-2.*d2));
-  float n=vn(vec2(u.x*5.,u.y*11.+t*1.4))-.5,n2=vn(vec2(u.y*8.-t,u.x*16.))-.5;u+=vec2(n,n2*.6)*v*.11;vec2 s=(c*.6+vec2(n,.25))*v*.022;
-  vec3 A=vec3(texture2D(a,u+s).r,texture2D(a,u).g,texture2D(a,u-s).b);
-  A+=texture2D(g,u).rgb*gl;A*=1.-d2*.42;A+=(h21(vUv*r+fract(t)*61.)-.5)*.035;gl_FragColor=vec4(A,1.);}`, { a: { value: main.texture }, g: { value: b1.texture }, v: { value: 0 }, t: { value: 0 }, gl: { value: .9 }, r: { value: new T.Vector2() } });
+  // ---------- title letters ----------
+  const none = gl.createVertexArray(), sets = {}; let vTitle = null, letters = 0, titlePx = 100, atlas;
+  { // every glyph the titles need, once, in one small texture; each title is then a list of quads
+    const font = (w = 200) => `850 ${small ? 'condensed' : 'semi-condensed'} ${w}px Archivo, Arial Black, sans-serif`, all = [...new Set(CH.map(c => c.title.toUpperCase()).join('').replace(/[|\s]/g, ''))], c = document.createElement('canvas'), S = 256, cols = 8; c.width = S * cols; c.height = S * Math.ceil(all.length / cols); const q = c.getContext('2d'); q.font = font(); q.fillStyle = '#fff'; q.textAlign = 'center'; all.forEach((g, i) => q.fillText(g, (i % cols + .5) * S, (Math.floor(i / cols)) * S + 198));
+    atlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    CH.forEach((ch, k) => { const lines = ch.title ? ch.title.toUpperCase().split('|') : [], data = []; let wide = 0; lines.forEach((l, j) => { let x = 0; const at = [...l].map((g, i) => { const w = q.measureText(g).width / 200; const p = x + w / 2; x += (i < l.length - 1 ? q.measureText(g + l[i + 1]).width / 200 - q.measureText(l[i + 1]).width / 200 : w) - .045; return [g, p]; }); x += .045; wide = Math.max(wide, x); for (const [g, p] of at) if (g !== ' ') { const i = all.indexOf(g), u = i % cols * S / c.width, v = Math.floor(i / cols) * S / c.height; data.push(p - x / 2, ((lines.length - 1) / 2 - j) * .84, 1.28, 1.28, u, v, u + S / c.width, v + S / c.height, Math.random(), Math.random(), Math.random(), Math.random()); } });
+      const va = gl.createVertexArray(); gl.bindVertexArray(va); if (data.length) { const b = buffer(new Float32Array(data)); ['aQ', 'aU', 'aD'].forEach((a, i) => attr(b, P.title.at(a), 4, 48, i * 16, 1)); } sets[k] = { va, count: data.length / 12, wide, lines: lines.length }; }); gl.bindVertexArray(null); }
+
+  // ---------- surfaces: allocated once, then used at any resolution without allocating again ----------
+  let W = 1, H = 1, dpr = 1, mw = 0, mh = 0, scale = 1, most = 1, surf = null; const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+  const tex = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
+  function size() {
+    W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio, small ? 1.6 : 1.75); cv.width = mw = Math.round(W * dpr); cv.height = mh = Math.round(H * dpr);
+    if (surf) { for (const k of ['main', 'b1', 'b2']) { gl.deleteTexture(surf[k].t); gl.deleteFramebuffer(surf[k].f); } surf.rb.forEach(r => gl.deleteRenderbuffer(r)); gl.deleteFramebuffer(surf.ms); }
+    const rb = [gl.RGBA8, gl.DEPTH_COMPONENT24].map(f => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, f, mw, mh); return r; }), ms = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb[0]); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb[1]);
+    surf = { rb, ms, main: tex(mw, mh), b1: tex(Math.ceil(mw / 5), Math.ceil(mh / 5)), b2: tex(Math.ceil(mw / 5), Math.ceil(mh / 5)) };
+  }
 
   // ---------- camera ----------
-  const P = new T.Vector3(), Q = new T.Vector3(), A3 = new T.Vector3(), B3 = new T.Vector3(), UP = new T.Vector3(0, 1, 0); let W = 1, H = 1, yaw = 0, yawT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0, lift = 0, drift = 0;
+  let yaw = 0, yawT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0, lift = 0, drift = 0, nx = 9, ny = 9; const view = {};
   function aim(a, b, f) {
-    const asp = W / H, port = ss(1.25, .5, asp), e = ss(0, 1, f), one = (s, o, t) => { const [p, q, k] = CH[s].cam; t.fromArray(q); o.fromArray(p).sub(t).multiplyScalar(mix(1, k, port)).add(t); };
-    one(a, P, Q); one(b, A3, B3); P.lerp(A3, e); Q.lerp(B3, e); const d = P.distanceTo(Q); P.sub(Q); P.applyAxisAngle(UP, yaw + drift + mxs * .16); P.applyAxisAngle(new T.Vector3(P.z, 0, -P.x).normalize(), mys * .09); P.multiplyScalar(1 + Math.sin(f * Math.PI) * .22).add(Q);
-    cam.aspect = asp; cam.position.copy(P); cam.lookAt(Q); off || lift ? cam.setViewOffset(W, H, off, lift, W, H) : cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    U.cam.value.copy(P); U.uD0.value = d; U.uF.value = mix(CH[a].fog, CH[b].fog, e) * mix(1, .75, port); U.uBg0.value.lerpColors(BGS[a][0], BGS[b][0], e); U.uBg1.value.lerpColors(BGS[a][1], BGS[b][1], e); U.uA.value = a; U.uB.value = b; U.uM.value = f;
+    const asp = W / H, port = ss(1.25, .5, asp), e = ss(0, 1, f), one = s => { const [p, q, k] = CH[s].cam, z = mix(1, k, port); return [p.map((v, i) => (v - q[i]) * z + q[i]), q]; }, [p0, q0] = one(a), [p1, q1] = one(b), Q = mix3(q0, q1, e), D = mix3(p0, p1, e).map((v, i) => v - Q[i]);
+    let R = Math.hypot(...D); const d = R, az = Math.atan2(D[0], D[2]) + yaw + drift + mxs * .16, el = clamp(Math.asin(D[1] / R) + mys * .09, -1.5, 1.5); R *= 1 + Math.sin(f * Math.PI) * .22; const E = [Q[0] + R * Math.cos(el) * Math.sin(az), Q[1] + R * Math.sin(el), Q[2] + R * Math.cos(el) * Math.cos(az)];
+    const fw = [-Math.cos(el) * Math.sin(az), -Math.sin(el), -Math.cos(el) * Math.cos(az)], ri = [Math.cos(az), 0, -Math.sin(az)], up = [ri[1] * fw[2] - ri[2] * fw[1], ri[2] * fw[0] - ri[0] * fw[2], ri[0] * fw[1] - ri[1] * fw[0]], t = Math.tan(.31416), nr = .4, fa = 90, ox = 2 * off / W, oy = 2 * lift / H, dot = v => v[0] * E[0] + v[1] * E[1] + v[2] * E[2];
+    // projection times view, column by column; ox and oy slide the picture sideways and up without turning the camera
+    const zc = (fa + nr) / (fa - nr), wc = -2 * fa * nr / (fa - nr), m = new Float32Array(16); for (let i = 0; i < 3; i++) { m[i * 4] = ri[i] / (t * asp) - ox * fw[i]; m[i * 4 + 1] = up[i] / t + oy * fw[i]; m[i * 4 + 2] = zc * fw[i]; m[i * 4 + 3] = fw[i]; } m[12] = -dot(ri) / (t * asp) + ox * dot(fw); m[13] = -dot(up) / t - oy * dot(fw); m[14] = -zc * dot(fw) + wc; m[15] = -dot(fw);
+    const cx = (nx + ox) * t * asp, cy = (ny - oy) * t, rd = fw.map((v, i) => v + ri[i] * cx + up[i] * cy), rl = Math.hypot(...rd);
+    Object.assign(view, { uVP: m, uEye: E, uFw: fw, uD0: d, uF: mix(CH[a].fog, CH[b].fog, e) * mix(1, .75, port), uBg0: mix3(BGS[a][0], BGS[b][0], e), uBg1: mix3(BGS[a][1], BGS[b][1], e), uRo: E, uRd: rd.map(v => v / rl), uA: a, uB: b, uM: f, pc: mix3(PAGE[a], PAGE[b], e), gl: mix(CH[a].light ? .25 : .95, CH[b].light ? .25 : .95, f) });
   }
 
-  // ---------- title ----------
-  let shown = -1, chars = [], titlePx = 100;
-  const k0 = () => shown === 0; function fit() { const d = $('#title div'), s = CH[shown], n = Math.max(1, s.title.split('|').length), h = innerHeight; d.style.fontSize = '100px'; const w = Math.max(1, ...$$('#title .ln').map(l => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width || 1; })); titlePx = Math.min(100 * W * (W < 760 ? .92 : .74) / w, h * (W < 760 ? .34 : .5) / n, W < 760 ? W * .3 : W * .135); d.style.fontSize = titlePx + 'px'; $('#under').style.top = Math.min(h / 2 + (s.title ? titlePx * .84 * n / 2 + 16 : h * (W < 760 ? .2 : .36)), h - (k0() ? 170 : 90)) + 'px'; }
-  function show(k) {
-    shown = k; const s = CH[k], lines = s.title ? s.title.split('|') : []; $('#title div').innerHTML = lines.map(l => `<span class="ln">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join('');
-    chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() }));
-    $('#under p span').textContent = s.sub; $('#under .cta').hidden = k > 0; fit(); $('#count span').textContent = `${k + 1} / ${NS}`; $$('.ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k));
-    document.documentElement.style.setProperty('--ui', s.ui); document.documentElement.style.setProperty('--bg', s.chip || s.bg[0]);
+  // ---------- one picture ----------
+  const pages = new Float32Array(8);
+  function draw(s, clock, rip, pa, af, O, tk) {
+    const sw = Math.max(2, Math.round(mw * s)), sh = Math.max(2, Math.round(mh * s)), bw = Math.max(2, Math.round(surf.b1.w * s)), bh = Math.max(2, Math.round(surf.b1.h * s)), us = [sw / mw, sh / mh], B = sizes[lod], ub = [bw / surf.b1.w, bh / surf.b1.h], res = [sw, sh];
+    // 1. move the blocks
+    P.move.use({ ...view, uT: clock, uN: B.n, uK: K, uL: B.uL, uPA: pa }); gl.bindVertexArray(B.move); gl.enable(gl.RASTERIZER_DISCARD); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, B.tf); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, B.N); gl.endTransformFeedback(); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD);
+    // 2. draw them, then the background wherever nothing was drawn
+    gl.bindFramebuffer(gl.FRAMEBUFFER, surf.ms); gl.viewport(0, 0, sw, sh); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); P.draw.use({ ...view, uRes: res }); gl.bindVertexArray(B.draw); gl.drawElementsInstanced(gl.TRIANGLES, 18, gl.UNSIGNED_BYTE, 0, B.N);
+    P.back.use({ ...view, uRes: res }); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.DEPTH_TEST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, surf.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, surf.main.f); gl.blitFramebuffer(0, 0, sw, sh, 0, 0, sw, sh, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+    // 3. glow
+    gl.activeTexture(gl.TEXTURE0); gl.viewport(0, 0, bw, bh); gl.bindFramebuffer(gl.FRAMEBUFFER, surf.b2.f); gl.bindTexture(gl.TEXTURE_2D, surf.main.t); P.blur.use({ t: 0, d: [1.9 * us[0] / bw, 0], us, mx: [us[0] - 1 / mw, us[1] - 1 / mh], pre: 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, surf.b1.f); gl.bindTexture(gl.TEXTURE_2D, surf.b2.t); P.blur.use({ t: 0, d: [0, 1.9 * ub[1] / bh], us: ub, mx: [ub[0] - .5 / surf.b1.w, ub[1] - .5 / surf.b1.h], pre: 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // 4. finish, with the page under the text
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, mw, mh); gl.bindTexture(gl.TEXTURE_2D, surf.main.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, surf.b1.t); P.post.use({ a: 0, g: 1, v: rip, t: clock % 97, gl: view.gl, r: [mw, mh], us, ug: ub, mx: [us[0] - .5 / mw, us[1] - .5 / mh], pc: view.pc, pg: pages }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+    // 5. title
+    const q = sets[tk]; if (q.count && Math.abs(af) < .44 && O > .01) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE_MINUS_SRC_COLOR); gl.bindTexture(gl.TEXTURE_2D, atlas); P.title.use({ uW: [W, H], uP: [nx * W / 2, ny * H / 2 - (H - vh) / 2], uPr: pa, uTl: mxs * .22, uAf: af, uT: clock, uPx: titlePx, uO: O, t: 0 }); gl.viewport(0, Math.round((H - vh) / 2 * dpr), mw, mh); gl.bindVertexArray(q.va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.count); gl.disable(gl.BLEND); }
   }
+
+  // ---------- fit the work to this device, before the first picture is shown ----------
+  const beat0 = $('.beat'); let vh = beat0.offsetHeight; size(); for (const n of small ? [142, 112, 86] : [200, 150, 112]) build(n); progress(.85); await new Promise(r => setTimeout(r));
+  if (self.__force) { lod = self.__force[0]; scale = most = self.__force[1]; } else {
+    const px = new Uint8Array(4), time = s => { const a = []; for (let i = 0; i < 4; i++) { const t = performance.now(); aim(2, 3, .5); draw(s, 12, .3, 0, .2, 1, 0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); a.push(performance.now() - t); } return a.sort((x, y) => x - y)[1]; }, room = 9;
+    time(1); for (;; lod++) { const full = time(1), low = time(.5), fill = Math.max(.1, (full - low) / .75), fixed = Math.max(.1, full - fill); scale = clamp(Math.sqrt(Math.max(.5, room - fixed) / fill), .5, 1); if (fixed < room * .6 || lod === sizes.length - 1) break; }
+  }
+  progress(.95);
 
   // ---------- where things sit on the page ----------
-  let vh = 1, tops = [], items = [], plays = [];
-  const absTop = e => { let y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
+  let tops = [], plays = [], texts = [], shown = -1, last = 1; const absTop = e => { let y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; }, frameEl = $('#frame'), under = $('#under'), ticks = $$('.ruler button'), count = $('#count span'), tocEl = $('#toc');
+  const cols = $$('.page'), rootEl = document.documentElement;
+  function settle() { rootEl.classList.remove('ready'); const h = cols.map(e => e.getBoundingClientRect().height); cols.forEach((e, i) => e.style.setProperty('--h', h[i] + 'px')); rootEl.classList.add('ready'); }
   function measure() {
-    vh = innerHeight; tops = secs.map(absTop); items = $$('.card').map(e => ({ e, y: absTop(e), h: e.offsetHeight, side: e.closest('.r') ? 1 : -1, on: true }));
-    plays = $$('.play').map(e => { const d = e.firstElementChild, y = absTop(e); return { a: y - vh * .4, b: y + e.offsetHeight - vh * 1.05, top: y, end: y + e.offsetHeight, input: d.querySelector('input'), out: d.querySelector('output'), p: d.querySelector('p'), side: e.closest('.r') ? 1 : -1, last: '' }; });
+    vh = beat0.offsetHeight; tops = secs.map(absTop); last = document.documentElement.scrollHeight - vh; texts = $$('.page').map(e => { const y = absTop(e); return { a: y, b: y + e.offsetHeight, side: e.closest('.r') ? 1 : -1, e }; });
+    plays = $$('.play').map((e, i) => { const d = e.firstElementChild, y = absTop(e); return { a: y - vh * .6, b: y + e.offsetHeight - vh, top: y, end: y + e.offsetHeight, input: d.querySelector('input'), out: d.querySelector('output'), p: d.querySelector('p'), side: e.closest('.r') ? 1 : -1, last: plays[i]?.last || '' }; });
   }
-  function size() { W = cv.clientWidth; H = cv.clientHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); const w = Math.round(W * dpr), h = Math.round(H * dpr); main.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); post.u.r.value.set(w, h); }
-  size(); show(0); measure(); addEventListener('resize', () => { if (cv.clientWidth !== W || cv.clientHeight !== H) size(); fit(); measure(); }); new ResizeObserver(measure).observe($('main'));
-  plays.forEach((p, i) => { p.input.addEventListener('input', () => { held[i] = true; Kt[i] = +p.input.value; }); });
+  function fit() { const q = sets[shown], port = W < 760; titlePx = Math.min(W * (port ? .92 : .74) / (q.wide || 1), vh * (port ? .34 : .5) / Math.max(1, q.lines), port ? W * .3 : W * .135); under.style.top = Math.min(vh / 2 + (q.lines ? titlePx * .84 * q.lines / 2 + 16 : vh * (port ? .2 : .36)), vh - (shown ? 90 : 170)) + 'px'; }
+  function show(k) { shown = k; const c = CH[k]; $('#under p span').textContent = c.sub; $('#under .cta').hidden = k > 0; count.textContent = `${k + 1} / ${NS}`; ticks.forEach((b, i) => b.setAttribute('aria-current', i === k)); frameEl.style.setProperty('--ui', c.ui); frameEl.style.setProperty('--bg', c.chip || c.bg[0]); fit(); }
+  show(0); settle(); measure(); addEventListener('resize', () => { if (cv.clientWidth !== W) settle(); if (cv.clientWidth !== W || Math.abs(cv.clientHeight - H) > 1) size(); measure(); fit(); }); document.fonts.addEventListener?.('loadingdone', () => { settle(); measure(); }); new ResizeObserver(measure).observe($('main'));
+  const hold = (i, v) => { held[i] = true; Kt[i] = v; }; plays.forEach((p, i) => p.input.addEventListener('input', () => hold(i, +p.input.value)));
 
-  // ---------- touch and mouse ----------
-  let dn = null, pa = 0, paT = 0; const ray = new T.Raycaster(), nd = new T.Vector2(9, 9), setN = (x, y) => { nd.set(x / W * 2 - 1, 1 - y / H * 2); };
+  // ---------- the text is part of the scene ----------
+  // a raised word sets its chapter's scene and clears the page for a moment, so you can see what it did
+  let peek = 0, pk = 0, peekEl = null, peekT = 0, box = [0, 0];
+  $$('.w').forEach(b => { const i = secs.indexOf(b.closest('section')); b.type = 'button'; b.onclick = () => { hold(i, +b.dataset.v); plays[i].input.value = Kt[i]; const t = b.closest('.page'), p = b.parentNode; $$('.w.on').forEach(o => o.classList.remove('on')); b.classList.add('on'); t.querySelector('.here')?.classList.remove('here'); p.classList.add('here'); t.classList.add('peek'); if (peekEl !== t) pk = 0; box = [absTop(p), p.offsetHeight]; peekEl = t; peek = 1; clearTimeout(peekT); peekT = setTimeout(() => { t.classList.remove('peek'); peek = 0; }, 2600); }; });
+  // press a paragraph and its words jump out of the page around your finger, then follow it along the line; with a mouse they hop as you pass
+  const moving = new WeakSet(); let hand = null;
+  const queue = []; function hop(e, dx, dy, k, peak = .3) { if (moving.has(e) || still) return; moving.add(e); e.classList.add('up'); e.animate([{ transform: 'perspective(420px)', easing: 'cubic-bezier(.12,.75,.3,1)' }, { transform: `perspective(420px) translate3d(${(dx * .3 * k).toFixed(1)}px,${(dy * .3 * k).toFixed(1)}px,${(170 * k).toFixed(0)}px) rotateX(${(-dy * .6 * k).toFixed(0)}deg) rotateY(${(dx * .6 * k).toFixed(0)}deg)`, offset: peak, easing: 'cubic-bezier(.55,0,.2,1)' }, { transform: 'perspective(420px)' }], 900).onfinish = () => { moving.delete(e); e.classList.remove('up'); }; }
+  const rise = reach => { for (const [e, x, y] of hand.at) { const dx = x - hand.x, dy = y - hand.y, d = Math.hypot(dx, dy); if (d < reach) queue.push([e, dx, dy, 1 - d / (reach * 1.15), .2 + d / reach * .22]); } };
+  const burst = () => { if (!hand || hand.at) return; clearTimeout(hand.wait); hand.at = hand.p._w.map(e => { const r = e.getBoundingClientRect(); return [e, r.x + r.width / 2, r.y + r.height / 2]; }); rise(104); };
+  // on a touch screen this waits a moment, because most touches on the text are the start of a scroll
+  addEventListener('pointerdown', e => { const p = e.target.closest?.(LOOSE); if (!p || e.target.closest('.w,.go')) return; hand = { p, id: e.pointerId, sx: e.clientX, x: e.clientX, y: e.clientY }; if (e.pointerType === 'mouse') { burst(); hand = null; } else hand.wait = setTimeout(burst, 80); });
+  addEventListener('pointermove', e => { if (!hand || e.pointerId !== hand.id) return; hand.x = e.clientX; hand.y = e.clientY; if (hand.at) rise(54); else if (Math.abs(hand.x - hand.sx) > 8) burst(); });
+  const drop = e => { if (!hand || e.pointerId !== hand.id) return; if (e.type === 'pointerup') burst(); clearTimeout(hand.wait); hand = null; }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.className === 'wd') hop(e.target, 0, -26, .55); });
+
+  // ---------- touch and mouse on the scene ----------
+  let dn = null, pa = 0, paT = 0; const setN = (x, y) => { nx = x / W * 2 - 1; ny = 1 - y / H * 2; };
   cv.addEventListener('pointerdown', e => { dn = { x: e.clientX }; setN(e.clientX, e.clientY); paT = 1; });
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { setN(e.clientX, e.clientY); mx = nd.x; my = nd.y; paT = e.target === cv ? .8 : 0; } if (dn) { yawT = clamp(yawT - (e.clientX - dn.x) * .006, -1.2, 1.2); dn.x = e.clientX; setN(e.clientX, e.clientY); } });
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { setN(e.clientX, e.clientY); mx = nx; my = ny; paT = e.target === cv ? .8 : 0; } if (dn) { yawT = clamp(yawT - (e.clientX - dn.x) * .006, -1.2, 1.2); dn.x = e.clientX; setN(e.clientX, e.clientY); } });
   const up = e => { dn = null; if (e.pointerType !== 'mouse') paT = 0; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('touchmove', e => { if (e.target === cv) { setN(e.touches[0].clientX, e.touches[0].clientY); paT = .8; } }, { passive: true }); addEventListener('touchend', () => { paT = 0; }, { passive: true });
 
   // ---------- frame ----------
-  let pos = still ? 0 : -.999, lv = 0, prev = performance.now(), t0 = prev, clock = 12, vs = 0, slow = 0, frames = 0, busy = true, tv = 0;
+  let pos = still ? 0 : -.999, lv = 0, prev = performance.now(), t0 = prev, clock = 12, vs = 0, tv = 0, skip = 0, was = 0, turn = 0, down = false, hid = false, gone = false, avg = 16, beat = 16, good = 0, seen = 0, since = 0, raised = false, frames = 0;
   function frame(now) {
-    const dt = Math.min(.05, (now - prev) / 1000), raw = now - prev; prev = now; clock += dt * (still ? .15 : 1); U.uT.value = clock; const kf = r => 1 - Math.exp(-dt * r), sy = scrollY;
+    requestAnimationFrame(frame); const gap = now - prev; prev = now;
+    // resolution follows the frame rate; nothing is rebuilt while you read
+    if (gap > 2 && gap < 250 && now - t0 > 900 && !self.__force) {
+      avg += (gap - avg) * .12; beat = seen++ < 60 ? (seen > 1 ? Math.min(beat, Math.max(gap, avg * .9)) : gap) : beat;
+      if (now - since > 420) { if (avg > Math.max(beat * 1.3, 18.5)) { if (scale > .5) { if (raised) most = scale * .9; scale = Math.max(.5, scale * .84); } else if (lod < sizes.length - 1) lod++; else scale = Math.max(.4, scale * .9); raised = false; since = now; good = 0; } else if (avg < Math.max(beat * 1.08, 17.2) && ++good > 240 && scale < most) { scale = Math.min(most, scale * 1.08); raised = true; good = 120; since = now; } }
+    }
+    const dt = Math.min(.05, gap / 1000); clock += dt * (still ? .15 : 1); const kf = r => 1 - Math.exp(-dt * r), sy = scrollY, open = tocEl.classList.contains('on');
+    while (queue.length) hop(...queue.pop()); // after the scroll position is read, so the browser lays the page out once
     // scroll position to chapter position: whole numbers are scenes, fractions are the storm between two of them
-    let want = 0; for (let i = 1; i < NS; i++) want += clamp((sy - tops[i] + .88 * vh) / (.83 * vh), 0, 1); if (still) want = Math.round(want);
-    const before = pos; pos = still ? want : mix(pos, want, kf(now - t0 < 2600 ? 2.4 : 8)); if (Math.abs(want - pos) < .0004) pos = want;
-    vs = mix(vs, still || !dt ? 0 : clamp((pos - before) / dt, -3, 3), kf(7)); const a = Math.floor(pos + 1e-6), f = clamp(pos - a, 0, 1), near = clamp(Math.round(pos), 0, NS - 1), fr = pos - near;
-    if (near !== shown) { show(near); lv = clamp((sy - tops[near] - .1 * vh) / (.42 * vh), 0, 1) * .5; }
+    let want = 0; for (let i = 1; i < NS; i++) want += clamp((sy - tops[i] + .74 * vh) / (.7 * vh), 0, 1); if (still) want = Math.round(want);
+    const before = pos; pos = still ? want : mix(pos, want, kf(now - t0 < 2600 ? 2.4 : 9)); if (Math.abs(want - pos) < .0004) pos = want;
+    vs = mix(vs, still || !dt ? 0 : clamp((pos - before) / dt, -3, 3), kf(7)); const a = Math.floor(pos + 1e-6), f = clamp(pos - a, 0, 1), near = clamp(Math.round(pos), 0, NS - 1), fr = pos - near, leave = i => clamp((sy - tops[i] - .08 * vh) / (.42 * vh), 0, 1) * .5; if (near !== shown) { show(near); lv = leave(near); }
 
     // sliders follow the scroll until someone takes hold of one
-    let inPlay = 0; plays.forEach((p, i) => { const d = CH[i].dial; if (!held[i]) Kt[i] = mix(d.a, d.b, clamp((sy - p.a) / (p.b - p.a), 0, 1)); K[i] = mix(K[i], Kt[i], kf(held[i] ? 9 : 7)); if (sy + vh > p.top && sy < p.end) { inPlay = Math.max(inPlay, ss(p.top - vh, p.top - vh * .5, sy) * ss(p.end, p.end - vh * .5, sy)); if (!held[i]) p.input.value = Kt[i]; const [v, s] = d.read(d.step ? Kt[i] : K[i]); if (p.last !== v + s) { p.last = v + s; p.out.textContent = v; p.p.textContent = s; } } });
+    let inPlay = 0; for (let i = Math.max(0, near - 1); i <= Math.min(NS - 1, near + 1); i++) { const p = plays[i], d = CH[i].dial; if (!held[i]) Kt[i] = mix(d.a, d.b, clamp((sy - p.a) / (p.b - p.a), 0, 1)); K[i] = mix(K[i], Kt[i], kf(held[i] ? 5 : 8)); if (sy + vh > p.top && sy < p.end) { inPlay = Math.max(inPlay, ss(p.top - vh * .9, p.top - vh * .5, sy) * ss(p.end, p.end - vh * .5, sy)); if (!held[i]) p.input.value = Kt[i]; const [v, s] = d.read(d.step ? Kt[i] : K[i]); if (p.last !== v + s) { p.last = v + s; p.out.textContent = v; p.p.textContent = s; } } }
 
-    // cards swing up into place as they arrive
-    let side = 0; for (const c of items) { const y = (c.y - sy) / vh, vis = y < 1.1 && y + c.h / vh > -.1; if (vis) { side += c.side * clamp(1.25 - Math.abs(y + c.h / vh / 2 - .5) * 1.7, 0, 1); if (!still) { const t = ss(1.02, .62, y); c.e.style.transform = t < 1 ? `perspective(1100px) translateY(${((1 - t) * 70).toFixed(1)}px) rotateX(${((t - 1) * 38).toFixed(2)}deg)` : 'none'; } c.on = true; } else if (c.on) { c.e.style.transform = 'none'; c.on = false; } }
-    const wide = W >= 760, sd = clamp(side + (wide ? inPlay * plays[near].side * .9 : 0), -1, 1); off = wide ? mix(off, sd * W * .17, kf(3.5)) : 0; lift = mix(lift, inPlay * H * .08, kf(3.5)); if (Math.abs(off) < .3) off = 0; if (Math.abs(lift) < .3) lift = 0;
-    const end = near < NS - 1 ? tops[near + 1] : document.documentElement.scrollHeight - vh, q = clamp((sy - tops[near]) / Math.max(1, end - tops[near]), 0, 1); drift = mix(drift, still ? 0 : (q - .35) * CH[near].turn, kf(2)); if (!dn) yawT *= 1 - kf(.7); yaw = mix(yaw, yawT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, paT, kf(paT > pa ? 7 : 2.5));
+    // the page under the text, in screen heights from the top; it clears while you look at the scene
+    const wide = W >= 760, veil = wide ? .9 : .86; pk = mix(pk, peek, kf(8)); let j = 0, side = 0, cover = 0, top = plays[near].end - sy > 16 && plays[near].end - sy < 230; pages.fill(0);
+    for (const t of texts) { let y0 = (t.a - sy) / H - .02, y1 = (t.b - sy) / H + .01; if (y1 < -.12 || y0 > 1.12 || j > 1) continue; if (y0 * H < 64 && y1 * H > 16) top = true; if (t.e === peekEl && pk > .002) { y0 = mix(Math.max(y0, -.15), (box[0] - sy) / H - .02, pk); y1 = mix(Math.min(y1, 1.15), (box[0] + box[1] - sy) / H + .02, pk); } pages.set([y0, y1, veil * (t.e === peekEl ? 1 - (CH[near].light ? .34 : .5) * pk : 1), wide ? t.side : 0], j * 4); j++; const c = clamp(Math.min(1, y1) - Math.max(0, y0), 0, 1); side += t.side * c; if (y0 < -.02 && y1 > 1.02) cover = 1; }
+    if (Math.abs(sy - turn) > 20) { down = sy > turn; turn = sy; } const hide = !!(down && top && !open); if (hide !== hid) { hid = hide; frameEl.classList.toggle('away', hide); }
+    off = wide ? mix(off, clamp(side + inPlay * plays[near].side * .9, -1, 1) * W * .17, kf(3.5)) : 0; lift = mix(lift, inPlay * H * .08, kf(3.5));
+    const end = near < NS - 1 ? tops[near + 1] : last, q = clamp((sy - tops[near]) / Math.max(1, end - tops[near]), 0, 1); drift = mix(drift, still ? 0 : (q - .35) * CH[near].turn, kf(2)); if (!dn) yawT *= 1 - kf(.7); yaw = mix(yaw, yawT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, still ? 0 : paT, kf(paT > pa ? 9 : 3));
 
-    // letters gather as a chapter arrives and scatter as its first card comes in
-    lv = mix(lv, clamp((sy - tops[near] - .1 * vh) / (.42 * vh), 0, 1) * .5, kf(8)); const go = clamp(fr + lv, -.5, .5), af = Math.abs(go), open = $('#toc').classList.contains('on'); tv = mix(tv, open ? 0 : 1, kf(8));
-    for (const c of chars) { const m = ss(0, .44, af * (1 + c.d * .4)), o = (1 - m) * tv; c.e.style.opacity = o.toFixed(3); c.e.style.transform = `translate(${(c.a * m * 180 + c.x * m * .11 * titlePx).toFixed(2)}px,${(-Math.sign(go) * m * 130 + c.b * m * 160).toFixed(2)}px) rotate(${(c.a * m * 50).toFixed(2)}deg)`; }
-    $('#under').classList.toggle('out', af > .12 || open);
-
-    if (!open || now - t0 < 1000) {
-      const A = ((a % NS) + NS) % NS, B = f > 0 ? (((a + 1) % NS) + NS) % NS : A; aim(A, B, f); ray.setFromCamera(nd, cam); U.uRo.value.copy(ray.ray.origin); U.uRd.value.copy(ray.ray.direction); U.uPA.value = still ? 0 : pa; U.uRes.value.set(main.width, main.height); R.setRenderTarget(main); R.clear(); R.render(scene, cam);
-      blur.u.t.value = main.texture; blur.u.pre.value = 1; blur.u.d.value.set(1.6 / b1.width, 0); R.setRenderTarget(b2); R.render(blur.s, oc); blur.u.t.value = b2.texture; blur.u.pre.value = 0; blur.u.d.value.set(0, 1.6 / b1.height); R.setRenderTarget(b1); R.render(blur.s, oc);
-      const u = post.u; u.v.value = clamp(vs * .55, -1, 1); u.t.value = clock % 97; u.gl.value = mix(CH[A].light ? .25 : .95, CH[B].light ? .25 : .95, f); R.setRenderTarget(null); R.render(post.s, oc);
-    }
-    // keep it smooth on slower devices: lower the resolution first, then the number of blocks
-    if (raw < 200 && !busy) { frames++; slow += raw; if (frames === 50) { const avg = slow / frames; frames = slow = 0; if (avg > 27 && !document.hidden) { if (dpr > 1.05) { dpr = Math.max(1, dpr - .35); size(); } else if (count > 96) { count = Math.max(96, Math.round(count * .8)); build(count); } } } } if (busy && now - t0 > 3500) busy = false;
-    requestAnimationFrame(frame);
+    // letters gather as a chapter arrives and scatter as its text comes in
+    lv = mix(lv, leave(near), kf(9)); const af = clamp(fr + lv, -.5, .5); tv = mix(tv, open ? 0 : 1, kf(8)); const out = Math.abs(af) > .12 || open; if (out !== gone) { gone = out; under.classList.toggle('out', out); }
+    // behind a full page of text on a phone the scene is only a hint, so half the frames and fewer pixels are enough
+    const quiet = cover && !wide && pk < .01 && f < .002 && pa < .01, rest = sy === was; was = sy; if (quiet && (skip = (skip + 1) % (rest ? 3 : 2))) return; if (open && now - t0 > 1000) return;
+    aim(((a % NS) + NS) % NS, f > 0 ? (((a + 1) % NS) + NS) % NS : ((a % NS) + NS) % NS, f); draw(quiet ? Math.min(scale, .6) : scale, clock, clamp(vs * .55, -1, 1), pa, af, tv, shown); frames++;
+    if (location.hash === '#fps' && frames % 20 === 0) count.textContent = `${Math.round(1000 / avg)} fps, ${Math.round(scale * 100)}%, ${sizes[lod].n}`;
   }
   $('#load').classList.add('off'); progress(1); prev = t0 = performance.now(); requestAnimationFrame(frame);
-  // test hook: jump to a chapter, at a point on the page
-  window.__at = (i, y = 0, k) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, tops[i] + y * vh); pos = i; if (k != null) { held[i] = true; Kt[i] = K[i] = k; plays[i].input.value = k; } };
+  // test hooks: jump to a chapter, or to a point on a slider's stretch of page
+  window.__at = (i, y = 0, k) => { scrollTo(0, tops[i] + y * vh); pos = i; if (k != null) { hold(i, k); K[i] = k; plays[i].input.value = k; } };
   window.__play = (i, t) => { const p = plays[i]; scrollTo(0, mix(p.a, p.b, t)); pos = i; lv = .5; };
+  window.__state = () => ({ pos, scale, lod, avg, af: clamp(pos - shown + lv, -.5, .5), pages: [...pages].map(v => +v.toFixed(2)) });
 })().catch(e => { console.error('3D unavailable', e); document.documentElement.classList.add('flat'); });
 </script>
 </body>
