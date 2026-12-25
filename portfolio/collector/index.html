@@ -52,6 +52,7 @@ section{position:absolute;inset:0;visibility:hidden;will-change:transform;color:
 .play output{font-weight:850;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .play input{display:block;width:100%;height:44px;margin:0;accent-color:var(--bg);touch-action:none;cursor:pointer}
 .pane.play p{margin:0;min-height:2.9em}
+section:not(.open) .tabs{padding-top:8px}
 .tabs{display:flex;gap:2px;padding:0 8px 8px;font-size:15px;font-weight:750}
 .tabs button{min-height:44px;padding:0 11px;touch-action:none}.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ui)}
 .tabs .nx{margin-left:auto}
@@ -75,7 +76,7 @@ body{font-size:17px}
 }
 @media(min-width:760px){
 .card{left:6vw;right:auto;bottom:auto;top:50%;translate:0 -50%;width:min(440px,40vw)}.r .card{left:auto;right:6vw}
-.pane{padding:26px 28px 20px}.tabs{padding:0 14px 14px}
+.pane{padding:26px 28px 20px}section:not(.open) .card{top:auto;bottom:24px;translate:none}section:not(.open) .tabs{padding:8px}.tabs{padding:0 14px 14px}
 }
 @media(max-width:380px){.tabs button{padding:0 9px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
@@ -326,7 +327,7 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
   progress(.2); await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.ready]), new Promise(r => setTimeout(r, 3500))]); progress(.5);
   const cv = $('#gl'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) throw Error('no WebGL 2');
   const small = touch || innerWidth < 760, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), BGS = CH.map(c => c.bg.map(hex));
-  const K = CH.map(c => c.dial.a), Kt = [...K], held = CH.map(() => false), pane = CH.map(() => 0), mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
+  const K = CH.map(c => c.dial.a), Kt = [...K], held = CH.map(() => false), pane = CH.map(() => -1), mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
   // ---------- programs ----------
   function program(vs, fs, out) {
@@ -412,25 +413,25 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
   }
 
   // ---------- fit the work to this device, before the first picture is shown ----------
-  size(); for (const n of small ? [142, 112, 86] : [200, 150, 112]) build(n); progress(.85); await new Promise(r => setTimeout(r));
+  size(); for (const n of small ? [142, 112] : [216, 150]) build(n); progress(.85); await new Promise(r => setTimeout(r));
   if (self.__force) { lod = self.__force[0]; scale = most = self.__force[1]; } else {
     const px = new Uint8Array(4), time = s => { const a = []; for (let i = 0; i < 4; i++) { const t = performance.now(); aim(2, 3, .5); draw(s, 12, .3, 0, .2, 1, 0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); a.push(performance.now() - t); } return a.sort((x, y) => x - y)[1]; }, room = 9;
-    time(1); for (;; lod++) { const full = time(1), low = time(.5), fill = Math.max(.1, (full - low) / .75), fixed = Math.max(.1, full - fill); scale = clamp(Math.sqrt(Math.max(.5, room - fixed) / fill), .5, 1); if (fixed < room * .6 || lod === sizes.length - 1) break; }
+    time(1); const full = time(1), low = time(.5), fill = Math.max(.1, (full - low) / .75), fixed = Math.max(.1, full - fill); scale = clamp(Math.sqrt(Math.max(.5, room - fixed) / fill), .6, 1); // always start with every block; only the sharpness adapts
   }
   progress(.95);
 
   // ---------- where things sit: a card, and the title and the scene in the space it leaves free ----------
-  const frameEl = $('#frame'), under = $('#under'), ticks = $$('.ruler button'), count = $('#count span'), tocEl = $('#toc'), cards = secs.map(s => s.querySelector('.card')), panes = secs.map(s => [...s.querySelectorAll('.pane')]), PLAY = 1;
+  const frameEl = $('#frame'), under = $('#under'), ticks = $$('.ruler button'), count = $('#count span'), tocEl = $('#toc'), cards = secs.map(s => s.querySelector('.card')), panes = secs.map(s => [...s.querySelectorAll('.pane')]), PLAY = 1, bar = [];
   const dials = secs.map(s => ({ input: s.querySelector('input'), out: s.querySelector('output'), p: s.querySelector('.play p'), last: '' })); let shown = 0, cardH = secs.map(() => []);
-  const space = (i, j) => { const h = cardH[i][j], w = cards[i].offsetWidth; return W < 760 ? { top: 66, end: H - 12 - h, x: 0 } : { top: 60, end: H - 24, x: (secs[i].className === 'r' ? -1 : 1) * (w + W * .06) / 2, w: W - w - W * .06 - 70 }; };
+  const space = (i, j) => { const h = j < 0 ? bar[i] : cardH[i][j], w = cards[i].offsetWidth; if (j < 0 && W >= 760) return { top: 60, end: H - 60, x: 0, w: W - 120 }; return W < 760 ? { top: 66, end: H - 12 - h, x: 0 } : { top: 60, end: H - 24, x: (secs[i].classList.contains('r') ? -1 : 1) * (w + W * .06) / 2, w: W - w - W * .06 - 70 }; };
   function measure() { // the type shrinks a little on short screens, so that every card fits without scrolling
-    secs.forEach((s, i) => { cardH[i] = panes[i].map((_, j) => { const c = cards[i], most = W < 760 ? H * (j ? .74 : .52) : H - 110, on = panes[i].findIndex(p => p.classList.contains('on')); panes[i].forEach((p, k) => p.classList.toggle('on', k === j)); const p = panes[i][j]; p.classList.remove('tall'); let fs = W < 760 ? 17 : 18; do p.style.fontSize = fs + 'px'; while (c.offsetHeight > most && (fs -= .5) >= 14.5); if (c.offsetHeight > H - 84) p.classList.add('tall'); const h = c.offsetHeight; panes[i].forEach((p, k) => p.classList.toggle('on', k === on)); return h; }); });
+    secs.forEach((s, i) => { cardH[i] = panes[i].map((_, j) => { const c = cards[i], most = W < 760 ? H * (j ? .74 : .52) : H - 110, on = panes[i].findIndex(p => p.classList.contains('on')); panes[i].forEach((p, k) => p.classList.toggle('on', k === j)); const p = panes[i][j]; p.classList.remove('tall'); let fs = W < 760 ? 17 : 18; do p.style.fontSize = fs + 'px'; while (c.offsetHeight > most && (fs -= .5) >= 14.5); if (c.offsetHeight > H - 84) p.classList.add('tall'); const h = c.offsetHeight; panes[i].forEach((p, k) => p.classList.toggle('on', k === on)); return h; }); panes[i].forEach(p => p.classList.remove('on')); bar[i] = cards[i].offsetHeight; if (pane[i] >= 0) panes[i][pane[i]].classList.add('on'); });
   }
-  function fit() { const q = sets[shown], g = space(shown, 0), port = W < 760, room = g.end - g.top, line = .84 * q.lines, sub = 74; titlePx = port ? Math.min(W * .92 / (q.wide || 1), Math.max(40, room - sub) / (line + .05), W * .3) : Math.min(g.w / (q.wide || 1), H * .5 / Math.max(1, q.lines), W * .135);
+  function fit() { const q = sets[shown], g = space(shown, -1), port = W < 760, room = g.end - g.top, line = .84 * q.lines, sub = 74; titlePx = port ? Math.min(W * .92 / (q.wide || 1), Math.max(40, room - sub) / (line + .05), W * .3) : Math.min(g.w / (q.wide || 1), H * .5 / Math.max(1, q.lines), W * .135);
     const tall = q.lines ? titlePx * line : 0, mid = q.lines ? g.top + (room - sub - tall) / 2 + tall / 2 : 0; tx = g.x; ty = H / 2 - mid; under.style.translate = tx + 'px 0'; under.style.top = q.lines ? mid + tall / 2 + 8 + 'px' : port ? Math.min((g.top + g.end) / 2 + W * .31, g.end - sub) + 'px' : H * .84 + 'px'; }
-  function setPane(i, j) { pane[i] = j; panes[i].forEach((p, k) => p.classList.toggle('on', k === j)); cards[i].querySelectorAll('[data-p]').forEach((b, k) => b.setAttribute('aria-pressed', k === j)); }
+  function setPane(i, j) { pane[i] = j; secs[i].classList.toggle('open', j >= 0); panes[i].forEach((p, k) => p.classList.toggle('on', k === j)); cards[i].querySelectorAll('[data-p]').forEach((b, k) => b.setAttribute('aria-pressed', k === j)); }
   function show(k) { shown = k; const c = CH[k]; $('#under p span').textContent = c.sub; count.textContent = `${k + 1} / ${NS}`; ticks.forEach((b, i) => b.setAttribute('aria-current', i === k)); frameEl.style.setProperty('--ui', c.ui); frameEl.style.setProperty('--bg', c.chip || c.bg[0]); secs.forEach((s, i) => { s.inert = i !== k; }); fit(); }
-  secs.forEach((_, i) => setPane(i, 0)); measure(); show(0);
+  secs.forEach((_, i) => setPane(i, -1)); measure(); show(0);
   addEventListener('resize', () => { if (cv.clientWidth === W && cv.clientHeight === H) return; size(); measure(); fit(); }); document.fonts.addEventListener?.('loadingdone', () => { measure(); fit(); });
 
   // ---------- moving between the eight parts, with the homepage's spring ----------
@@ -454,7 +455,7 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
   addEventListener('keydown', e => { if (e.target.matches?.('input') || tocEl.classList.contains('on')) return; const k = e.key, d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[k]; if (d) { e.preventDefault(); step(d); } else if (k === 'Home') go(0); else if (k === 'End') go(NS - 1); else if (k === 'ArrowRight' || k === 'ArrowLeft') turnTo(shown, pane[shown] + (k === 'ArrowRight' ? 1 : -1)); });
 
   // ---------- frame ----------
-  let lv = 0, prev = performance.now(), t0 = prev, clock = 12, vs = 0, tv = 0, gone = false, avg = 16, beat = 16, good = 0, seen = 0, since = 0, raised = false;
+  let wait = 0, lv = 0, prev = performance.now(), t0 = prev, clock = 12, vs = 0, tv = 0, gone = false, avg = 16, beat = 16, good = 0, seen = 0, since = 0, raised = false;
   function frame(now) {
     requestAnimationFrame(frame); const gap = now - prev; prev = now;
     // resolution follows the frame rate; nothing is rebuilt while you read
@@ -468,21 +469,24 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
     if (still) pos = stop; else { const acc = holding ? 90 : 24; speed += ((want - pos) * acc - speed * 2 * Math.sqrt(acc)) * dt; pos += speed * dt; if (!holding && Math.abs(want - pos) < .0004 && Math.abs(speed) < .002) { pos = want; speed = 0; arrived = true; } }
     vs = mix(vs, still || !dt ? 0 : clamp((pos - before) / dt, -3, 3), kf(7)); const at = arrived ? clamp(pos, 0, NS - 1) : pos, a = Math.floor(at + 1e-6), f = clamp(at - a, 0, 1), near = clamp(Math.round(pos), 0, NS - 1), fr = at - near; if (near !== shown) { show(near); lv = 0; }
 
+    // first the title alone, then it scatters and the pieces settle into place
+    if (pane[near] < 0 && pos === stop && !dn && !open) { if ((wait += dt) > 2.2) turnTo(near, PLAY); } else wait = 0;
+
     // the cards ride along with the swipe
-    for (let i = 0; i < NS; i++) { const d = pos - i, s = secs[i], on = Math.abs(d) < .95; if (on !== s._on) { s._on = on; s.style.visibility = on ? 'visible' : 'hidden'; if (!on && pane[i]) { setPane(i, 0); } if (!on) { held[i] = false; Kt[i] = CH[i].dial.a; } } if (on && d !== s._d) { s._d = d; s.style.transform = `perspective(900px) translate3d(0,${(-d * H * 1.12).toFixed(1)}px,0) rotateX(${(d * 34).toFixed(2)}deg)`; } }
+    for (let i = 0; i < NS; i++) { const d = pos - i, s = secs[i], on = Math.abs(d) < .95; if (on !== s._on) { s._on = on; s.style.visibility = on ? 'visible' : 'hidden'; if (!on) setPane(i, -1); if (!on) { held[i] = false; Kt[i] = CH[i].dial.a; } } if (on && d !== s._d) { s._d = d; s.style.transform = `perspective(900px) translate3d(0,${(-d * H * 1.12).toFixed(1)}px,0) rotateX(${(d * 34).toFixed(2)}deg)`; } }
 
     // sliders run by themselves until someone takes hold of one
-    { const i = near, d = CH[i].dial, o = dials[i]; if (!held[i]) { Kt[i] = pane[i] < PLAY ? d.a : pane[i] > PLAY ? d.b : Math.min(d.b, Kt[i] + (d.b - d.a) * dt / 3.2); if (+o.input.value !== Kt[i]) o.input.value = Kt[i]; } const [v, s] = d.read(d.step ? Kt[i] : K[i]); if (o.last !== v + s) { o.last = v + s; o.out.textContent = v; o.p.textContent = s; } } for (let i = 0; i < NS; i++) K[i] = mix(K[i], Kt[i], kf(6));
+    { const i = near, d = CH[i].dial, o = dials[i]; if (!held[i]) { Kt[i] = pane[i] < 0 ? d.a : Math.min(d.b, Kt[i] + (d.b - d.a) * dt / 5); if (+o.input.value !== Kt[i]) o.input.value = Kt[i]; } const [v, s] = d.read(d.step ? Kt[i] : K[i]); if (o.last !== v + s) { o.last = v + s; o.out.textContent = v; o.p.textContent = s; } } for (let i = 0; i < NS; i++) K[i] = mix(K[i], Kt[i], kf(6));
 
-    const g = space(near, pane[near]); off = mix(off, -g.x, kf(4)); lift = mix(lift, W < 760 ? H / 2 - (g.top + g.end) / 2 : 0, kf(4)); drift = mix(drift, still ? 0 : (pane[near] / 2 - .3) * CH[near].turn * .5 + Math.sin(clock * .17) * .05, kf(1.6)); if (!dn) yawT *= 1 - kf(.7); yaw = mix(yaw, yawT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, still ? 0 : paT, kf(paT > pa ? 9 : 3));
+    const g = space(near, pane[near]); off = mix(off, -g.x, kf(4)); lift = mix(lift, W < 760 ? H / 2 - (g.top + g.end) / 2 : 0, kf(4)); drift = mix(drift, still ? 0 : (Math.max(0, pane[near]) / 2 - .3) * CH[near].turn * .5 + Math.sin(clock * .17) * .05, kf(1.6)); if (!dn) yawT *= 1 - kf(.7); yaw = mix(yaw, yawT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, still ? 0 : paT, kf(paT > pa ? 9 : 3));
     // letters gather as a part arrives and scatter when you turn to the slider
-    lv = mix(lv, pane[near] ? .5 : 0, kf(6)); const af = clamp(fr + (fr < 0 ? -lv : lv), -.5, .5); tv = mix(tv, open ? 0 : 1, kf(8)); const out = Math.abs(af) > .12 || open; if (out !== gone) { gone = out; under.classList.toggle('out', out); }
+    lv = mix(lv, pane[near] >= 0 ? .5 : 0, kf(6)); const af = clamp(fr + (fr < 0 ? -lv : lv), -.5, .5); tv = mix(tv, open ? 0 : 1, kf(8)); const out = Math.abs(af) > .12 || open; if (out !== gone) { gone = out; under.classList.toggle('out', out); }
     if (open && now - t0 > 1000) return; const m = i => ((i % NS) + NS) % NS; aim(m(a), f > 0 ? m(a + 1) : m(a), f); draw(scale, clock, clamp(vs * .55, -1, 1), pa, af, tv, shown);
   }
   $('#load').classList.add('off'); progress(1); prev = t0 = performance.now(); requestAnimationFrame(frame);
   rate = () => `On this device: ${sizes[lod].N.toLocaleString('en-US')} blocks, ${Math.round(1000 / avg)} frames per second, ${Math.round(scale * 100)}% sharpness.`;
   // test hooks
-  window.__at = (i, j = 0) => { go(i); pos = stop; speed = 0; arrived = true; setPane(i, j); }; window.__state = () => ({ pos, stop, pane: pane[shown], scale, lod, cardH, H, tall: $$('.tall').length });
+  window.__at = (i, j = -1) => { go(i); pos = stop; speed = 0; arrived = true; setPane(i, j); }; window.__state = () => ({ pos, stop, pane: pane[shown], scale, lod, cardH, H, tall: $$('.tall').length });
 })().catch(e => { console.error('3D unavailable', e); document.documentElement.classList.add('flat'); });
 </script>
 </body>
