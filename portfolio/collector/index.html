@@ -85,6 +85,7 @@ section{--e:color-mix(in srgb,var(--ui) 48%,var(--bg))}
 #toc.on{clip-path:inset(0);visibility:visible;transition:clip-path .8s cubic-bezier(.7,0,.15,1)}
 #toc button{display:block;width:100%;text-align:left;border-top:2px solid #141414;padding:12px 0;font-weight:850;font-size:clamp(26px,min(5vw,6.6svh),64px);line-height:.95;letter-spacing:-.045em;word-spacing:.12em;text-transform:uppercase}
 #toc button:hover{background:#ff4a1c}
+#rate{border-top:2px solid #141414;margin:0;padding:14px 0;font-size:15px;font-variant-numeric:tabular-nums}
 #load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#021114;color:#c9fff0;font-weight:850;font-size:clamp(64px,16vw,240px);letter-spacing:-.05em;font-variant-numeric:tabular-nums;transition:opacity .7s,visibility .7s}
 #load.off{opacity:0;visibility:hidden}
 
@@ -323,9 +324,9 @@ secs.forEach((s, i) => {
   s.querySelector('.play').innerHTML = `<div class="dock"><label for="k${i}"><span>${c.dial.label}</span><output for="k${i}"></output></label><input id="k${i}" type="range" min="0" max="1" step="${c.dial.step || .001}" value="${c.dial.a}"><p></p></div>`;
 });
 $('.ruler').innerHTML = CH.map((c, i) => `<button data-i="${i}" aria-label="${name(c)}"></button>`).join('');
-$('#toc').innerHTML = CH.map((c, i) => `<button data-i="${i}">${name(c)}</button>`).join('');
+$('#toc').innerHTML = CH.map((c, i) => `<button data-i="${i}">${name(c)}</button>`).join('') + '<p id="rate"></p>'; let rate = () => '';
 const go = (i, smooth) => scrollTo({ top: i ? secs[i].offsetTop + 2 : 0, behavior: smooth && !still ? 'smooth' : 'auto' });
-const toc = on => { $('#toc').classList.toggle('on', on); $('#count').setAttribute('aria-expanded', on); };
+const toc = on => { if (on) $('#rate').textContent = rate(); $('#toc').classList.toggle('on', on); $('#count').setAttribute('aria-expanded', on); };
 $('.ruler').onclick = e => { if (e.target.dataset.i) go(+e.target.dataset.i, true); };
 $('#count').onclick = () => toc(!$('#toc').classList.contains('on')); $('#toc').onclick = e => { if (e.target.dataset.i) { toc(false); go(+e.target.dataset.i); } };
 addEventListener('keydown', e => { if (e.key === 'Escape') toc(false); });
@@ -578,7 +579,7 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
   addEventListener('touchmove', e => { if (e.target === cv) { setN(e.touches[0].clientX, e.touches[0].clientY); paT = .8; } }, { passive: true }); addEventListener('touchend', () => { paT = 0; }, { passive: true });
 
   // ---------- frame ----------
-  let pos = still ? 0 : -.999, lv = 0, prev = performance.now(), t0 = prev, clock = 12, vs = 0, tv = 0, skip = 0, was = 0, turn = 0, down = false, hid = false, gone = false, avg = 16, beat = 16, good = 0, seen = 0, since = 0, raised = false, frames = 0;
+  let pos = still ? 0 : -.999, lv = 0, prev = performance.now(), t0 = prev, clock = 12, vs = 0, tv = 0, skip = 0, was = 0, turn = 0, down = false, hid = false, gone = false, avg = 16, beat = 16, good = 0, seen = 0, since = 0, raised = false;
   function frame(now) {
     requestAnimationFrame(frame); const gap = now - prev; prev = now;
     // resolution follows the frame rate; nothing is rebuilt while you read
@@ -607,10 +608,10 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
     lv = mix(lv, leave(near), kf(9)); const af = clamp(fr + lv, -.5, .5); tv = mix(tv, open ? 0 : 1, kf(8)); const out = Math.abs(af) > .12 || open; if (out !== gone) { gone = out; under.classList.toggle('out', out); }
     // behind a full page of text on a phone the scene is only a hint, so half the frames and fewer pixels are enough
     const quiet = cover && !wide && pk < .01 && f < .002 && pa < .01, rest = sy === was; was = sy; if (quiet && (skip = (skip + 1) % (rest ? 3 : 2))) return; if (open && now - t0 > 1000) return;
-    aim(((a % NS) + NS) % NS, f > 0 ? (((a + 1) % NS) + NS) % NS : ((a % NS) + NS) % NS, f); draw(quiet ? Math.min(scale, .6) : scale, clock, clamp(vs * .55, -1, 1), pa, af, tv, shown); frames++;
-    if (location.hash === '#fps' && frames % 20 === 0) count.textContent = `${Math.round(1000 / avg)} fps, ${Math.round(scale * 100)}%, ${sizes[lod].n}`;
+    aim(((a % NS) + NS) % NS, f > 0 ? (((a + 1) % NS) + NS) % NS : ((a % NS) + NS) % NS, f); draw(quiet ? Math.min(scale, .6) : scale, clock, clamp(vs * .55, -1, 1), pa, af, tv, shown);
   }
   $('#load').classList.add('off'); progress(1); prev = t0 = performance.now(); requestAnimationFrame(frame);
+  rate = () => `On this device: ${sizes[lod].N.toLocaleString('en-US')} blocks, ${Math.round(1000 / avg)} frames per second, ${Math.round(scale * 100)}% sharpness.`;
   // test hooks: jump to a chapter, or to a point on a slider's stretch of page
   window.__at = (i, y = 0, k) => { scrollTo(0, tops[i] + y * vh); pos = i; if (k != null) { hold(i, k); K[i] = k; plays[i].input.value = k; } };
   window.__play = (i, t) => { const p = plays[i]; scrollTo(0, mix(p.a, p.b, t)); pos = i; lv = .5; };
