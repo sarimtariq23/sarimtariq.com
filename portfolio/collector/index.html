@@ -4,167 +4,295 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The collector, by Sarim Tariq</title>
-<meta name="claude:search" content="A 3D article in eight parts about a program that records the Pakistan Stock Exchange every trading day. Tens of thousands of blocks form a funnel, a day of trading, a ring of voting towers, a wall with missing volume and an archive you fly through. Swipe to move through eight parts, and use the slider in each one to change the scene.">
-<meta name="theme-color" content="#021114">
+<meta name="claude:search" content="A working paper on building an intraday record of the Pakistan Stock Exchange: collection design, dating a session by vote, missing volume, data labels, silent failure and the uses and limits of the archive. Each of its eight sections has an interactive 3D figure beside the text.">
+<meta name="theme-color" content="#0b1418">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:light;--ink:#15181d;--soft:#565d68;--rule:#d5d8dc;--paper:#fcfcfb;--link:#1d4480;--serif:"STIX Two Text","STIX Two Math",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{background:#021114;height:100%;overscroll-behavior:none}
+html{background:#0b1418;height:100%;overscroll-behavior:none}
 html:not(.flat) body{position:fixed;inset:0;overflow:hidden}
-#frame,body{--ui:#c9fff0;--bg:#021114}#frame{color:var(--ui)}
-body{margin:0;color:var(--ui);font:500 18px/1.5 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#frame,body{--ui:#dbe7e6;--bg:#0b1418}#frame{color:var(--ui)}
+body{margin:0;color:var(--ui);font:400 16px/1.5 var(--sans);-webkit-tap-highlight-color:transparent}
 button,a{font:inherit;color:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 
-.hud{position:fixed;z-index:6;font-size:15px}
-.hud .c{background:var(--bg);padding:5px 10px;transition:background .4s,color .4s}
-.tl{left:20px;top:16px;font-weight:800;font-size:17px;letter-spacing:-.02em;min-height:44px;display:flex;align-items:center}
-.tr{right:20px;top:16px;display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+.hud{position:fixed;z-index:6;font-size:14px;font-weight:500}
+.hud .c{display:block;padding:4px 0;transition:color .4s}
+.tl{left:24px;top:10px;min-height:44px;display:flex;align-items:center}
+.tr{right:24px;top:10px;font-variant-numeric:tabular-nums}
 #count{min-height:44px;display:flex;align-items:center}
-.ruler{display:flex;background:var(--bg);padding:0 4px;transition:background .4s}.ruler button{width:16px;height:44px;display:grid;place-items:center}
-.ruler button::before{content:"";width:2px;height:12px;background:currentColor;opacity:.45;transition:height .4s,opacity .4s}
-.ruler button[aria-current=true]::before{height:28px;opacity:1}
 
-#under{position:fixed;z-index:3;left:20px;right:20px;top:60%;text-align:center;pointer-events:none;transition:opacity .35s}
-#under p{margin:0 auto;max-width:30ch;text-wrap:balance;font-size:clamp(17px,1.5vw,21px);line-height:1.75;font-weight:600}
-#under p span{background:var(--bg);padding:4px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.out{opacity:0!important;visibility:hidden;transition:opacity .35s,visibility 0s .35s!important}.out *{pointer-events:none!important}
+#under{position:fixed;z-index:3;left:24px;right:24px;top:60%;text-align:center;pointer-events:none;transition:opacity .35s}
+#under p{margin:0 auto;max-width:34ch;text-wrap:balance;font:italic 400 clamp(18px,1.6vw,23px)/1.4 var(--serif)}
+.out{opacity:0!important;visibility:hidden;transition:opacity .35s,visibility 0s .35s!important}
 
-/* eight parts, one on screen at a time. Each part's card travels with the swipe and settles with the scene behind it */
+/* eight parts, one on screen at a time: a sheet of text beside (or under) its figure */
 main{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
-section{position:absolute;inset:0;visibility:hidden;will-change:transform;color:var(--ui)}
-.card{position:absolute;left:12px;right:12px;bottom:12px;pointer-events:auto;touch-action:none;background:var(--ui);color:var(--bg);font-size:calc(var(--fs,17)*1px);line-height:1.45}
-.pane{display:none;padding:18px 20px 16px}.pane.on{display:block}
-.pane p{margin:0 0 .75em}.pane p:last-child{margin:0}
-.pane h3{font-weight:850;font-size:1.65em;line-height:.97;letter-spacing:-.04em;word-spacing:.06em;margin:0 0 .5em;text-wrap:balance}
-.pane .n{display:block;font-weight:850;font-size:3.1em;line-height:.95;letter-spacing:-.055em;margin-bottom:.2em;font-variant-numeric:tabular-nums}
-.pane .m{position:relative;display:block;overflow:hidden;padding:2px 0 .5em;font-size:1.05em}.pane .katex{position:relative}
-.pane code{font:600 .9em ui-monospace,Menlo,Consolas,monospace}
-.pane .go{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--bg);color:var(--ui);font-weight:800;margin-top:4px}
-.play label{font-weight:800;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.play output{font-weight:850;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.play input{display:block;width:100%;height:44px;margin:0;accent-color:var(--bg);touch-action:none;cursor:pointer}
-.pane.play p{margin:0;min-height:2.9em}
-section:not(.open) .tabs{padding-top:8px}
-.tabs{display:flex;gap:2px;padding:0 8px 8px;font-size:15px;font-weight:750}
-.tabs button{min-height:44px;padding:0 11px;touch-action:none}.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ui)}
-.tabs .nx{margin-left:auto}
-.card:has(.tall){max-height:calc(100% - 84px)}.pane.tall{overflow-y:auto;touch-action:pan-y;max-height:calc(100svh - 150px)}
+section{position:absolute;inset:0;visibility:hidden;will-change:transform}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:66%;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;/* not fully opaque on purpose: some browsers drop the canvas behind an opaque scrolling layer */background:rgb(252 252 251/.997);color:var(--ink);padding:0 22px 40px;font:400 18px/1.58 var(--serif);outline:0;translate:0 102%;visibility:hidden;transition:translate .75s cubic-bezier(.3,.8,.2,1),visibility 0s .75s;scrollbar-width:thin;scrollbar-color:#b9bec6 transparent}
+.open .sheet{translate:none;visibility:visible;transition:translate .75s cubic-bezier(.3,.8,.2,1)}
+.sheet>*{max-width:660px;margin-inline:auto}
+.sheet h1,.sheet h2,.sheet h3{font-weight:600;text-wrap:balance;line-height:1.2}
+.sheet h1{font-size:31px;letter-spacing:-.012em;line-height:1.14;margin:0 0 18px}
+.sheet h2{font-size:26px;margin-block:34px 14px;letter-spacing:-.008em}
+.sheet h3{font-size:19.5px;margin-block:30px 8px}
+.sheet p{margin-block:0 1em}
+.sheet header{padding-top:34px}.kick{font:500 13px/1.4 var(--sans);color:var(--soft)}
+.by{line-height:1.4}.by span{color:var(--soft)}
+.abs{border-block:1px solid var(--rule);padding:18px 0 4px;margin-block:22px 6px;font-size:16.5px;line-height:1.52}.sheet .abs h2{font-size:18px;margin:0 0 6px;letter-spacing:0}.kw{color:var(--soft)}
+.eq{display:flex;align-items:center;gap:14px;margin-block:4px 16px}.eq>span{flex:1;position:relative;overflow-x:auto;overflow-y:hidden;padding:4px 0}.eq>b{font-weight:400}.eq .katex-display{margin:.35em 0}.eq .katex{font-size:1.06em}.sheet .katex{position:relative}i .katex{font-size:1.04em}i[data-m]{font-style:normal;white-space:nowrap}
+.sheet table{width:100%;border-collapse:collapse;margin-block:20px 24px;font:400 14.5px/1.4 var(--sans);font-variant-numeric:tabular-nums;border-bottom:1.5px solid var(--ink)}
+.sheet caption{text-align:left;font-size:14px;color:var(--soft);padding-bottom:9px}.sheet caption b{color:var(--ink);font-weight:600}
+.sheet thead{border-block:1.5px solid var(--ink)}.sheet thead{border-bottom-width:1px}.sheet tfoot{border-top:1px solid var(--rule)}
+.sheet th{font-weight:600;vertical-align:bottom}.sheet th,.sheet td{text-align:right;padding:7px 0 7px 14px}.sheet td{vertical-align:top}.sheet th:first-child,.sheet td:first-child{text-align:left;padding-left:0}.l td{text-align:left!important}table:has(.l) th{text-align:left}
+.sheet code{font:500 .86em ui-monospace,Menlo,Consolas,monospace}
+.sheet ul{padding-left:20px}.sheet li{margin-bottom:.6em}.sheet .ref{font-size:20px}.sheet .refs{list-style:none;padding:0;font-size:16px;line-height:1.45}.refs li{padding-left:22px;text-indent:-22px}
+.w{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;touch-action:manipulation}.w:hover,.w.on{text-decoration-thickness:2.5px}
+.go{display:inline-flex;align-items:center;min-height:46px;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.turn{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--rule);margin-top:34px;padding-top:8px;font:500 15px/1.35 var(--sans)}.turn button{min-height:48px;text-align:left;color:var(--link)}.turn .nx{text-align:right;margin-left:auto}
 
-#toc{position:fixed;inset:0;z-index:5;background:#ece7dc;color:#141414;overflow-y:auto;clip-path:inset(100% 0 0 0);visibility:hidden;transition:clip-path .8s cubic-bezier(.7,0,.15,1),visibility 0s .8s;padding:92px 20px 60px}
-#toc.on{clip-path:inset(0);visibility:visible;transition:clip-path .8s cubic-bezier(.7,0,.15,1)}
-#toc button{display:block;width:100%;text-align:left;border-top:2px solid #141414;padding:12px 0;font-weight:850;font-size:clamp(26px,min(5vw,6.6svh),64px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase;transition:background .25s,padding .25s}
-#toc button:hover{background:#ff4a1c;padding-inline:12px}
-#rate{border-top:2px solid #141414;margin:0;padding:14px 0;font-size:15px;font-variant-numeric:tabular-nums}
-#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#021114;color:#c9fff0;font-weight:850;font-size:clamp(64px,16vw,240px);letter-spacing:-.05em;font-variant-numeric:tabular-nums;transition:opacity .7s,visibility .7s}
+/* the figure's caption, with the slider that changes it */
+.fig{pointer-events:auto;font:400 14.5px/1.45 var(--sans)}
+.fig p{margin:0}.fig .cap b{font-weight:600}
+.fig .row{display:flex;justify-content:space-between;gap:14px;align-items:baseline;margin-top:8px}.fig label{font-weight:500}.fig output{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig input{display:block;width:100%;height:38px;margin:0;appearance:none;-webkit-appearance:none;background:none;color:inherit;touch-action:none;cursor:pointer}
+.fig input::-webkit-slider-runnable-track{height:2px;background:color-mix(in srgb,currentColor 45%,transparent)}.fig input::-moz-range-track{height:2px;background:color-mix(in srgb,currentColor 45%,transparent)}
+.fig input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:currentColor;border:0}.fig input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:currentColor;border:0}
+.fig .say{min-height:1.45em}
+.sheet>.fig{max-width:none;margin:0 -22px;padding:12px 22px;background:#eef0f2;color:#2b3038;border-bottom:1px solid var(--rule)}
+section>.fig{position:absolute;left:var(--sw);right:0;bottom:0;padding:16px 28px 12px;background:var(--bg);border-top:1px solid color-mix(in srgb,var(--ui) 22%,transparent);color:var(--ui);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+section.open>.fig{opacity:1;visibility:visible;transition:opacity .6s .35s}
+.bar{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:10px;pointer-events:none;transition:opacity .3s;font-weight:500;font-size:15px;color:var(--ui)}
+.bar button,.close{pointer-events:auto;min-height:46px;padding:0 18px;border:1px solid currentColor;border-radius:3px;background:var(--bg)}
+.open .bar{opacity:0;visibility:hidden}
+.close{position:absolute;right:16px;bottom:calc(66% + 12px);min-height:40px;padding:0 12px;color:var(--ui);font-weight:500;font-size:14px;opacity:0;visibility:hidden;transition:opacity .3s}.open .close{opacity:1;visibility:visible;transition-delay:.4s}
+
+#toc{position:fixed;inset:0;z-index:5;background:var(--paper);color:var(--ink);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;padding:84px 24px 60px}
+#toc.on{opacity:1;visibility:visible;transition:opacity .3s}
+#toc>*{display:block;width:100%;max-width:640px;margin-inline:auto}#toc h2{font:600 28px/1.2 var(--serif);margin-block:0 14px}
+#toc button{text-align:left;border-top:1px solid var(--rule);padding:13px 0;font:400 20px/1.3 var(--serif)}#toc button:hover{color:var(--link)}#toc button[aria-current=true]{font-weight:600}
+#rate{border-top:1px solid var(--rule);margin-block:0;padding:14px 0;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0b1418;color:#dbe7e6;font:400 40px/1 var(--serif);font-variant-numeric:tabular-nums;transition:opacity .7s,visibility .7s}
 #load.off{opacity:0;visibility:hidden}
 
-/* no WebGL: a plain readable article */
-.flat .hud,.flat #under,.flat #load,.flat #gl,.flat #toc,.flat .play,.flat .tabs{display:none}
-.flat main,.flat section,.flat .card{position:static;visibility:visible}.flat main{pointer-events:auto}.flat section{padding:32px 12px;background:var(--bg)}.flat .card{max-width:500px;margin:0 auto}.flat .pane{display:block}
-.flat .sr{position:static;width:auto;height:auto;clip-path:none;padding:0 20px;max-width:500px;margin:0 auto 12px}
-@media(max-width:760px){
-body{font-size:17px}
-.tl{left:16px}.tr{right:16px}.ruler{display:none}
-}
 @media(min-width:760px){
-.card{left:6vw;right:auto;bottom:auto;top:50%;translate:0 -50%;width:min(440px,40vw)}.r .card{left:auto;right:6vw}
-.pane{padding:26px 28px 20px}section:not(.open) .card{top:auto;bottom:24px;translate:none}section:not(.open) .tabs{padding:8px}.tabs{padding:0 14px 14px}
+:root{--sw:min(54vw,820px)}
+.sheet{right:auto;width:var(--sw);height:100%;padding:26px clamp(28px,4.2vw,72px) 60px;translate:-102% 0;font-size:19px;line-height:1.6}
+.sheet h1{font-size:clamp(34px,3.1vw,44px)}.sheet h2{font-size:29px}
+.close{left:calc(var(--sw) + 16px);right:auto;top:12px;bottom:auto}
+.tl{left:0;top:0;height:52px;padding-left:clamp(28px,4.2vw,72px)}.tl,.tl a{transition:color .4s,background .4s}.reading .tl{width:calc(var(--sw) - 16px);background:var(--paper);color:var(--ink)}.sheet::before{content:"";display:block;height:34px}
+.sheet header{padding-top:8px}
 }
-@media(max-width:380px){.tabs button{padding:0 9px}}
+@media(min-width:760px){.tr .c{background:color-mix(in srgb,var(--bg) 72%,transparent);padding:3px 8px}}
+@media(max-width:759px){.hud .c{background:color-mix(in srgb,var(--bg) 72%,transparent);padding:3px 8px;margin:0 -8px}.eq .katex{font-size:1em}}
+@media(max-width:380px){.sheet{font-size:17px;padding-inline:18px}.sheet>.fig{margin-inline:-18px;padding-inline:18px}}
+@media(max-height:480px) and (min-width:760px){section>.fig .cap{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+/* no WebGL: the paper alone */
+.flat .hud,.flat #under,.flat #load,.flat #gl,.flat #toc,.flat .fig,.flat .bar,.flat .close,.flat .turn{display:none}
+.flat main,.flat section,.flat .sheet{position:static;visibility:visible;translate:none;width:auto;height:auto;overflow:visible}.flat main{pointer-events:auto}.flat html,.flat body{background:var(--paper)}
+@media print{.hud,#under,#gl,.fig,.bar,.close,.turn{display:none!important}}
+
+@media(min-width:760px) and (max-width:1000px){.sheet{font-size:17.5px}.eq .katex{font-size:.94em}.eq{gap:8px}}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="frame">
-<div id="under" aria-hidden="true"><p><span></span></p></div>
+<div id="under" aria-hidden="true"><p></p></div>
 <div class="hud tl"><a class="c" href="../" id="home">← Sarim Tariq</a></div>
-<div class="hud tr"><button id="count" aria-label="Chapters" aria-expanded="false"><span class="c">1 / 8</span></button><div class="ruler"></div></div>
+<div class="hud tr"><button id="count" aria-label="Chapters" aria-expanded="false"><span class="c">1 / 8</span></button></div>
 </div>
 <div id="toc" aria-label="Chapters"></div>
 
 <main>
-<section id="start">
-  <h1 class="sr">The collector: recording the Pakistan Stock Exchange, every trading day</h1>
-  <div class="card">
-  <div data-n="Story" class="pane"><p>Every trading day, minutes after the Pakistan Stock Exchange closes, a small program wakes up. It gathers the day's trades, the bid and ask quotes, the futures and 17 indices. It files them under the right date and goes back to sleep.</p><p>I designed it, and I run it, because I could not find a free history of this data anywhere.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="Day one" class="pane"><span class="n">1,377,618</span><p>rows on the first full day, 8 September 2026. That took 1,893 requests and 17.3 minutes.</p><p>Most of them, 1,135,402, are quotes. Another 217,211 are trades, and 25,005 are index levels.</p></div>
-  </div>
-</section>
+<section id="start"><article class="sheet" tabindex="0">
+<header>
+<p class="kick">Working paper · Pakistan Stock Exchange data, part one</p>
+<h1>The collector: building an intraday record of the Pakistan Stock Exchange</h1>
+<p class="by">Sarim Tariq<br><span>December 2026</span></p>
+</header>
+<div class="abs">
+<h2>Abstract</h2>
+<p>No free history of intraday prices exists for the Pakistan Stock Exchange. This paper describes a system I designed and operate to record one. After each close it collects every trade and quote for about 620 stocks, 300 futures contracts and 17 indices. The first full day held 1,377,618 rows. I set out four problems that would have damaged the data without raising an error: a feed that reports times but no dates, a trade record that held only about 61% of official volume, rows that look valid and are not, and a source that reported success while sending nothing. For each I give the cause, the rule adopted and what the rule costs. The resulting archive supports the study of spreads, order flow and volatility in a frontier market, within limits set out at the end.</p>
+<p class="kw"><b>Keywords:</b> market microstructure, tick data, data quality, frontier markets</p>
+</div>
+<h2>1. Introduction</h2>
+<p>Most empirical work on stock returns uses one price per day. That is enough to ask whether a portfolio beat the market over a year. It says nothing about what it cost to trade, how quickly prices absorbed news, or which side of the market was in a hurry. Those questions need <em>tick data</em>: a record of each trade and each change in the best bid and ask, in the order they happened.</p>
+<p>For large markets this data is sold by established vendors. For Pakistan I found no free archive of it. Current-day figures are public, but they are replaced when the next session begins. A researcher who wants a history has to have been recording it.</p>
+<p>So I started recording. This paper is about how, and it spends most of its length on what went wrong. Collecting numbers turned out to be easy. Knowing whether they were the right numbers was the real work.</p>
+<h3>1.1 What is recorded</h3>
+<p>Write the trades in one stock on one day as a sequence of times, prices and volumes, and the quotes as a sequence of times, best bids and best asks:</p>
+<div class="eq" data-tex="\begin{aligned}\mathcal{T}&=\{(t_i,\,p_i,\,v_i)\}_{i=1}^{N},\\[2pt] \mathcal{Q}&=\{(\tau_j,\,b_j,\,a_j)\}_{j=1}^{M}.\end{aligned} \tag{1}"></div>
+<p>The collector's task is to store <i data-m="\mathcal{T}"></i> and <i data-m="\mathcal{Q}"></i> for every listed stock and futures contract, once a day, with nothing silently missing. Table 1 shows what the first full session contained. It took 1,893 requests and 17.3 minutes.</p>
+<table><caption><b>Table 1.</b> Rows collected on 8 September 2026.</caption>
+<thead><tr><th>Type of row</th><th>Rows</th><th>Share</th></tr></thead>
+<tbody><tr><td>Bid and ask quotes</td><td>1,135,402</td><td>82.4%</td></tr><tr><td>Trades</td><td>217,211</td><td>15.8%</td></tr><tr><td>Index levels</td><td>25,005</td><td>1.8%</td></tr></tbody>
+<tfoot><tr><td>Total</td><td>1,377,618</td><td>100%</td></tr></tfoot></table>
+<p>The total overstates the information. Roughly 85% of quote rows repeat the bid and ask of the row before them. The number of rows measures how often the source spoke, and not how often the market moved. Any statistic that counts quotes has to remove those repeats first.</p>
+<h3>1.2 How to read this paper</h3>
+<p>Each of the eight sections has one three-dimensional figure, built from about twenty thousand blocks. The figure plays once when you arrive. You can then move its slider, turn it by dragging, or press the underlined phrases in the text. In Figure 1, for example, you can see the box <button class="w" data-v="0">empty</button>, <button class="w" data-v=".5">half full</button> and <button class="w" data-v="1">complete</button>.</p>
+<p>The figures are illustrations of a mechanism. The numbers in the text and tables come from the collector's own records, unless I say that they come from a model.</p>
+</article></section>
 
-<section id="tomorrow" class="r">
-  <h2 class="sr">Gone tomorrow</h2>
-  <div class="card">
-  <div data-n="Story" class="pane"><h3>The exchange only shows today</h3><p>Ask its public portal for last Tuesday and you still get the current session. I tried nineteen variations of the request. Every one of them came back with the same day.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="So?" class="pane"><h3>So somebody has to be there</h3><p>The history exists only if it is recorded while it is on the screen. A day of quotes I miss is a day I cannot go back for.</p></div>
-  </div>
-</section>
+<section id="tomorrow"><article class="sheet" tabindex="0">
+<h2>2. The data exist for one day</h2>
+<p>The exchange's public portal draws a price chart for every stock. Behind each chart is a list of times, prices and volumes for the session. My first plan was to ask that list for earlier dates and work backwards through the years.</p>
+<p>I tried nineteen variations of the request: single dates, ranges, and alternative names for the same page. All nineteen returned the current session. As far as I can establish, the public record of a session's trades has no past.</p>
+<h3>2.1 How a session is replaced</h3>
+<p>The replacement does not happen at midnight. Each stock goes on showing its old session until its first trade of the new one. If <i data-m="F_s"></i> is the time of the first trade in stock <i data-m="s"></i> today, then the session on display at time <i data-m="t"></i> is</p>
+<div class="eq" data-tex="D_s(t)=\begin{cases}\text{last session traded}, & t<F_s\\[3pt] \text{today}, & t\ge F_s.\end{cases} \tag{2}"></div>
+<p>Figure 2 shows this. Each strip is one stock, and time runs from left to right. Before <button class="w" data-v="0">the open</button> every strip still holds the previous day. By <button class="w" data-v=".45">midday</button> the active stocks have been overwritten. At <button class="w" data-v="1">the close</button> a few strips remain dark, because nobody traded those stocks at all.</p>
+<h3>2.2 Two consequences</h3>
+<p><b>The history cannot be recovered later.</b> If a session is not stored before the next one begins, it is gone from the public record. This makes the cost of a missed run unusual. In most data projects a failed download can be repeated. Here a failure that is noticed a day late is permanent.</p>
+<p><b>A response can be older than it looks.</b> Equation (2) means that a request made after the close returns today's trades for an active stock, and an old session for one that did not trade. Some of those old sessions are years old. The response has the same shape in both cases, so staleness has to be tested for. Sections 4 and 6 describe the tests.</p>
+<h3>2.3 What this implies for the design</h3>
+<p>These two facts order the priorities. Running every day matters more than running fast, and detecting a bad day matters more than explaining it. They also decide what to collect first. Trades can be checked against official daily totals, which stay available for years. Quotes have no second public source. When something has to be protected, it is the quotes.</p>
+</article></section>
 
-<section id="visit">
-  <h2 class="sr">One visit a day</h2>
-  <div class="card">
-  <div data-n="Story" class="pane"><h3>I nearly built the wrong thing</h3><p>My first plan was a machine that never sleeps, listening to a hundred stocks for six months.</p><p>Then I noticed that both of my sources, a brokerage feed and the exchange portal, answer every request with the whole session so far, and keep it up after the close.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="The fix" class="pane"><h3>One appointment, no server</h3><p>A single job starts within minutes of 15:50, or 16:50 on Fridays. It runs on a borrowed cloud machine, so my laptop stays closed.</p><p>It asks for about 620 stocks and 300 futures contracts one at a time, pausing a quarter of a second between requests. It is finished in under an hour.</p></div>
-  </div>
-</section>
+<section id="visit"><article class="sheet" tabindex="0">
+<h2>3. Collection design</h2>
+<p>The usual design for tick data is a listener: a machine that stays connected all day and stores each message as it arrives. My first plan was of this kind, following about a hundred stocks for six months. It has two weaknesses. It needs a server that never stops, and every dropped connection leaves a hole that cannot be filled afterwards.</p>
+<h3>3.1 Cumulative sources</h3>
+<p>I use two sources: a brokerage feed, which gives quotes and a second copy of trades, and the exchange portal, which gives trades, indices and daily totals. Testing them showed a property that changes the problem. Neither returns only the latest message. A request at time <i data-m="t"></i> returns everything since the open:</p>
+<div class="eq" data-tex="\begin{gathered}R(t)=\{x_i : t_i\le t\},\\[3pt] R(t_1)\subseteq R(t_2)\ \text{ for } t_1\le t_2.\end{gathered} \tag{3}"></div>
+<p>I confirmed the second part by requesting the same stock twice, a minute apart. The later response contained the earlier one, with new rows added at the end. Nothing already sent had been rewritten.</p>
+<p>It follows that one request after the last trade is worth as much as a whole day of listening. The server disappears, and so do the holes. What remains is a question of timing.</p>
+<h3>3.2 Choosing the time</h3>
+<p>The visit has to come after the last trade and before the source is cleared. On Monday to Thursday, regular trading runs from 09:30 to 15:30, but real trades continue in a post-close window until 15:49:59. These late rows are not negligible. There are about 2,100 of them a day, for 7 to 13 million shares.</p>
+<p>In Figure 3, a visit at <button class="w" data-v=".184">11:00</button> loses most of the day. One at <button class="w" data-v=".786">15:55</button> is complete. One at <button class="w" data-v=".985">17:30</button> is usually complete, but on two days in November the quotes had gone by then (Section 7). The upper limit is unknown and appears to vary, so the best policy is to go as early as the lower limit allows.</p>
+<table><caption><b>Table 2.</b> Trading hours used by the collector (Pakistan time).</caption>
+<thead><tr><th></th><th>Mon to Thu</th><th>Friday</th></tr></thead>
+<tbody><tr><td>First quotes</td><td>09:15</td><td>09:00</td></tr><tr><td>Regular trading</td><td>09:30 to 15:30</td><td>09:17 to 12:00,<br>14:32 to 16:30</td></tr><tr><td>Last trade</td><td>15:49:59</td><td>16:49:59</td></tr><tr><td>Collection starts</td><td>from 15:50</td><td>from 16:50</td></tr></tbody></table>
+<p>Friday needs its own column because the session is split for prayers. An early version assumed the same hours all week and rejected every Friday as out of date.</p>
+<h3>3.3 The daily run</h3>
+<p>A timer starts the job on a temporary cloud machine, which is discarded when the job ends. The run makes about 3,500 requests, one at a time, with a pause of a quarter of a second between them. The pauses alone take</p>
+<div class="eq" data-tex="3500\times 0.25\ \text{s}=875\ \text{s}\approx 14.6\ \text{minutes}, \tag{4}"></div>
+<p>out of a total of 45 to 55 minutes. Requests in parallel would be faster. I chose not to use them, because the servers belong to other people and the job has no need to hurry once the market is closed.</p>
+</article></section>
 
-<section id="vote" class="r">
-  <h2 class="sr">What day is it?</h2>
-  <div class="card">
-  <div data-n="Story" class="pane"><h3>A time without a date</h3><p>The brokerage feed stamps each tick with something like 10:42:07. It never says which day.</p><p>If the program trusted its own clock, a public holiday would be saved as a trading day full of old prices.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="The fix" class="pane"><h3>So ten stocks vote</h3><p>Five are the day's most active and five are blue chips. Each one carries real timestamps from the exchange. The winning date must satisfy</p><span class="m" data-tex="\dfrac{\text{votes for the winner}}{\text{valid votes}}\;\ge\;0.6"></span><p>with at least three valid votes. If it falls short, the program saves nothing. I would rather lose a day than mislabel one.</p></div>
-  </div>
-</section>
+<section id="vote"><article class="sheet" tabindex="0">
+<h2>4. Dating the session</h2>
+<p>The brokerage feed stamps each row with a time such as 10:42:07. It never sends a date. After a public holiday, or before a stock's first trade, it returns the previous session with nothing to mark it as old.</p>
+<p>The obvious remedy is to use the computer's clock, and that is exactly how the error enters. On a holiday Monday the clock says Monday while the data are Friday's. Friday would be filed twice, the second time under a day on which the market never opened. Every return, volume average and volatility estimate built on the archive would then contain an invented day.</p>
+<h3>4.1 The voting rule</h3>
+<p>The exchange portal does send full timestamps. Before collecting anything, the program asks ten <em>anchor</em> stocks for the date of their last trade. Five are among the day's most active stocks and five are long-established blue chips. Let <i data-m="d_k"></i> be the date reported by anchor <i data-m="k"></i>, among <i data-m="n"></i> valid answers. The session date is the most common answer,</p>
+<div class="eq" data-tex="\hat d=\arg\max_{d}\sum_{k=1}^{n}\mathbf{1}\{d_k=d\}, \tag{5}"></div>
+<p>and it is accepted only if</p>
+<div class="eq" data-tex="n\ge 3,\quad \frac{1}{n}\sum_{k=1}^{n}\mathbf{1}\{d_k=\hat d\}\ \ge\ 0.6, \tag{6}"></div>
+<p>and <i data-m="\hat d"></i> is no more than five days old. If any condition fails, nothing is saved. In Figure 4, the date holds with <button class="w" data-v=".2">eight anchors agreeing</button> and is refused with <button class="w" data-v=".5">five</button>.</p>
+<h3>4.2 How often should it fail?</h3>
+<p>A simple model gives a sense of the error rates. Suppose each of ten anchors is stale with probability <i data-m="q"></i>, independently of the others. With <i data-m="X\sim\mathrm{Bin}(10,q)"></i> stale anchors, the rule refuses a good day when <i data-m="X\ge5"></i>. It can accept a wrong date only if at least six stale anchors also agree on the same old date, so</p>
+<div class="eq" data-tex="\begin{aligned}\Pr(\text{wrong})&\le\Pr(X\ge 6)\\ &=\sum_{x=6}^{10}\binom{10}{x}q^x(1-q)^{10-x}.\end{aligned} \tag{7}"></div>
+<table><caption><b>Table 3.</b> Error rates of the voting rule under the independence model.</caption>
+<thead><tr><th>Stale probability <i data-m="q"></i></th><th>Good day refused</th><th>Wrong date, at most</th></tr></thead>
+<tbody><tr><td>5%</td><td>1 in 15,700</td><td>1 in 363,000</td></tr><tr><td>10%</td><td>1 in 612</td><td>1 in 6,800</td></tr><tr><td>20%</td><td>1 in 30</td><td>1 in 157</td></tr></tbody></table>
+<p>Even if one anchor in ten were stale on a typical day, a wrong date would be accepted less than once in five thousand sessions. A single trusted stock would be wrong one day in ten.</p>
+<p>The independence assumption deserves suspicion. Stocks go stale together when the whole market is closed. That case is harmless here, because all ten then agree on the previous session, which is the correct date for the data being served. The program recognises a session it already holds and saves nothing.</p>
+<h3>4.3 Evidence</h3>
+<p>Single stocks do get stuck. When Engro was renamed, its old ticker went on answering as if nothing had happened, with 3,197 rows from January 2025. A vote of ten survives a case like that. On 9 November, a public holiday, the rule met its intended test: it identified the previous session and stored nothing.</p>
+<p>The rule is deliberately harsh. A missing day is visible in an archive, because there is a gap where a folder should be. A mislabelled day looks like all the others.</p>
+</article></section>
 
-<section id="volume">
-  <h2 class="sr">The missing 39%</h2>
-  <div class="card">
-  <div data-n="Story" class="pane"><h3>Right prices, wrong volume</h3><p>For the first two months, stock trades came from the brokerage feed. The prices were fine. The volume was only about 61% of the official figure for a typical stock.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="The fix" class="pane"><h3>One trade per second</h3><p>That is the most the feed keeps. When three trades land in the same second, two of them vanish, so the busiest stocks lose the most.</p><p>Trades now come from the exchange's own series, and every stock is checked against the official total:</p><span class="m" data-tex="\sum_{i} v_i \;=\; V_{\text{official}}"></span><p>On 6 November, 488 stocks matched exactly.</p></div>
-  </div>
-</section>
+<section id="volume"><article class="sheet" tabindex="0">
+<h2>5. The missing volume</h2>
+<p>For the first two months, stock trades came from the brokerage feed. The prices were right. When I compared the total volume with the exchange's official daily figures, the feed held about 61% of it for a typical stock, and 23% for one of the most active. Figure 5 begins with <button class="w" data-v="0">what the feed kept</button>. The remainder is on the floor.</p>
+<h3>5.1 The cause</h3>
+<p>I counted trades and distinct timestamps for four liquid stocks. The two numbers were equal in every case.</p>
+<table><caption><b>Table 4.</b> Trades in the brokerage feed and the seconds they fell in, 25 September 2026.</caption>
+<thead><tr><th>Stock</th><th>Trades</th><th>Distinct seconds</th></tr></thead>
+<tbody><tr><td>HUBC</td><td>952</td><td>952</td></tr><tr><td>OGDC</td><td>970</td><td>970</td></tr><tr><td>PPL</td><td>1,080</td><td>1,080</td></tr><tr><td>LUCK</td><td>1,096</td><td>1,096</td></tr></tbody></table>
+<p>In four actively traded stocks, no two trades ever shared a second. The natural explanation is that the feed keeps at most one trade per second and discards the rest. For LUCK, a separate count put the true number at about 2,175 trades at that point in the day, so the feed held roughly half.</p>
+<p>Suppose three trades of 400, 2,000 and 600 shares arrive in one second, and only the last is kept. The record shows 600 shares out of 3,000, and four fifths of the volume has gone.</p>
+<h3>5.2 Why the loss is not random</h3>
+<p>Suppose trades arrived evenly, as a Poisson process with <i data-m="\lambda"></i> trades per second, and that trade sizes did not depend on how crowded the second was. The expected share of volume kept would be the expected number of occupied seconds divided by the expected number of trades:</p>
+<div class="eq" data-tex="c(\lambda)=\frac{\Pr(\text{any trade})}{\mathbb{E}[\text{trades}]}=\frac{1-e^{-\lambda}}{\lambda}. \tag{8}"></div>
+<p>The 2,175 trades in LUCK came in about 9,800 seconds of trading, so <i data-m="\lambda\approx0.22"></i> and equation (8) predicts that 90% should survive. About 50% did. Evenly spaced trading cannot explain a loss of that size.</p>
+<p>The trades must therefore arrive in bursts. One large order that matches against several waiting orders produces several trades at the same instant, and all but one of them are lost. The feed fails exactly when somebody trades with urgency, which is what a study of market impact wants to observe. Prices, spreads and returns from this period remain usable. Volume, average trade size, volume-weighted prices and order flow are biased, and the bias is largest in the most active stocks.</p>
+<h3>5.3 The correction</h3>
+<p>Stock trades now come from <button class="w" data-v="1">the exchange's own series</button>. It also has at most one row per second, but it adds together the trades within a second where the feed drops them. That can be tested, because the rows for each stock must sum to its official volume:</p>
+<div class="eq" data-tex="\left|\,\sum_i v_i-V^{\text{official}}\right|\ \le\ 0.005\;V^{\text{official}}. \tag{9}"></div>
+<p>The check runs for every stock, every day. On 6 November it passed for 488 stocks, with a difference of exactly zero in each. A second check compares the whole market's total with the official one, within 1%.</p>
+<p>One loss cannot be corrected. Merged trades have the right volume and the wrong count, so the archive cannot say how many separate trades took place within a second. I still store the brokerage version beside the new one, as an independent record.</p>
+</article></section>
 
-<section id="flags" class="r">
-  <h2 class="sr">Flag, don't delete</h2>
-  <div class="card">
-  <div data-n="Story" class="pane"><h3>Raw data lies politely</h3><p>Quotes from before the open cannot be traded. The day ends with a bid of 0.00 against an ask of 0.00. A stock nobody traded today answers with its last session, and that can be years old.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="The rule" class="pane"><h3>Nothing is thrown away</h3><p>Every row keeps its original values and gains true or false columns, such as <code>session_valid</code> and <code>usable</code>.</p><p>One day I will change my mind about what counts as clean. When I do, the evidence will still be there.</p></div>
-  </div>
-</section>
+<section id="flags"><article class="sheet" tabindex="0">
+<h2>6. Labelling without deleting</h2>
+<p>Raw tick data always contain rows that should not enter an analysis. The literature on high-frequency data treats their removal as a research decision with consequences for the results (Brownlees and Gallo, 2006). My rule is that the collector never makes that decision. It labels each row, and leaves the choice to the study that uses it.</p>
+<h3>6.1 What goes wrong in a row</h3>
+<p>Four kinds of row cause trouble. Quotes arrive from 09:15, though trading opens at 09:30, so for fifteen minutes they cannot be traded on. About 4% of quotes are <em>crossed</em>, with the bid above the ask, and all of these fall before an opening or reopening. The day ends with a bid and ask of 0.00, which is a marker and not a price. And a stock that did not trade today answers with an old session, as in equation (2).</p>
+<h3>6.2 The labels</h3>
+<table><caption><b>Table 5.</b> True or false columns added to each row.</caption>
+<thead><tr><th>Column</th><th>True when</th></tr></thead>
+<tbody class="l"><tr><td><code>session_valid</code></td><td>the stock's whole series belongs to the voted date and its hours</td></tr><tr><td><code>regular_session</code></td><td>the row falls inside trading hours, allowing for Fridays</td></tr><tr><td><code>usable</code></td><td>it is in regular hours with positive prices, and the ask is not below the bid</td></tr><tr><td><code>locked</code></td><td>the bid equals the ask</td></tr><tr><td><code>eos_sentinel</code></td><td>the bid and ask are both zero, marking the end of the day</td></tr></tbody></table>
+<p>For a quote <i data-m="(\tau,b,a)"></i>, with regular hours <i data-m="H"></i>, the main label is</p>
+<div class="eq" data-tex="\begin{aligned}\texttt{usable}=\ &\mathbf{1}\{\tau\in H\}\cdot\mathbf{1}\{b>0\}\\ &\cdot\mathbf{1}\{a\ge b\}.\end{aligned} \tag{10}"></div>
+<p>In Figure 6 you can see <button class="w" data-v="0">every row in place</button>, then the rows from <button class="w" data-v=".45">the wrong day</button> lifted out, then those that are <button class="w" data-v="1">not usable</button>. They rise out of the field and stay in the picture, which is what happens in the files.</p>
+<h3>6.3 A mistake that proved the point</h3>
+<p>On the first full run, my limit for the end of the day was 15:50:00 exactly. The closing marker arrives one or two seconds later. As a result 568 stocks were labelled out of date, and quote coverage appeared to be 33.4%.</p>
+<p>Because nothing had been deleted, I could correct the limit and compute the labels again from the stored rows. Coverage became 90.5%, without a single new request. Had the program removed the rows it disliked, that error would have destroyed most of the market's first day, and equation (2) means it could not have been collected again.</p>
+<p>The cost is storage, and it is small. In a compressed column format I estimate a full day at about 11 MB, against 82 MB as plain text.</p>
+</article></section>
 
-<section id="silent">
-  <h2 class="sr">200 OK, 0 rows: the silent failure</h2>
-  <div class="card">
-  <div data-n="Story" class="pane"><h3>The day everything was fine</h3><p>On 10 November the brokerage feed answered every request with status 200, which means success, and an empty page.</p><p>The program was built to stop after twenty errors in a row. There were no errors.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="The fix" class="pane"><h3>Count what you received</h3><p>It happened again on 12 November. A different question caught it: how many stocks have usable quotes? Under half, and the day is marked as failed.</p><p>The quotes for those two days are gone for good. The feed had emptied before my 17:30 run, so now the quotes are collected first, minutes after the close.</p></div>
-  </div>
-</section>
+<section id="silent"><article class="sheet" tabindex="0">
+<h2>7. Silent failure</h2>
+<p>When a web server replies, it begins with a status code. A code of 404 means not found, and 200 means success. On 10 November the brokerage feed answered <button class="w" data-v="0">200</button> to every request (Figure 7). Every response was <button class="w" data-v="1">empty</button>.</p>
+<p>The program had a rule for failure: after twenty consecutive errors it abandons a source. The rule never fired, because by its definition there were no errors. It was measuring whether the server had replied. I needed to know whether the data had arrived.</p>
+<h3>7.1 Measuring coverage</h3>
+<p>What caught the problem was a different kind of check. Let <i data-m="S"></i> be the set of listed stocks and <i data-m="u_s"></i> the number of usable quotes stored for stock <i data-m="s"></i>. Coverage is</p>
+<div class="eq" data-tex="C=\frac{1}{|S|}\sum_{s\in S}\mathbf{1}\{u_s>0\}, \tag{11}"></div>
+<p>and the day is marked as failed if <i data-m="C<0.5"></i>. On a normal day <i data-m="C"></i> is around 0.9. On 10 November it was zero. The measure asks nothing about the cause, so it also catches failures nobody has thought of.</p>
+<table><caption><b>Table 6.</b> A selection of the checks at the end of each run.</caption>
+<thead><tr><th>Question</th><th>Passes when</th></tr></thead>
+<tbody class="l"><tr><td>Did the requests work?</td><td>at most 5% failed</td></tr><tr><td>Did quotes arrive?</td><td>at least half of stocks have usable quotes</td></tr><tr><td>Do trades match official volume?</td><td>at most 5% of traded stocks disagree</td></tr><tr><td>Is the market total right?</td><td>within 1%; below 95% is a failure</td></tr><tr><td>Is today like other days?</td><td>volume is at least a quarter of the recent median</td></tr><tr><td>Are the indices there?</td><td>at least 14 of 17 are clean</td></tr></tbody></table>
+<h3>7.2 What was lost</h3>
+<p>The same thing happened on 12 November. The exchange's data for both days are complete. The quotes are not, because the brokerage feed is their only source. Those two days have no quotes and never will. I do not know what emptied the feed, or exactly when.</p>
+<h3>7.3 What changed</h3>
+<p>The response was to change the order and the time of collection. Quotes are now collected first, because they are the only part that cannot be replaced. The run begins within minutes of the close, where it used to begin at 17:30. This shortens the period in which the feed can disappear. It does not remove the risk, and there is still no second source of quotes.</p>
+<p>The general lesson is that a system should be judged by its output. Counting errors finds the failures its designer imagined. Counting results finds the others.</p>
+</article></section>
 
-<section id="archive" class="r">
-  <h2 class="sr">The archive</h2>
-  <div class="card">
-  <div data-n="Story" class="pane"><h3>One folder for each day</h3><p>What is left is one folder for each trading day, with 16 files in it. In the scene, each tower is a day and each row is a week.</p></div>
-  <div data-n="Try it" class="pane play"></div>
-  <div data-n="Use" class="pane"><h3>What it is for</h3><p>With trades and quotes side by side, I can ask who was in a hurry. Compare each trade price with the midpoint of the bid and the ask:</p><span class="m" data-tex="\begin{aligned}m_t&=\tfrac{1}{2}(a_t+b_t)\\[4pt] d_t&=\operatorname{sign}(p_t-m_t)\end{aligned}"></span><p>Above the midpoint, a buyer probably started the trade. Below it, a seller did. Add those signs up and you have order flow.</p></div>
-  <div data-n="Limits" class="pane"><h3>What it is not</h3><p>It is not official or licensed exchange data, and I do not share the raw ticks. It sees the best bid and ask, not the full order book, and at most one trade print per second.</p><p>The 3D scenes here are illustrations. The numbers in the text come from the collector's own records.</p></div>
-  <div data-n="Plans" class="pane"><h3>Next: the cleaning layer</h3><p>Collecting was the first piece. Part two turns these raw folders into data a strategy can be tested on.</p><a class="go" href="../">Back to the site</a></div>
-  </div>
-</section>
+<section id="archive"><article class="sheet" tabindex="0">
+<h2>8. The archive and its uses</h2>
+<p>Each trading day is one folder of 16 files: quotes, trades, indices, the list of symbols, the result of the volume check, and several snapshots of the market. In Figure 8 each tower is a day and each row is a week. You can stand at <button class="w" data-v="0">the first week</button> or move to <button class="w" data-v=".75">the week of 9 November</button>, where two towers are missing their quotes.</p>
+<h3>8.1 The cost of trading</h3>
+<p>With quotes, the cost of trading can be measured directly. Define the midpoint and the relative spread, in basis points, as</p>
+<div class="eq" data-tex="m_t=\tfrac12(a_t+b_t),\quad s_t=10^4\cdot\frac{a_t-b_t}{m_t}. \tag{12}"></div>
+<table><caption><b>Table 7.</b> Two stocks on a test day, 25 August 2026.</caption>
+<thead><tr><th></th><th>HUBC, liquid</th><th>DSL, thin</th></tr></thead>
+<tbody><tr><td>Price (PKR)</td><td>about 208</td><td>about 4.93</td></tr><tr><td>Typical spread (PKR)</td><td>0.01</td><td>0.035</td></tr><tr><td>Relative spread (bps)</td><td>0.5</td><td>72</td></tr></tbody></table>
+<p>The thin stock is about 150 times more expensive to trade. A strategy that earns 50 basis points per trade before costs would lose money in the second stock and could survive in the first. Daily closing prices show no difference between the two. One day and two stocks are an example and not an estimate, but they show why the quotes are worth protecting.</p>
+<h3>8.2 The direction of trades</h3>
+<p>Trades and quotes together suggest who started each trade. Following Lee and Ready (1991), compare the trade price with the midpoint in force at the time:</p>
+<div class="eq" data-tex="d_t=\operatorname{sign}(p_t-m_t),\quad \mathrm{OF}=\sum_t d_t\,v_t. \tag{13}"></div>
+<p>Say the bid is 99.50 and the ask is 100.50, so <i data-m="m_t=100"></i>. A trade at 100.50 has <i data-m="d_t=+1"></i>, since a buyer paid more to trade at once. One at 99.50 has <i data-m="d_t=-1"></i>. The signed sum, order flow, measures which side is pressing harder. It is closely related to short-term price changes in other markets (Cont, Kukanov and Stoikov, 2014). Whether that holds in Pakistan is a question this archive makes it possible to ask.</p>
+<p>Two features of the data complicate the answer. Trades merged within a second receive one sign between them, and times are recorded to the second, so the order of a trade and a quote within the same second is unknown.</p>
+<h3>8.3 Limitations</h3>
+<ul>
+<li><b>Status.</b> This is not official or licensed exchange data. I use it for my own research and do not share the raw ticks.</li>
+<li><b>Depth.</b> It holds the best bid and ask prices. It has no sizes at those prices and no orders behind them.</li>
+<li><b>Resolution.</b> Trades are at most one row per second, so trade counts are too low.</li>
+<li><b>Two regimes.</b> Stock volume before early November comes from the brokerage feed and is biased as described in Section 5. The two periods should not be pooled in any study of volume.</li>
+<li><b>Gaps.</b> 10 and 12 November have no quotes. 24 September failed on the day and was rebuilt from the brokerage feed, with about 38% of volume missing.</li>
+<li><b>Length.</b> The record begins in September 2026. It is too short to say anything about how relationships change between market regimes.</li>
+</ul>
+<h3>8.4 Conclusion</h3>
+<p>The four problems in this paper have something in common. An old session, a feed with missing trades, a row of zeros and an empty reply all arrive looking like data. None of them raises an error. Each was found by comparing the data with something outside it: other stocks, an official total, the trading hours, or the number of rows that should have been there.</p>
+<p>The next part of this work is a cleaning layer. It will adjust prices for dividends, bonus issues and splits, and keep companies that have since left the market. A backtester comes after that, and strategies last. A backtest run on bad data does not stop with an error. It returns a confident and wrong answer.</p>
+<h2 class="ref">References</h2>
+<ol class="refs">
+<li>Brownlees, C. T. and Gallo, G. M. (2006). Financial econometric analysis at ultra-high frequency: Data handling concerns. <em>Computational Statistics &amp; Data Analysis</em>, 51(4), 2232–2245.</li>
+<li>Cont, R., Kukanov, A. and Stoikov, S. (2014). The price impact of order book events. <em>Journal of Financial Econometrics</em>, 12(1), 47–88.</li>
+<li>Lee, C. M. C. and Ready, M. J. (1991). Inferring trade direction from intraday data. <em>The Journal of Finance</em>, 46(2), 733–746.</li>
+</ol>
+<p><a class="go" href="../">Back to the site</a></p>
+</article></section>
 </main>
 <div id="load" role="status">0%</div>
 
@@ -174,41 +302,42 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const hm = h => { const m = Math.round(h * 60); return `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-$$('[data-tex]').forEach(e => { try { katex.render(e.dataset.tex, e); } catch { e.textContent = e.dataset.tex; } });
+$$('[data-tex],[data-m]').forEach(e => { const t = e.dataset.tex || e.dataset.m; let x = e; if (e.dataset.tex) { e.innerHTML = '<span></span><b></b>'; x = e.firstChild; e.lastChild.textContent = '(' + t.match(/tag\{(\d+)/)[1] + ')'; } try { katex.render(t.replace(/\\tag.*$/, ''), x, { displayMode: x !== e }); } catch { x.textContent = t; } });
 
 // The eight chapters. The same blocks build every scene.
 // cam: position, target, extra distance on a portrait screen. fog: how fast it fades with depth. turn: how far the camera drifts while you read.
 // dial: the chapter's slider. It runs from `a` to `b` by itself until someone takes hold of it. read() gives [value, sentence].
+const FIG = [['Collecting a session', "Each block stands for a small share of the day's rows. Teal blocks are quotes, orange are trades and white are index levels."], ['Yesterday replaced by today', 'One strip per stock, time from left to right. Dark red is the previous session and cream is the new one.'], ['What one visit brings back', 'Quotes in front in blue, trades behind in red. The bright line is the time of the visit.'], ['Ten anchor stocks vote on the date', 'A standing tower agrees with the majority. A fallen one reports an older session.'], ['One day of official volume', 'Blocks on the floor are volume that the brokerage feed did not record.'], ['Labelled rows', 'Time runs from left to right. Rows that fail a test lift out of the field and are kept.'], ['Status against content', 'The reply says success. Counting its rows says otherwise.'], ['The archive', 'Five days across, one row per week. Teal layers are quotes and orange layers are trades.']];
+const SEC = ['Introduction', 'The data exist for one day', 'Collection design', 'Dating the session', 'The missing volume', 'Labelling without deleting', 'Silent failure', 'The archive and its uses'];
 const ROWS = 1377618, WEEK0 = Date.UTC(2026, 8, 7);
 const CH = [
-  { title: 'The|collector', sub: 'Recording the Pakistan Stock Exchange, every trading day', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 1.5, 10.4], [0, .55, 0], 1.62], fog: .035, turn: .7,
-    dial: { label: 'Minutes since it started', a: 0, b: 1, read: k => [(k * 17.3).toFixed(1), `About ${(Math.round(k * ROWS / 1000) * 1000).toLocaleString('en-US')} rows in. Teal is quotes, orange is trades, white is indices.`] } },
-  { title: 'Gone|tomorrow', sub: 'Yesterday\'s ticks vanish when today begins', bg: ['#b82a02', '#ff5a1f'], ui: '#1c0600', chip: '#ff7a45', light: 1, cam: [[-2.2, 5.2, 10.2], [0, -.5, 0], 1.8], fog: .045, turn: .6,
-    dial: { label: 'The next day', a: 0, b: 1, read: k => { const h = 9 + k * 6.83; return [hm(h), h < 9.5 ? 'Yesterday is still there. Every strip is one stock.' : h < 14.6 ? 'Each stock drops yesterday the moment it trades again. The pale bars are today.' : 'Yesterday is gone. The dark strips are stocks nobody has traded.']; } } },
-  { title: 'One visit|a day', sub: 'Both sources hand over the whole session at once', bg: ['#b9bfe0', '#e4e6f3'], ui: '#0d0f2b', light: 1, cam: [[4.2, 3.6, 10.4], [0, 0, 0], 1.95], fog: .035, turn: .6,
-    dial: { label: 'When does it run?', a: 0, b: 1, read: k => { const h = 9.5 + k * 8.17; return [hm(h), h < 15.83 ? `Too early. Everything after ${hm(h)} is still to come.` : h < 16.5 ? 'On time. One visit brings back the full day.' : h < 17.45 ? 'Risky. The quotes, in blue, can disappear somewhere in this gap.' : 'Too late. On two days in November the quotes were already gone by 17:30.']; } } },
-  { title: 'What day|is it?', sub: 'The feed gives a time but never a date', bg: ['#12031f', '#3a0b52'], ui: '#ffd9ef', cam: [[0, 5.6, 10.4], [0, .3, 0], 1.8], fog: .04, turn: .8,
-    dial: { label: 'Stocks stuck on an old day', a: 0, b: .7, step: .1, read: k => { const d = Math.round(k * 10); return [`${d} of 10`, d <= 4 ? `${10 - d} of 10 agree on the date. The day is stamped and saved.` : `Only ${10 - d} of 10 agree. That is under 60%, so it saves nothing.`]; } } },
-  { title: 'The missing|39%', sub: 'The feed was dropping trades without saying so', bg: ['#e0b100', '#ffdf3a'], ui: '#1a1400', light: 1, cam: [[3.2, .9, 10.4], [0, -.45, 0], 1.5], fog: .03, turn: .7,
-    dial: { label: 'From the feed to the exchange', a: 0, b: 1, read: k => { const v = Math.round(61 + 39 * k); return [`${v}%`, k < .04 ? 'Brokerage feed: 39% of the blocks are on the floor.' : k > .97 ? 'Exchange series: every share is accounted for.' : `${v}% of the official volume.`]; } } },
-  { title: 'Flag,|don\'t|delete', sub: 'Bad rows step aside, but they stay', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[-3.6, 6., 10.6], [-.3, .2, 0], 1.7], fog: .03, turn: .7,
-    dial: { label: 'How strict?', a: 0, b: 1, read: k => k < .22 ? ['Raw', 'Every row, good and bad, exactly as it arrived.'] : k < .62 ? ['Right day', 'Orange strips are stocks still showing an old session. They lift out.'] : ['Usable', 'Quotes from before the open and the 0.00 rows at the end lift out too.'] } },
-  { title: '', sub: 'The failure that looked like success', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2., 12.6], [0, -.3, 0], 2.5], fog: .03, turn: .25,
-    dial: { label: 'What do you check?', a: 0, b: 1, read: k => k < .5 ? ['Status', 'The server says success. Every single time.'] : ['Rows', 'It delivered nothing at all.'] } },
-  { title: 'The|archive', sub: 'One tower for each trading day', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', light: 1, cam: [[-1.5, 4.7, 8.6], [0, -.3, -2.4], 1.7], fog: .045, turn: .16,
-    dial: { label: 'Fly through the weeks', a: 0, b: .75, read: k => { const w = Math.round(k * 12), d = new Date(WEEK0 + w * 6048e5); return [d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }), { 0: 'The first day is Tuesday 8 September.', 2: 'Thursday the 24th failed, and I rebuilt it by hand.', 8: 'From here the trades carry the full official volume.', 9: 'Monday is a holiday. Tuesday and Thursday have no quotes.' }[w] || 'Teal layers are quotes, orange are trades. It is a sketch, not a chart.']; } } },
+  { title: 'The|collector', sub: 'An intraday record of the Pakistan Stock Exchange', bg: ['#081114', '#16282d'], ui: '#dbe7e6', cam: [[0, 1.5, 10.4], [0, .55, 0], 1.62], fog: .035, turn: .7,
+    dial: { label: 'Minutes since it started', a: 0, b: 1, read: k => [(k * 17.3).toFixed(1), `About ${(Math.round(k * ROWS / 1000) * 1000).toLocaleString('en-US')} rows stored.`] } },
+  { title: 'One day|of memory', sub: 'Each stock forgets yesterday at its first trade today', bg: ['#10151c', '#29323e'], ui: '#e6e3dc', cam: [[-2.2, 5.2, 10.2], [0, -.5, 0], 1.8], fog: .045, turn: .6,
+    dial: { label: 'The next day', a: 0, b: 1, read: k => { const h = 9 + k * 6.83; return [hm(h), h < 9.5 ? 'Every stock still shows the previous session.' : h < 14.6 ? 'Active stocks have been replaced. Quiet ones have not.' : 'The strips still dark are stocks that did not trade.']; } } },
+  { title: 'One visit|a day', sub: 'Both sources return the whole session at once', bg: ['#d9dce2', '#f0f1f2'], ui: '#1a2230', light: 1, cam: [[4.2, 3.6, 10.4], [0, 0, 0], 1.95], fog: .035, turn: .6,
+    dial: { label: 'When does it run?', a: 0, b: 1, read: k => { const h = 9.5 + k * 8.17; return [hm(h), h < 15.83 ? `Too early. Everything after ${hm(h)} would be missing.` : h < 16.5 ? 'Complete. The last trades are in.' : h < 17.45 ? 'At risk. The quotes can disappear in this period.' : 'On two days in November the quotes had gone by 17:30.']; } } },
+  { title: 'Dating|the session', sub: 'Ten stocks vote on a date the feed never sends', bg: ['#0f121b', '#272d3d'], ui: '#dfe3ee', cam: [[0, 5.6, 10.4], [0, .3, 0], 1.8], fog: .04, turn: .8,
+    dial: { label: 'Stocks stuck on an old day', a: 0, b: .7, step: .1, read: k => { const d = Math.round(k * 10); return [`${d} of 10`, d <= 4 ? `${10 - d} of 10 agree on the date. The date is accepted.` : `Only ${10 - d} of 10 agree. Under 60%, so nothing is saved.`]; } } },
+  { title: 'The missing|volume', sub: "The feed kept 61% of a typical stock's trading", bg: ['#dcdcd8', '#f3f3f0'], ui: '#1a1d22', light: 1, cam: [[3.2, .9, 10.4], [0, -.45, 0], 1.5], fog: .03, turn: .7,
+    dial: { label: 'From the feed to the exchange', a: 0, b: 1, read: k => { const v = Math.round(61 + 39 * k); return [`${v}%`, k < .04 ? 'The brokerage feed, for a typical stock.' : k > .97 ? 'The exchange series, equal to the official total.' : `${v}% of the official volume.`]; } } },
+  { title: 'Labels, not|deletions', sub: 'Doubtful rows are marked and kept', bg: ['#0e1727', '#22324d'], ui: '#e1e7f1', cam: [[-3.6, 6., 10.6], [-.3, .2, 0], 1.7], fog: .03, turn: .7,
+    dial: { label: 'How strict?', a: 0, b: 1, read: k => k < .22 ? ['All rows', 'Every row as it arrived.'] : k < .62 ? ['Right day', 'Orange strips show an old session and fail session_valid.'] : ['Usable', 'Quotes before the open and zero rows at the end also fail.'] } },
+  { title: '', sub: 'A source that reported success and sent nothing', bg: ['#0b0b0d', '#17171c'], ui: '#e9e7e2', cam: [[0, -2., 12.6], [0, -.3, 0], 2.5], fog: .03, turn: .25,
+    dial: { label: 'What do you check?', a: 0, b: 1, read: k => k < .5 ? ['Status', 'Every reply reports success.'] : ['Rows', 'Every reply is empty.'] } },
+  { title: 'The|archive', sub: 'One tower for each trading day', bg: ['#d8d6cf', '#f1f0ec'], ui: '#1c1c1c', light: 1, cam: [[-1.5, 4.7, 8.6], [0, -.3, -2.4], 1.7], fog: .045, turn: .16,
+    dial: { label: 'Fly through the weeks', a: 0, b: .75, read: k => { const w = Math.round(k * 12), d = new Date(WEEK0 + w * 6048e5); return [d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }), { 0: 'The first day is Tuesday 8 September.', 2: 'Thursday the 24th failed, and I rebuilt it by hand.', 8: 'From here the trades carry the full official volume.', 9: 'Monday is a holiday. Tuesday and Thursday have no quotes.' }[w] || 'Tower heights are illustrative.']; } } },
 ];
-const NS = CH.length, secs = $$('main section'), name = c => c.title ? c.title.replace(/\|/g, ' ') : '200 OK, 0 rows';
+const NS = CH.length, secs = $$('main section'), figs = [];
 secs.forEach((s, i) => {
-  const c = CH[i]; s.style.setProperty('--ui', c.ui); s.style.setProperty('--bg', c.chip || c.bg[0]);
-  s.querySelector('.play').innerHTML = `<label for="k${i}"><span>${c.dial.label}</span><output for="k${i}"></output></label><input id="k${i}" type="range" min="0" max="1" step="${c.dial.step || .001}" value="${c.dial.a}"><p></p>`;
-  const t = document.createElement('div'); t.className = 'tabs'; t.innerHTML = [...s.querySelectorAll('.pane')].map((p, j) => `<button data-p="${j}">${p.dataset.n}</button>`).join('') + (i < NS - 1 ? '<button class="nx" aria-label="Next part">Next ↓</button>' : ''); s.querySelector('.card').append(t);
+  const c = CH[i], f = document.createElement('div'), sheet = s.querySelector('.sheet'); s.style.setProperty('--ui', c.ui); s.style.setProperty('--bg', c.bg[0]); f.className = 'fig'; figs.push(f);
+  f.innerHTML = `<p class="cap"><b>Figure ${i + 1}. ${FIG[i][0]}.</b> ${FIG[i][1]}</p><div class="row"><label for="k${i}">${c.dial.label}</label><output for="k${i}"></output></div><input id="k${i}" type="range" min="0" max="1" step="${c.dial.step || .001}" value="${c.dial.a}"><p class="say"></p>`; s.append(f);
+  sheet.insertAdjacentHTML('beforeend', `<nav class="turn" aria-label="Sections">${i ? `<button data-go="${i - 1}">← ${i}. ${SEC[i - 1]}</button>` : ''}${i < NS - 1 ? `<button class="nx" data-go="${i + 1}">${i + 2}. ${SEC[i + 1]} →</button>` : ''}</nav>`);
+  s.insertAdjacentHTML('beforeend', `<div class="bar"><button data-read>Read section ${i + 1}</button>${i < NS - 1 ? `<button data-go="${i + 1}">Next</button>` : ''}</div><button class="close">Full figure</button>`);
 });
-$('.ruler').innerHTML = CH.map((c, i) => `<button data-i="${i}" aria-label="${name(c)}"></button>`).join('');
-$('#toc').innerHTML = CH.map((c, i) => `<button data-i="${i}">${name(c)}</button>`).join('') + '<p id="rate"></p>'; let rate = () => '';
+$('#toc').innerHTML = '<h2>Contents</h2>' + SEC.map((t, i) => `<button data-i="${i}">${i + 1}. ${t}</button>`).join('') + '<p id="rate"></p>'; let rate = () => '';
 let go = () => {};
 const toc = on => { if (on) $('#rate').textContent = rate(); $('#toc').classList.toggle('on', on); $('#count').setAttribute('aria-expanded', on); };
-$('.ruler').onclick = e => { if (e.target.dataset.i) go(+e.target.dataset.i); };
 $('#count').onclick = () => toc(!$('#toc').classList.contains('on')); $('#toc').onclick = e => { if (e.target.dataset.i) { toc(false); go(+e.target.dataset.i); } };
 addEventListener('keydown', e => { if (e.key === 'Escape') toc(false); });
 const progress = p => { $('#load').textContent = Math.round(p * 100) + '%'; };
@@ -244,8 +373,8 @@ S world(int k){
   }else if(k==1){ // yesterday, one strip per stock, overwritten as each stock trades again
     float N=34.,st=floor(aG.y*N),sb=fract(aG.y*N),u=aG.x,now=(uK[1]*6.83-.5)/6.33,a=h11(st+3.),uf=a<.09?9.:.62*pow(1.-a,2.),g=smoothstep(uf,uf+.07,now-r.x*.02),ac=.3+a*a*1.5,n=step(.5,g);
     float h=.05+ac*day(u)*(.12+2.1*vn(vec2(u*46.+n*90.,st*7.3))*vn(vec2(u*11.+n*31.,st*3.1+4.))),x=(u-.5)*13.,z=((st+.14+sb*.72)/N-.5)*10.;
-    if(n>.5&&u<now&&u>uf-.01){h*=smoothstep(0.,.03,now-u);o.p=vec3(x,h*.5-1.1,z);o.s=vec3(13./uN*.9,h,10./uN*.7);o.c=mix(vec3(.95,.5,.25),vec3(1.,.96,.9),clamp(.25+h*.9,0.,1.));o.e=.3+.6*smoothstep(.06,.0,now-u);o.a=.35;}
-    else{o.p=vec3(x+g*(r.y-.5)*2.5,h*.5-1.1+g*g*(2.+5.*r.z),z+g*(r.w-.5)*2.);o.s=vec3(13./uN*.9,h,10./uN*.7)*(1.-g);o.q=qa(normalize(r.xyz-.5),g*5.);o.c=mix(vec3(.11,.012,.0),vec3(.85,.3,.1),pow(clamp(h*.75,0.,1.),1.2));o.c=mix(o.c,vec3(1.,.85,.6),sin(3.14159*g));o.e=sin(3.14159*g)*.6;o.a=.7;}
+    if(n>.5&&u<now&&u>uf-.01){h*=smoothstep(0.,.03,now-u);o.p=vec3(x,h*.5-1.1,z);o.s=vec3(13./uN*.9,h,10./uN*.7);o.c=mix(vec3(.55,.54,.5),vec3(.96,.94,.88),clamp(.25+h*.9,0.,1.));o.e=.3+.6*smoothstep(.06,.0,now-u);o.a=.35;}
+    else{o.p=vec3(x+g*(r.y-.5)*2.5,h*.5-1.1+g*g*(2.+5.*r.z),z+g*(r.w-.5)*2.);o.s=vec3(13./uN*.9,h,10./uN*.7)*(1.-g);o.q=qa(normalize(r.xyz-.5),g*5.);o.c=mix(vec3(.2,.05,.03),vec3(.74,.27,.15),pow(clamp(h*.75,0.,1.),1.2));o.c=mix(o.c,vec3(1.,.85,.6),sin(3.14159*g));o.e=sin(3.14159*g)*.6;o.a=.7;}
   }else if(k==2){ // the session on a clock: quotes in front, trades behind, and a visit sweeping across
     float t=mix(9.5,17.67,uK[2]),v=fract(aG.y*2.),u=aG.x,tm=mix(9.25,17.67,u),x=(u-.5)*13.5;bool qt=aG.y<.5;
     if(r.w<.03*(216./uN)){o.p=vec3((t-9.25)/8.42*13.5-6.75,-1.1+r.x*3.9,(r.y-.5)*5.4);o.s=vec3(.03,.075,.075);o.c=vec3(1.,.2,.06);o.e=.7;}
@@ -258,16 +387,16 @@ S world(int k){
     else{float j=id-tw*cap,c=uL.y,row=floor(j/(4.*c)),m=j-row*4.*c,f=floor(m/c),co=((m-f*c+.5)/c-.5)*.84,cw=.84/c,od=mod(tw*7.+3.,10.),x=smoothstep(od+.15,od+.85,K),an=tw*.62832+T*.06+.3;
       vec3 l=vec3(f<.5?vec2(co,.42):f<1.5?vec2(co,-.42):f<2.5?vec2(.42,co):vec2(-.42,co),0.).xzy;l.y=(row+.5)*cw;vec4 q=qm(qa(vec3(-sin(an),0,cos(an)),-1.28*x),qa(Y,-an));
       o.p=qr(q,l)+vec3(cos(an)*4.,-1.55,sin(an)*4.);o.q=q;o.s=vec3(cw*.9);float win=step(.72,h21(vec2(m+tw*31.,row))),pl=smoothstep(.07,.0,abs(fract(row*cw/3.8-T*.16+od*.1)-.5));
-      vec3 g=mix(vec3(.42,.05,.42),vec3(1.,.42,.75),row*cw/3.8);g=mix(g,vec3(1.,.2,.12),no*.85);o.c=mix(g,vec3(.34,.17,.5),x);o.e=(win*.55+pl*.7)*(1.-x);}
+      vec3 g=mix(vec3(.12,.2,.38),vec3(.5,.66,.92),row*cw/3.8);g=mix(g,vec3(1.,.2,.12),no*.85);o.c=mix(g,vec3(.3,.31,.36),x);o.e=(win*.55+pl*.7)*(1.-x);}
   }else if(k==4){ // a wall of volume with 39% of it on the floor
     float ms=step(r.x,.39),th=r.x/.39,b=mix(1.,smoothstep(th*.94,th*.94+.06,uK[4]),ms),x=(aG.x-.5)*7.6,y=(aG.y-.5)*4.7+.35,rl=vn(vec2(x,y)*.95+T*.16);vec2 cs=vec2(7.6,4.7)/uN*.9;
     vec3 W=vec3(x,y,rl*.75-.3),F=vec3(x*1.2+(r.y-.5)*2.6,-2.45+pow(r.z,3.)*.75,.9+r.w*3.6);o.p=mix(F,W,b)+vec3(0.,sin(3.14159*b)*1.3,sin(3.14159*b)*.6);o.s=mix(vec3(cs,.13),vec3(cs,.5),b);o.q=qa(normalize(r.yzw-.5),(1.-b)*(2.+r.y*4.));
-    o.c=mix(vec3(.88,.17,.02),mix(vec3(.05,.04,.01),vec3(.42,.3,.02),rl*rl*1.5),b);o.c=mix(o.c,vec3(1.),sin(3.14159*b)*.8);o.e=sin(3.14159*b)*.6+(1.-b)*.12;
+    o.c=mix(vec3(.76,.24,.1),mix(vec3(.05,.08,.14),vec3(.26,.36,.52),rl*rl*1.5),b);o.c=mix(o.c,vec3(1.),sin(3.14159*b)*.8);o.e=sin(3.14159*b)*.6+(1.-b)*.12;
   }else if(k==5){ // rows as bars, time to the right; flagged ones lift out and stay
     float st=floor(aG.y*uN/3.),u=aG.x,K=uK[5],x=(u-.5)*13.,z=(aG.y-.5)*10.,w=vn(vec2(x*.8+T*.12,z*.8)),h=.08+.9*w*w+.35*vn(vec2(u*50.,st*3.));
     float sN=uN/3.,f1=max(max(step(abs(st-floor(sN*.2)),.5),step(abs(st-floor(sN*.52)),.5)),step(abs(st-floor(sN*.8)),.5)),pre=step(u,.06),en=step(1.-1.6/uN,u),cr=step(r.w,.012),f2=(1.-f1)*max(max(pre,en),cr),l=f1*smoothstep(.1,.4,K+(u-.5)*.12)+f2*smoothstep(.55,.88,K+(r.x-.5)*.12);
-    l=l*l*(3.-2.*l);o.p=vec3(x,h*.5-1.1+l*(2.35+.12*sin(T*1.1+st)),z);o.s=vec3(13./uN*.88,mix(h,min(h,.22),l),10./uN*.88);o.c=mix(vec3(.05,.09,.52),vec3(.6,.72,1.),clamp(h*.85,0.,1.));o.a=.4*(1.-l);
-    vec3 fc=f1>.5?vec3(1.,.42,.1):en>.5?vec3(1.,.2,.2):pre>.5?vec3(1.,.86,.25):vec3(1.,.6,.85);float fg=max(f1,f2);o.c=mix(o.c,fc,fg);o.e=fg*(.25+.5*l);
+    l=l*l*(3.-2.*l);o.p=vec3(x,h*.5-1.1+l*(2.35+.12*sin(T*1.1+st)),z);o.s=vec3(13./uN*.88,mix(h,min(h,.22),l),10./uN*.88);o.c=mix(vec3(.1,.17,.33),vec3(.6,.71,.9),clamp(h*.85,0.,1.));o.a=.4*(1.-l);
+    vec3 fc=f1>.5?vec3(1.,.42,.1):en>.5?vec3(1.,.2,.2):pre>.5?vec3(1.,.86,.25):vec3(.88,.7,.72);float fg=max(f1,f2);o.c=mix(o.c,fc,fg);o.e=fg*(.25+.5*l);
   }else if(k==6){ // "200 OK" that turns out to be "0 rows"
     float m=smoothstep(r.y*.55,r.y*.55+.42,uK[6]),w=vn(aX.xy*.75+vec2(T*.32,-T*.2)),w2=vn(aC.xy*.75+vec2(T*.32,-T*.2)),A=aX.w,B=aC.w;
     if(max(A,B)>.5){float z1=.08+1.2*w*w,z2=.08+1.2*w2*w2;vec3 p1=vec3(aX.xy,z1*.5-.4),p2=vec3(aC.xy,z2*.5-.4);if(A<.5)p1=vec3(p2.xy*1.3,-4.);if(B<.5)p2=vec3(p1.xy*1.3,-4.);
@@ -308,11 +437,11 @@ const DRAWF = GLSL + `in vec4 vC;in float vE;out vec4 o;${BG}void main(){o=vec4(
 const FULL = GLSL + 'out vec2 vUv;void main(){vUv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(vUv*2.-1.,.9999,1.);}';
 const BACKF = GLSL + `in vec2 vUv;out vec4 o;${BG}void main(){o=vec4(bgc(vUv),0.);}`;
 const BLUR = GLSL + 'in vec2 vUv;out vec4 o;uniform sampler2D t;uniform vec2 d,us,mx;uniform float pre;void main(){vec4 s=vec4(0.);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)/11.);vec4 c=texture(t,clamp(vUv*us+d*float(i),vec2(0.),mx));s+=(pre>.5?vec4(c.rgb*c.a,1.):c)*k;w+=k;}o=s/w;}';
-const POST = GLSL + `in vec2 vUv;out vec4 o;uniform sampler2D a,g;uniform float v,t,gl;uniform vec2 r,us,ug,mx;${NOISE}
+const POST = GLSL + `in vec2 vUv;out vec4 o;uniform sampler2D a,g;uniform float v,t,gl;uniform vec2 r,us,ug,mx;uniform vec4 uSh;uniform vec2 uSy;${NOISE}
 void main(){vec2 c=vUv-.5;float d2=dot(c,c);vec2 u=vUv,s=vec2(0.);
-if(abs(v)>.004){u=.5+c*(1.-abs(v)*.05*(1.-2.*d2));float n=vn(vec2(u.x*5.,u.y*11.+t*1.4))-.5,n2=vn(vec2(u.y*8.-t,u.x*16.))-.5;u+=vec2(n,n2*.6)*v*.11;s=(c*.6+vec2(n,.25))*v*.022;}
+if(abs(v)>.004){u=.5+c*(1.-abs(v)*.05*(1.-2.*d2));float n=vn(vec2(u.x*5.,u.y*11.+t*1.4))-.5,n2=vn(vec2(u.y*8.-t,u.x*16.))-.5;u+=vec2(n,n2*.6)*v*.05;s=(c*.6+vec2(n,.25))*v*.008;}
 vec3 A=abs(v)>.004?vec3(texture(a,min((u+s)*us,mx)).r,texture(a,min(u*us,mx)).g,texture(a,min((u-s)*us,mx)).b):texture(a,min(u*us,mx)).rgb;
-A+=texture(g,u*ug).rgb*gl;A*=1.-d2*.42;A+=(h21(vUv*r+fract(t)*61.)-.5)*.035;o=vec4(A,1.);}`;
+A+=texture(g,u*ug).rgb*gl;A*=1.-d2*.3;A=mix(A,uSh.rgb,uSh.a*exp(-pow(abs(vUv.y-uSy.x)/uSy.y,2.5)));A+=(h21(vUv*r+fract(t)*61.)-.5)*.018;o=vec4(A,1.);}`;
 // The giant titles: one flat letter per quad, moved in real 3D. White on a "difference" blend, so they invert whatever is behind them.
 const TITLE = GLSL + `in vec4 aQ,aU,aD;uniform vec2 uW,uP;uniform float uAf,uT,uPx,uO,uTl,uPr;out vec2 vU;out float vA;
 void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)&1);float af=abs(uAf),m=smoothstep(0.,.44,af*(1.+aD.w*.4)),sg=sign(uAf);vec2 l=(k-.5)*aQ.zw*uPx;
@@ -321,10 +450,10 @@ vec3 r=vec3((aD.y-.5)*m*3.4+sin(uT*.7+aD.x*6.)*.05,(aD.x-.5)*m*4.2+sin(uT*.55+aQ
 vec3 p=vec3(l,0.);p.xy=mat2(cos(r.z),sin(r.z),-sin(r.z),cos(r.z))*p.xy;p.xz=mat2(cos(r.y),sin(r.y),-sin(r.y),cos(r.y))*p.xz;p.yz=mat2(cos(r.x),sin(r.x),-sin(r.x),cos(r.x))*p.yz;
 p.xy+=ce*(1.+m*.3)+vec2((aD.x-.5)*180.,(aD.y-.5)*160.+sg*130.)*m;p.z+=(aD.z-.35)*m*420.+near*150.*(1.-m);
 float w=1.-p.z/900.;gl_Position=vec4(p.xy/(uW*.5),0.,w);vU=mix(aU.xy,aU.zw,vec2(k.x,1.-k.y));vA=(1.-m)*uO;}`;
-const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;void main(){float a=texture(t,vU).r*vA;o=vec4(a,a,a,1.);}';
+const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;uniform vec3 uCo;void main(){float a=texture(t,vU).r*vA;o=vec4(uCo*a,a);}';
 
 (async () => {
-  progress(.2); await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.ready]), new Promise(r => setTimeout(r, 3500))]); progress(.5);
+  progress(.2); await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.load('600 100px "STIX Two Text"'), document.fonts.ready]), new Promise(r => setTimeout(r, 3500))]); progress(.5);
   const cv = $('#gl'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) throw Error('no WebGL 2');
   const small = touch || innerWidth < 760, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), BGS = CH.map(c => c.bg.map(hex));
   const K = CH.map(c => c.dial.a), Kt = [...K], held = CH.map(() => false), pane = CH.map(() => -1), mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
@@ -365,11 +494,11 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
   gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(I), gl.STATIC_DRAW);
 
   // ---------- title letters ----------
-  const none = gl.createVertexArray(), sets = {}; let vTitle = null, titlePx = 100, tx = 0, ty = 0, atlas;
+  const none = gl.createVertexArray(), sets = {}; let shade = [.5, .2], titlePx = 100, tx = 0, ty = 0, atlas;
   { // every glyph the titles need, once, in one small texture; each title is then a list of quads
-    const font = (w = 200) => `850 ${small ? 'condensed' : 'semi-condensed'} ${w}px Archivo, Arial Black, sans-serif`, all = [...new Set(CH.map(c => c.title.toUpperCase()).join('').replace(/[|\s]/g, ''))], c = document.createElement('canvas'), S = 256, cols = 8; c.width = S * cols; c.height = S * Math.ceil(all.length / cols); const q = c.getContext('2d'); q.font = font(); q.fillStyle = '#fff'; q.textAlign = 'center'; all.forEach((g, i) => q.fillText(g, (i % cols + .5) * S, (Math.floor(i / cols)) * S + 198));
+    const font = (w = 200) => `600 ${w}px "STIX Two Text", Georgia, serif`, all = [...new Set(CH.map(c => c.title).join('').replace(/[|\s]/g, ''))], c = document.createElement('canvas'), S = 256, cols = 8; c.width = S * cols; c.height = S * Math.ceil(all.length / cols); const q = c.getContext('2d'); q.font = font(); q.fillStyle = '#fff'; q.textAlign = 'center'; all.forEach((g, i) => q.fillText(g, (i % cols + .5) * S, (Math.floor(i / cols)) * S + 198));
     atlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    CH.forEach((ch, k) => { const lines = ch.title ? ch.title.toUpperCase().split('|') : [], data = []; let wide = 0; lines.forEach((l, j) => { let x = 0; const at = [...l].map((g, i) => { const w = q.measureText(g).width / 200; const p = x + w / 2; x += (i < l.length - 1 ? q.measureText(g + l[i + 1]).width / 200 - q.measureText(l[i + 1]).width / 200 : w) - .045; return [g, p]; }); x += .045; wide = Math.max(wide, x); for (const [g, p] of at) if (g !== ' ') { const i = all.indexOf(g), u = i % cols * S / c.width, v = Math.floor(i / cols) * S / c.height; data.push(p - x / 2, ((lines.length - 1) / 2 - j) * .84, 1.28, 1.28, u, v, u + S / c.width, v + S / c.height, Math.random(), Math.random(), Math.random(), Math.random()); } });
+    CH.forEach((ch, k) => { const lines = ch.title ? ch.title.split('|') : [], data = []; let wide = 0; lines.forEach((l, j) => { let x = 0; const at = [...l].map((g, i) => { const w = q.measureText(g).width / 200; const p = x + w / 2; x += (i < l.length - 1 ? q.measureText(g + l[i + 1]).width / 200 - q.measureText(l[i + 1]).width / 200 : w) - .012; return [g, p]; }); x += .012; wide = Math.max(wide, x); for (const [g, p] of at) if (g !== ' ') { const i = all.indexOf(g), u = i % cols * S / c.width, v = Math.floor(i / cols) * S / c.height; data.push(p - x / 2, ((lines.length - 1) / 2 - j) * .98, 1.28, 1.28, u, v, u + S / c.width, v + S / c.height, Math.random(), Math.random(), Math.random(), Math.random()); } });
       const va = gl.createVertexArray(); gl.bindVertexArray(va); if (data.length) { const b = buffer(new Float32Array(data)); ['aQ', 'aU', 'aD'].forEach((a, i) => attr(b, P.title.at(a), 4, 48, i * 16, 1)); } sets[k] = { va, count: data.length / 12, wide, lines: lines.length }; }); gl.bindVertexArray(null); }
 
   // ---------- surfaces: allocated once, then used at any resolution without allocating again ----------
@@ -383,9 +512,9 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
   }
 
   // ---------- camera ----------
-  let yaw = 0, yawT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0, lift = 0, drift = 0, nx = 9, ny = 9; const view = {};
+  let yaw = 0, yawT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0, lift = 0, back = 1, drift = 0, nx = 9, ny = 9; const view = {};
   function aim(a, b, f) {
-    const asp = W / H, port = ss(1.25, .5, asp), e = ss(0, 1, f), one = s => { const [p, q, k] = CH[s].cam, z = mix(s === 6 ? 1.75 : 1, k, port); return [p.map((v, i) => (v - q[i]) * z + q[i]), q]; }, [p0, q0] = one(a), [p1, q1] = one(b), Q = mix3(q0, q1, e), D = mix3(p0, p1, e).map((v, i) => v - Q[i]);
+    const asp = W / H, port = ss(1.25, .5, asp), e = ss(0, 1, f), one = s => { const [p, q, k] = CH[s].cam, z = mix(s === 6 ? 1.6 : 1, k, port) * back; return [p.map((v, i) => (v - q[i]) * z + q[i]), q]; }, [p0, q0] = one(a), [p1, q1] = one(b), Q = mix3(q0, q1, e), D = mix3(p0, p1, e).map((v, i) => v - Q[i]);
     let R = Math.hypot(...D); const d = R, az = Math.atan2(D[0], D[2]) + yaw + drift + mxs * .16, el = clamp(Math.asin(D[1] / R) + mys * .09, -1.5, 1.5); R *= 1 + Math.sin(f * Math.PI) * .22; const E = [Q[0] + R * Math.cos(el) * Math.sin(az), Q[1] + R * Math.sin(el), Q[2] + R * Math.cos(el) * Math.cos(az)];
     const fw = [-Math.cos(el) * Math.sin(az), -Math.sin(el), -Math.cos(el) * Math.cos(az)], ri = [Math.cos(az), 0, -Math.sin(az)], up = [ri[1] * fw[2] - ri[2] * fw[1], ri[2] * fw[0] - ri[0] * fw[2], ri[0] * fw[1] - ri[1] * fw[0]], t = Math.tan(.31416), nr = .4, fa = 90, ox = 2 * off / W, oy = 2 * lift / H, dot = v => v[0] * E[0] + v[1] * E[1] + v[2] * E[2];
     // projection times view, column by column; ox and oy slide the picture sideways and up without turning the camera
@@ -407,9 +536,9 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
     gl.activeTexture(gl.TEXTURE0); gl.viewport(0, 0, bw, bh); gl.bindFramebuffer(gl.FRAMEBUFFER, surf.b2.f); gl.bindTexture(gl.TEXTURE_2D, surf.main.t); P.blur.use({ t: 0, d: [1.9 * us[0] / bw, 0], us, mx: [us[0] - 1 / mw, us[1] - 1 / mh], pre: 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, surf.b1.f); gl.bindTexture(gl.TEXTURE_2D, surf.b2.t); P.blur.use({ t: 0, d: [0, 1.9 * ub[1] / bh], us: ub, mx: [ub[0] - .5 / surf.b1.w, ub[1] - .5 / surf.b1.h], pre: 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     // 4. finish
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, mw, mh); gl.bindTexture(gl.TEXTURE_2D, surf.main.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, surf.b1.t); P.post.use({ a: 0, g: 1, v: rip, t: clock % 97, gl: view.gl, r: [mw, mh], us, ug: ub, mx: [us[0] - .5 / mw, us[1] - .5 / mh] }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, mw, mh); gl.bindTexture(gl.TEXTURE_2D, surf.main.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, surf.b1.t); P.post.use({ uSh: [...hex(CH[tk].bg[CH[tk].light ? 1 : 0]), .8 * O * Math.max(0, 1 - Math.abs(af) / .3)], uSy: shade, a: 0, g: 1, v: rip, t: clock % 97, gl: view.gl, r: [mw, mh], us, ug: ub, mx: [us[0] - .5 / mw, us[1] - .5 / mh] }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
     // 5. title
-    const q = sets[tk]; if (q.count && Math.abs(af) < .44 && O > .01) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE_MINUS_SRC_COLOR); gl.bindTexture(gl.TEXTURE_2D, atlas); P.title.use({ uW: [W, H], uP: [nx * W / 2 - tx, ny * H / 2 - ty], uPr: pa, uTl: mxs * .22, uAf: af, uT: clock, uPx: titlePx, uO: O, t: 0 }); gl.viewport(Math.round(tx * dpr), Math.round(ty * dpr), mw, mh); gl.bindVertexArray(q.va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.count); gl.disable(gl.BLEND); }
+    const q = sets[tk]; if (q.count && Math.abs(af) < .44 && O > .01) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, atlas); P.title.use({ uW: [W, H], uP: [nx * W / 2 - tx, ny * H / 2 - ty], uPr: pa, uTl: mxs * .22, uAf: af, uT: clock, uPx: titlePx, uO: O, uCo: hex(CH[tk].ui), t: 0 }); gl.viewport(Math.round(tx * dpr), Math.round(ty * dpr), mw, mh); gl.bindVertexArray(q.va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.count); gl.disable(gl.BLEND); }
   }
 
   // ---------- fit the work to this device, before the first picture is shown ----------
@@ -421,38 +550,43 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
   progress(.95);
 
   // ---------- where things sit: a card, and the title and the scene in the space it leaves free ----------
-  const frameEl = $('#frame'), under = $('#under'), ticks = $$('.ruler button'), count = $('#count span'), tocEl = $('#toc'), cards = secs.map(s => s.querySelector('.card')), panes = secs.map(s => [...s.querySelectorAll('.pane')]), PLAY = 1, bar = [];
-  const dials = secs.map(s => ({ input: s.querySelector('input'), out: s.querySelector('output'), p: s.querySelector('.play p'), last: '' })); let shown = 0, cardH = secs.map(() => []);
-  const space = (i, j) => { const h = j < 0 ? bar[i] : cardH[i][j], w = cards[i].offsetWidth; if (j < 0 && W >= 760) return { top: 60, end: H - 60, x: 0, w: W - 120 }; return W < 760 ? { top: 66, end: H - 12 - h, x: 0 } : { top: 60, end: H - 24, x: (secs[i].classList.contains('r') ? -1 : 1) * (w + W * .06) / 2, w: W - w - W * .06 - 70 }; };
-  function measure() { // the type shrinks a little on short screens, so that every card fits without scrolling
-    secs.forEach((s, i) => { cardH[i] = panes[i].map((_, j) => { const c = cards[i], most = W < 760 ? H * (j ? .74 : .52) : H - 110, on = panes[i].findIndex(p => p.classList.contains('on')); panes[i].forEach((p, k) => p.classList.toggle('on', k === j)); const p = panes[i][j]; p.classList.remove('tall'); let fs = W < 760 ? 17 : 18; do p.style.fontSize = fs + 'px'; while (c.offsetHeight > most && (fs -= .5) >= 14.5); if (c.offsetHeight > H - 84) p.classList.add('tall'); const h = c.offsetHeight; panes[i].forEach((p, k) => p.classList.toggle('on', k === on)); return h; }); panes[i].forEach(p => p.classList.remove('on')); bar[i] = cards[i].offsetHeight; if (pane[i] >= 0) panes[i][pane[i]].classList.add('on'); });
-  }
-  function fit() { const q = sets[shown], g = space(shown, -1), port = W < 760, room = g.end - g.top, line = .84 * q.lines, sub = 74; titlePx = port ? Math.min(W * .92 / (q.wide || 1), Math.max(40, room - sub) / (line + .05), W * .3) : Math.min(g.w / (q.wide || 1), H * .5 / Math.max(1, q.lines), W * .135);
-    const tall = q.lines ? titlePx * line : 0, mid = q.lines ? g.top + (room - sub - tall) / 2 + tall / 2 : 0; tx = g.x; ty = H / 2 - mid; under.style.translate = tx + 'px 0'; under.style.top = q.lines ? mid + tall / 2 + 8 + 'px' : port ? Math.min((g.top + g.end) / 2 + W * .31, g.end - sub) + 'px' : H * .84 + 'px'; }
-  function setPane(i, j) { pane[i] = j; secs[i].classList.toggle('open', j >= 0); panes[i].forEach((p, k) => p.classList.toggle('on', k === j)); cards[i].querySelectorAll('[data-p]').forEach((b, k) => b.setAttribute('aria-pressed', k === j)); }
-  function show(k) { shown = k; const c = CH[k]; $('#under p span').textContent = c.sub; count.textContent = `${k + 1} / ${NS}`; ticks.forEach((b, i) => b.setAttribute('aria-current', i === k)); frameEl.style.setProperty('--ui', c.ui); frameEl.style.setProperty('--bg', c.chip || c.bg[0]); secs.forEach((s, i) => { s.inert = i !== k; }); fit(); }
+  const frameEl = $('#frame'), under = $('#under'), count = $('#count span'), tocEl = $('#toc'), sheets = secs.map(s => s.querySelector('.sheet')), dismissed = CH.map(() => false);
+  const dials = figs.map(f => ({ input: f.querySelector('input'), out: f.querySelector('output'), p: f.querySelector('.say'), last: '' })); let shown = 0;
+  // the free part of the screen: everything, or what the open sheet leaves
+  const space = j => { if (j < 0) return { top: 56, end: H - 84, x: 0, w: W - 100 }; if (W < 760) return { top: 50, end: H * .34, x: 0, w: W }; const w = Math.min(W * .54, 820); return { top: 50, end: H - 165, x: w / 2, w: W - w }; };
+  function measure() { secs.forEach((s, i) => { if (W < 760) { if (figs[i].parentNode === s) sheets[i].prepend(figs[i]); } else if (figs[i].parentNode !== s) s.append(figs[i]); }); }
+  function fit() { const q = sets[shown], g = space(-1), room = g.end - g.top, line = .98 * q.lines, sub = 74; titlePx = Math.min(g.w / (q.wide || 1), H * .3, W < 760 ? 74 : W * .088);
+    const tall = q.lines ? titlePx * line : 0, mid = g.top + (room - sub) / 2; tx = 0; ty = H / 2 - mid; under.style.top = q.lines ? mid + tall / 2 + 10 + 'px' : W < 760 ? Math.min((g.top + g.end) / 2 + W * .36, g.end - sub) + 'px' : H * .82 + 'px'; shade = q.lines ? [1 - (mid + 24) / H, (tall / 2 + 80) / H] : [-9, .1]; }
+  function setPane(i, j) { pane[i] = j; secs[i].classList.toggle('open', j >= 0); if (i === shown) frameEl.classList.toggle('reading', j >= 0); }
+  function show(k) { shown = k; const c = CH[k]; $('#under p').textContent = c.sub; count.textContent = `${k + 1} / ${NS}`; $$('#toc button').forEach((b, i) => b.setAttribute('aria-current', i === k)); frameEl.classList.toggle('reading', pane[k] >= 0); frameEl.style.setProperty('--ui', c.ui); frameEl.style.setProperty('--bg', c.bg[0]); secs.forEach((s, i) => { s.inert = i !== k; }); fit(); }
   secs.forEach((_, i) => setPane(i, -1)); measure(); show(0);
   addEventListener('resize', () => { if (cv.clientWidth === W && cv.clientHeight === H) return; size(); measure(); fit(); }); document.fonts.addEventListener?.('loadingdone', () => { measure(); fit(); });
 
   // ---------- moving between the eight parts, with the homepage's spring ----------
   let stop = 0, pos = still ? 0 : -.999, speed = 0, pull = 0, holding = false, last = 0, lock = 0, arrived = still;
   go = i => { stop = clamp(i, 0, NS - 1); pull = 0; }; const step = d => go(stop + d), ends = v => v * (stop + Math.sign(v) < 0 || stop + Math.sign(v) >= NS ? .16 : 1);
-  function turnTo(i, j) { j = clamp(j, 0, panes[i].length - 1); const d = j - pane[i]; if (!d) return; setPane(i, j); if (!still) panes[i][j].animate([{ transform: `perspective(700px) translateX(${d > 0 ? 46 : -46}px) rotateY(${d > 0 ? 26 : -26}deg)`, opacity: 0 }, { transform: 'perspective(700px)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
-  cards.forEach((c, i) => { c.onclick = e => { const b = e.target.closest('.tabs button'); if (b) b.dataset.p ? turnTo(i, +b.dataset.p) : step(1); }; dials[i].input.addEventListener('input', () => { held[i] = true; Kt[i] = +dials[i].input.value; }); });
+  const set = (i, v) => { held[i] = true; Kt[i] = clamp(v, 0, 1); dials[i].input.value = Kt[i]; };
+  secs.forEach((s, i) => { dials[i].input.addEventListener('input', () => set(i, +dials[i].input.value)); s.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go) go(+b.dataset.go); else if (b.dataset.v) set(i, +b.dataset.v); else if ('read' in b.dataset) setPane(i, 0); else if (b.className === 'close') { dismissed[i] = true; setPane(i, -1); } }; });
 
-  // one finger does it all: up and down changes the part, sideways turns the scene, or the page of a card
+  // on the figure, up and down changes the part and sideways turns the scene
   let dn = null, pa = 0, paT = 0; const setN = e => { nx = e.clientX / W * 2 - 1; ny = 1 - e.clientY / H * 2; };
-  addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || e.target.closest?.('#toc,.hud,.tall')) return; const onCard = !!e.target.closest?.('.card'), dial = e.target.matches?.('input') ? dials.findIndex(d => d.input === e.target) : -1; if (onCard && e.pointerType === 'mouse') return; dn = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, t: performance.now(), ax: null, onCard, dial }; if (!onCard) { setN(e); paT = 1; } });
+  addEventListener('pointerdown', e => { if (!e.isPrimary || e.button || e.target !== cv) return; dn = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, t: performance.now(), ax: null }; setN(e); paT = 1; });
   addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse') { setN(e); mx = nx; my = ny; if (!dn) paT = e.target === cv ? .8 : 0; } if (!dn || e.pointerId !== dn.id) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (!dn.onCard) setN(e);
-    if (!dn.ax && Math.hypot(dx, dy) > 9) dn.ax = dn.dial >= 0 || Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    if (dn.ax === 'x' && !dn.onCard) yawT = clamp(yawT - (e.clientX - dn.lx) * .006, -1.2, 1.2); else if (dn.ax === 'y') { holding = true; pull = ends(clamp(-dy / (H * .62), -.9, .9)); } dn.lx = e.clientX;
+    if (e.pointerType === 'mouse') { setN(e); mx = nx; my = ny; if (!dn) paT = e.target === cv ? .8 : 0; } if (!dn || e.pointerId !== dn.id) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; setN(e);
+    if (!dn.ax && Math.hypot(dx, dy) > 9) dn.ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (dn.ax === 'x') yawT = clamp(yawT - (e.clientX - dn.lx) * .006, -1.2, 1.2); else if (dn.ax === 'y') { holding = true; pull = ends(clamp(-dy / (H * .62), -.9, .9)); } dn.lx = e.clientX;
   });
   const up = e => { if (!dn || e.pointerId !== dn.id) return; const d = dn, dx = e.clientX - d.x, dy = e.clientY - d.y, ms = Math.max(60, performance.now() - d.t); dn = null; holding = false; if (e.pointerType !== 'mouse') paT = 0;
-    if (d.ax === 'y') { if (Math.abs(dy) > H * .11 || Math.abs(dy) / ms > .3) step(-Math.sign(dy)); pull = 0; } else if (d.ax === 'x' && d.onCard && d.dial < 0 && Math.abs(dx) > 45) turnTo(shown, pane[shown] - Math.sign(dx)); };
+    if (d.ax === 'y') { if (Math.abs(dy) > H * .11 || Math.abs(dy) / ms > .3) step(-Math.sign(dy)); pull = 0; } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  addEventListener('wheel', e => { if (e.target.closest?.('#toc,.tall') || e.ctrlKey) return; e.preventDefault(); const n = performance.now(); if (n < lock) return; pull = clamp(pull + ends(e.deltaY * (e.deltaMode ? 30 : 1) * .0016), -.5, .5); last = n; if (Math.abs(pull) > .26) { step(Math.sign(pull)); lock = n + 780; } }, { passive: false });
-  addEventListener('keydown', e => { if (e.target.matches?.('input') || tocEl.classList.contains('on')) return; const k = e.key, d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[k]; if (d) { e.preventDefault(); step(d); } else if (k === 'Home') go(0); else if (k === 'End') go(NS - 1); else if (k === 'ArrowRight' || k === 'ArrowLeft') turnTo(shown, pane[shown] + (k === 'ArrowRight' ? 1 : -1)); });
+  // the text scrolls by itself; at its first or last line, one more swipe turns to the neighbouring part
+  const edge = (s, d) => d > 0 ? s.scrollTop + s.clientHeight >= s.scrollHeight - 2 : s.scrollTop <= 1; let inside = 0;
+  sheets.forEach(s => { let t = null;
+    s.addEventListener('touchstart', e => { t = e.touches.length > 1 || e.target.matches('input') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), m: 0 }; }, { passive: true });
+    s.addEventListener('touchmove', e => { if (!t) return; const dy = e.touches[0].clientY - t.y, dx = e.touches[0].clientX - t.x; if (!t.m && Math.hypot(dx, dy) > 6) t.m = Math.abs(dy) > Math.abs(dx) && edge(s, -dy) && e.cancelable ? 2 : 1; if (t.m === 2) { e.preventDefault(); holding = true; pull = ends(clamp(-dy / (H * .62), -.9, .9)); t.dy = dy; } }, { passive: false });
+    const end = () => { if (t && t.m === 2) { holding = false; if (Math.abs(t.dy) > H * .11 || Math.abs(t.dy) / Math.max(60, performance.now() - t.t) > .3) step(-Math.sign(t.dy)); pull = 0; } t = null; }; s.addEventListener('touchend', end); s.addEventListener('touchcancel', end); });
+  addEventListener('wheel', e => { if (e.target.closest?.('#toc') || e.ctrlKey) return; const n = performance.now(), s = e.target.closest?.('.sheet'); if (s) { if (!edge(s, e.deltaY)) { inside = n; return; } if (n - inside < 350) { inside = n; e.preventDefault(); return; } } e.preventDefault(); if (n < lock) return; pull = clamp(pull + ends(e.deltaY * (e.deltaMode ? 30 : 1) * .0016), -.5, .5); last = n; if (Math.abs(pull) > .26) { step(Math.sign(pull)); lock = n + 780; } }, { passive: false });
+  addEventListener('keydown', e => { if (e.target.matches?.('input') || tocEl.classList.contains('on')) return; const k = e.key, d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[k], s = sheets[shown]; if (k === 'ArrowRight' || k === 'ArrowLeft') step(k === 'ArrowRight' ? 1 : -1); else if (d) { e.preventDefault(); if (pane[shown] >= 0 && !edge(s, d)) s.scrollBy({ top: d * (k[0] === 'P' ? s.clientHeight * .85 : 90), behavior: still || e.repeat ? 'auto' : 'smooth' }); else if (!e.repeat) step(d); } });
 
   // ---------- frame ----------
   let wait = 0, lv = 0, prev = performance.now(), t0 = prev, clock = 12, vs = 0, tv = 0, gone = false, avg = 16, beat = 16, good = 0, seen = 0, since = 0, raised = false;
@@ -469,24 +603,24 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;voi
     if (still) pos = stop; else { const acc = holding ? 90 : 24; speed += ((want - pos) * acc - speed * 2 * Math.sqrt(acc)) * dt; pos += speed * dt; if (!holding && Math.abs(want - pos) < .0004 && Math.abs(speed) < .002) { pos = want; speed = 0; arrived = true; } }
     vs = mix(vs, still || !dt ? 0 : clamp((pos - before) / dt, -3, 3), kf(7)); const at = arrived ? clamp(pos, 0, NS - 1) : pos, a = Math.floor(at + 1e-6), f = clamp(at - a, 0, 1), near = clamp(Math.round(pos), 0, NS - 1), fr = at - near; if (near !== shown) { show(near); lv = 0; }
 
-    // first the title alone, then it scatters and the pieces settle into place
-    if (pane[near] < 0 && pos === stop && !dn && !open) { if ((wait += dt) > 2.2) turnTo(near, PLAY); } else wait = 0;
+    // first the title over the full figure, then the letters scatter and the text slides in beside it
+    if (pane[near] < 0 && !dismissed[near] && pos === stop && !dn && !open) { if ((wait += dt) > 2) setPane(near, 0); } else wait = 0;
 
     // the cards ride along with the swipe
-    for (let i = 0; i < NS; i++) { const d = pos - i, s = secs[i], on = Math.abs(d) < .95; if (on !== s._on) { s._on = on; s.style.visibility = on ? 'visible' : 'hidden'; if (!on) setPane(i, -1); if (!on) { held[i] = false; Kt[i] = CH[i].dial.a; } } if (on && d !== s._d) { s._d = d; s.style.transform = `perspective(900px) translate3d(0,${(-d * H * 1.12).toFixed(1)}px,0) rotateX(${(d * 34).toFixed(2)}deg)`; } }
+    for (let i = 0; i < NS; i++) { const d = pos - i, s = secs[i], on = Math.abs(d) < .95; if (on !== s._on) { s._on = on; s.style.visibility = on ? 'visible' : 'hidden'; if (!on) { setPane(i, -1); dismissed[i] = false; sheets[i].scrollTop = 0; held[i] = false; Kt[i] = CH[i].dial.a; } } if (on && d !== s._d) { s._d = d; s.style.transform = `perspective(900px) translate3d(0,${(-d * H * 1.12).toFixed(1)}px,0) rotateX(${(d * 14).toFixed(2)}deg)`; } }
 
     // sliders run by themselves until someone takes hold of one
-    { const i = near, d = CH[i].dial, o = dials[i]; if (!held[i]) { Kt[i] = pane[i] < 0 ? d.a : Math.min(d.b, Kt[i] + (d.b - d.a) * dt / 5); if (+o.input.value !== Kt[i]) o.input.value = Kt[i]; } const [v, s] = d.read(d.step ? Kt[i] : K[i]); if (o.last !== v + s) { o.last = v + s; o.out.textContent = v; o.p.textContent = s; } } for (let i = 0; i < NS; i++) K[i] = mix(K[i], Kt[i], kf(6));
+    { const i = near, d = CH[i].dial, o = dials[i]; if (!held[i]) { Kt[i] = pane[i] < 0 && !dismissed[i] ? d.a : Math.min(d.b, Kt[i] + (d.b - d.a) * dt / 7); if (+o.input.value !== Kt[i]) o.input.value = Kt[i]; } const [v, s] = d.read(d.step ? Kt[i] : K[i]); if (o.last !== v + s) { o.last = v + s; o.out.textContent = v; o.p.textContent = s; } } for (let i = 0; i < NS; i++) K[i] = mix(K[i], Kt[i], kf(6));
 
-    const g = space(near, pane[near]); off = mix(off, -g.x, kf(4)); lift = mix(lift, W < 760 ? H / 2 - (g.top + g.end) / 2 : 0, kf(4)); drift = mix(drift, still ? 0 : (Math.max(0, pane[near]) / 2 - .3) * CH[near].turn * .5 + Math.sin(clock * .17) * .05, kf(1.6)); if (!dn) yawT *= 1 - kf(.7); yaw = mix(yaw, yawT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, still ? 0 : paT, kf(paT > pa ? 9 : 3));
+    const g = space(pane[near]); back = mix(back, pane[near] < 0 ? 1 : W < 760 ? 1.7 : 1.22, kf(3)); off = mix(off, -g.x, kf(4)); lift = mix(lift, pane[near] < 0 ? 0 : H / 2 - (g.top + g.end) / 2, kf(4)); drift = mix(drift, still ? 0 : -.15 * CH[near].turn * .5 + Math.sin(clock * .17) * .05, kf(1.6)); if (!dn) yawT *= 1 - kf(.7); yaw = mix(yaw, yawT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, still ? 0 : paT, kf(paT > pa ? 9 : 3));
     // letters gather as a part arrives and scatter when you turn to the slider
-    lv = mix(lv, pane[near] >= 0 ? .5 : 0, kf(6)); const af = clamp(fr + (fr < 0 ? -lv : lv), -.5, .5); tv = mix(tv, open ? 0 : 1, kf(8)); const out = Math.abs(af) > .12 || open; if (out !== gone) { gone = out; under.classList.toggle('out', out); }
+    lv = mix(lv, pane[near] >= 0 || dismissed[near] ? .5 : 0, kf(6)); const af = clamp(fr + (fr < 0 ? -lv : lv), -.5, .5); tv = mix(tv, open ? 0 : 1, kf(8)); const out = Math.abs(af) > .12 || open; if (out !== gone) { gone = out; under.classList.toggle('out', out); }
     if (open && now - t0 > 1000) return; const m = i => ((i % NS) + NS) % NS; aim(m(a), f > 0 ? m(a + 1) : m(a), f); draw(scale, clock, clamp(vs * .55, -1, 1), pa, af, tv, shown);
   }
   $('#load').classList.add('off'); progress(1); prev = t0 = performance.now(); requestAnimationFrame(frame);
   rate = () => `On this device: ${sizes[lod].N.toLocaleString('en-US')} blocks, ${Math.round(1000 / avg)} frames per second, ${Math.round(scale * 100)}% sharpness.`;
   // test hooks
-  window.__at = (i, j = -1) => { go(i); pos = stop; speed = 0; arrived = true; setPane(i, j); }; window.__state = () => ({ pos, stop, pane: pane[shown], scale, lod, cardH, H, tall: $$('.tall').length });
+  window.__at = (i, j = -1) => { go(i); pos = stop; speed = 0; arrived = true; setPane(i, j); }; window.__state = () => ({ pos, stop, pane: pane[shown], scale, lod, H, k: K[shown], top: sheets[shown].scrollTop, max: sheets[shown].scrollHeight - sheets[shown].clientHeight });
 })().catch(e => { console.error('3D unavailable', e); document.documentElement.classList.add('flat'); });
 </script>
 </body>
