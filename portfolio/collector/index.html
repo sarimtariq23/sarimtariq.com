@@ -29,7 +29,7 @@ header{text-align:center;padding:clamp(44px,6vw,84px) 0 clamp(28px,3vw,40px)}
 .abs{border-block:1px solid var(--ink);padding:22px 0;max-width:46em;margin:0 auto}.abs h2{all:unset;display:block;text-align:center;font-weight:600;color:var(--ac);margin-bottom:.4em}.abs p+p{margin-top:.8em}.kw{font-size:.94em}
 section>h2{font-weight:600;font-size:clamp(27px,3vw,38px);line-height:1.2;letter-spacing:-.01em;border-top:1px solid var(--ink);padding-top:18px;margin:clamp(50px,6vw,80px) 0 .65em}
 section>h3{font-weight:600;font-size:clamp(20px,1.8vw,23px);line-height:1.3;margin:1.7em 0 .55em}h2>b,h3>b{color:var(--ac);font-weight:600;margin-right:.4em}
-.cols{columns:2 340px;column-gap:44px;hyphens:auto}.cols p+p,.cols table+p,.cols .eq+p b:first-child{text-indent:0}.cols p+p{text-indent:1.4em}
+.cols{columns:2 340px;column-gap:44px}.cols p+p,.cols table+p,.cols .eq+p b:first-child{text-indent:0}.cols p+p{text-indent:1.4em}
 .w{color:var(--ac);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;hyphens:none}.w:hover,.w.on{background:var(--ac);color:#fff;text-decoration:none;box-shadow:0 0 0 3px var(--ac)}
 .eq{display:flex;align-items:center;gap:12px;margin:.55em 0 .75em;break-inside:avoid}.eq>span{flex:1;overflow-x:auto;overflow-y:hidden;padding:4px 0;position:relative}.eq>b{font-weight:400}.eq .katex-display{margin:.2em 0}.eq .katex{font-size:1.04em}i[data-m]{font-style:normal;white-space:nowrap}i .katex{font-size:1.02em}
 table{width:100%;border-collapse:collapse;margin:18px 0 22px;font-size:16px;line-height:1.35;font-variant-numeric:lining-nums tabular-nums;border-block:2px solid var(--ink);break-inside:avoid;hyphens:none}
@@ -236,6 +236,9 @@ figcaption{font-size:16.5px;line-height:1.45}figcaption b{font-weight:600;color:
 const $$ = (s, e = document) => [...e.querySelectorAll(s)], clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, hm = h => { const m = Math.round(h * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 $$('[data-tex],[data-m]').forEach(e => { const t = e.dataset.tex || e.dataset.m; let x = e; if (e.dataset.tex) { e.innerHTML = '<span></span><b></b>'; x = e.firstChild; e.lastChild.textContent = '(' + t.match(/tag\{(\d+)/)[1] + ')'; } try { katex.render(t.replace(/\\tag.*$/, ''), x, { displayMode: x !== e }); } catch { x.textContent = t; } });
+
+// words are never split at a line's end; compounds such as time-series stay in one piece
+$$('.abs p,.cols p,.cols li,.refs li,td').forEach(p => { const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) if (/\w[-–]\w/.test(w.currentNode.data) && !w.currentNode.parentNode.closest('.katex')) l.push(w.currentNode); l.forEach(n => { const f = document.createDocumentFragment(); n.data.split(/([^\s]*\w[-–]\w[^\s]*)/).forEach((t, i) => { if (i % 2) { const e = document.createElement('span'); e.style.whiteSpace = 'nowrap'; e.textContent = t; f.append(e); } else f.append(t); }); n.replaceWith(f); }); });
 
 // contents
 const toc = document.getElementById('toc'), menu = document.getElementById('menu'), show = on => { toc.hidden = !on; menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Contents'; };
