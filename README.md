@@ -1,7 +1,3 @@
 # sarimtariq.com
 
-Personal quant research portfolio. Static HTML/CSS, KaTeX for math, hosted on GitHub Pages.
-
-- `index.html`: home page
-- `articles/rasch-irt.html`: The Rasch Model article
-- `assets/`: shared stylesheet and self-hosted KaTeX
+Personal website of Sarim Tariq, hosted on GitHub Pages. One page, `index.html`: plain HTML and CSS, with three.js for the 3D scenes.
