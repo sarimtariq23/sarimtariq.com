@@ -94,9 +94,9 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 <div class="hud tl"><span>Sarim Tariq</span></div>
 <div class="hud tr"><span id="count"></span><div class="ruler" id="ruler"></div></div>
 <div class="hud br"><span id="hint"></span></div>
-<nav aria-label="Main"><button data-go="work">Work</button><button data-go="index">Index</button><button data-go="profile">Profile</button><button data-go="connect">Connect</button></nav>
+<nav aria-label="Main"><button data-go="work">Work</button><button data-go="index">Index</button><button data-go="profile">About</button><button data-go="connect">Contact</button></nav>
 <aside id="sheet" aria-live="polite"></aside>
-<section id="profile" aria-label="Profile">
+<section id="profile" aria-label="About">
   <h2>Every strategy is a hypothesis until the data says otherwise</h2>
   <div class="g"><p>I study Accounting and Finance at LUMS, with a minor in Computer Science. I'm drawn to problems where a clean idea has to survive contact with real data, so I built my own tick collector for the Pakistan Stock Exchange.</p>
   <div>
@@ -121,7 +121,7 @@ const GIT = 'https://github.com/sarimtariq23', LINKEDIN = '', EMAIL = '';
 // w: which scene of the shader it shows. cam: position, target, extra distance on a portrait screen. fog: how fast it fades with depth.
 // list: the articles of a section, as [title, one line, link]. Without a link an article is shown as coming soon.
 const STOPS = [
-  { w: 0, title: '', open: 'Find the structure', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
+  { w: 0, title: '', open: 'Explore My Work', span: [3.3, 2.1], all: 1, d: 'Quantitative Finance student at LUMS, building trading systems and mathematical models.', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
   { w: 1, title: 'PSX Quant|Trading System', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
     h: 'PSX Quant Trading System', d: 'How I\'m building a Systematic Quantitative Trading System for the Pakistan Stock Exchange, documented step by step.',
     list: [['The collector', 'Records market trades and quotes after each close', 'collector/'], ['The cleaner', 'Turns raw records into data a study can trust'], ['The backtester', 'Tests an idea with real trading costs included'], ['The trader', 'Takes what survives testing to the live market']], k: 'Move the spread', v: .22, note: 'The scene is a simulated order book: bids on one side, asks on the other.' },
@@ -296,21 +296,25 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   // title at the top, description low, and the model framed in the space between them
   let chars = [], titlePx = 100;
   function fit() {
-    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.fontSize = '100px'; un.style.width = un.style.left = ''; if (!s.title) { un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : H < 480 ? 216 : 208)) + 'px'; return; }
-    const bw = Math.min(W - (port ? 40 : 80), 640); un.style.left = (W - bw) / 2 + 'px'; un.style.width = bw + 'px';
-    const top = 70, uh = un.offsetHeight, uy = H - (port ? 90 : 98) - uh, w = d.offsetWidth, n = d.offsetHeight / 100, px = Math.min(100 * W * (port ? .92 : .8) / w, (uy - 12 - top) / n, port ? 76 : Math.min(120, H * .16));
+    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.fontSize = '100px'; const bw = Math.min(W - (port ? 40 : 80), s.title ? 640 : 860); un.style.left = (W - bw) / 2 + 'px'; un.style.width = bw + 'px';
+    const top = 70, uh = un.offsetHeight, uy = H - (port ? 90 : 98) - uh;
+    // the name on the first page: the text follows right below it on a phone, and it makes room for the text on a wide screen
+    if (!s.title) { const y = port ? Math.min(uy, H / 2 * (1 + s.span[1] / reach(0)) + 26) : uy; un.style.top = y + 'px'; frame1(0, 40, y - 14); return; }
+    const w = d.offsetWidth, n = d.offsetHeight / 100, px = Math.min(100 * W * (port ? .92 : .8) / w, (uy - 12 - top) / n, port ? 76 : Math.min(120, H * .16));
     titlePx = px; d.style.fontSize = px + 'px'; d.style.left = (W - w * px / 100) / 2 + 'px'; d.style.top = top + 'px'; un.style.top = uy + 'px'; frame1(shown, top + px * n + 8, uy - 18);
   }
+  // half the height of the screen, in units of the scene
+  function reach(k) { const [p, q, far] = STOPS[k].cam; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * mix(1, far, ss(1.25, .5, W / H)) * Math.tan(18 / 57.29578); }
   // step back and shift the view until the model fits between two heights on the screen
   function frame1(k, from, to) {
     const { w, span, all, cam: [p, q, far] } = STOPS[k]; zoom[k] = 1; lift[k] = 0;
     // the order book fills the screen, so there the stream of trades ends just above the description on a phone
     if (w === 1) { U.uCut.value = 99; if (W < 760) { const c = new T.PerspectiveCamera(36, W / H, .1, 200), t = new T.Vector3(...q), v = new T.Vector3(); c.position.set(...p).sub(t).multiplyScalar(mix(1, far, ss(1.25, .5, W / H))).add(t); c.lookAt(t); c.updateMatrixWorld(); let z = -8; while (z < 6 && (1 - v.set(0, .5, z).project(c).y) * H / 2 < to) z += .05; U.uCut.value = z; } }
     if (!span || W >= 760 && !all) return;
-    const half = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * mix(1, far, ss(1.25, .5, W / H)) * Math.tan(18 / 57.29578); zoom[k] = clamp((span[0] + span[1]) * H / 2 / Math.max(40, to - from) / half, 1, 2.2); lift[k] = Math.max(0, H / 2 * (1 + span[1] / half / zoom[k]) - to) / H;
+    const half = reach(k); zoom[k] = clamp((span[0] + span[1]) * H / 2 / Math.max(40, to - from) / half, 1, 2.2); lift[k] = Math.max(0, H / 2 * (1 + span[1] / half / zoom[k]) - to) / H;
   }
   // every stop is laid out once per screen size, so the view is right before it is reached
-  function layAll() { const k = shown; for (let i = 1; i < NS; i++) show(i); show(k); }
+  function layAll() { const k = shown; for (let i = 0; i < NS; i++) show(i); show(k); }
   function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : [], rs = document.documentElement.style; rs.setProperty('--ink', s.ink || s.ui); rs.setProperty('--glow', s.glow || s.bg[0]); if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; $('#tip').hidden = k !== 0; mark(); fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); if (panel) fill(); }
 
   // ---------- input ----------
