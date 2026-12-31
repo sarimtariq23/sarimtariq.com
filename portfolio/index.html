@@ -33,25 +33,27 @@ nav{position:fixed;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);dis
 nav button{min-width:104px;min-height:46px;padding:0 14px;text-align:left;font-weight:700;background:var(--bg);transition:background .4s,color .4s}
 nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 
-#title{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;mix-blend-mode:difference;color:#fff;overflow:hidden}
-#title div{font-weight:850;font-size:min(12.4vw,24svh);line-height:.84;letter-spacing:-.045em;text-transform:uppercase;font-stretch:88%}
+#title{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#title div{position:absolute;font-weight:600;line-height:1;letter-spacing:-.035em}
 #title .ln{display:block;white-space:nowrap}
 #title .ch{display:inline-block;will-change:transform,opacity}
 #under{position:fixed;z-index:3;left:0;right:0;top:calc(50% + clamp(62px,12.6vw,212px));text-align:center;pointer-events:none;transition:opacity .35s}
-#title .sm{font-size:.36em;line-height:1.15;letter-spacing:-.03em}
-#desc{margin:0 auto;padding:0 20px;max-width:680px;font-size:clamp(16px,1.35vw,20px);line-height:1.72;font-weight:600;text-wrap:balance}#desc span{background:var(--bg);padding:4px 9px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .4s}
-#links{display:flex;justify-content:center;gap:4px;margin-top:18px;pointer-events:auto}#links>*{display:block;text-align:left;min-width:150px;min-height:56px;padding:9px 16px;background:var(--ui);color:var(--bg);transition:transform .25s}#links a:hover{transform:scale(1.04)}#links b{display:block;font-weight:800}#links span span{opacity:.75}#links a span{overflow-wrap:anywhere}
+#title .sm{font-size:.44em;line-height:1.3;font-weight:450;letter-spacing:-.02em}
+#desc{margin:0;font-size:clamp(16px,1.3vw,20px);line-height:1.5;font-weight:450;text-wrap:pretty}
+#links{margin-top:18px;pointer-events:auto;border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent)}#links>*{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);transition:padding .25s}#links a:hover{padding-left:10px}#links b{font-weight:650}#links span span{opacity:.7}#links a span{overflow-wrap:anywhere}
+.calm #under{text-align:left}.calm .hud span{background:none;padding-inline:0}
 #under .cta{display:inline-flex;align-items:center;pointer-events:auto;margin-top:14px;min-height:48px;padding:0 24px;background:var(--ui);color:var(--bg);font-weight:800;transition:background .4s,color .4s,transform .25s}
+.calm #under .cta{margin-top:20px;font-weight:650}
 #under .cta:hover{transform:scale(1.06)}
 .out{opacity:0!important;pointer-events:none!important}.out *{pointer-events:none!important}
 
 #sheet{position:fixed;z-index:6;right:20px;top:50%;width:min(420px,calc(100% - 40px));transform:translate(calc(100% + 40px),-50%);visibility:hidden;transition:transform .8s cubic-bezier(.7,0,.15,1),visibility 0s .8s;background:var(--ui);color:var(--bg);padding:28px;max-height:calc(100% - 180px);overflow-y:auto}
 #sheet.on{transform:translate(0,-50%);visibility:visible;transition:transform .8s cubic-bezier(.7,0,.15,1)}
-#sheet h2{font-weight:850;font-size:clamp(32px,3vw,44px);line-height:.92;letter-spacing:-.04em;margin:0 48px 14px 0;text-transform:uppercase}
+#sheet h2{font-weight:600;font-size:clamp(30px,2.7vw,40px);line-height:1.02;letter-spacing:-.035em;margin:0 48px 16px 0;text-wrap:balance}
 #sheet p{margin:0 0 14px;font-size:17px;line-height:1.42}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;padding:11px 0;border-top:2px solid var(--bg);min-height:48px}.it b{font-weight:800;font-size:18px;line-height:1.2}.it span{grid-row:2;font-size:15px;line-height:1.35}.it i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:15px;white-space:nowrap}.it.soon i{font-weight:500}a.it{transition:background .25s,color .25s,padding .25s}a.it:hover{background:var(--bg);color:var(--ui);padding-inline:10px}
-.list{border-bottom:2px solid var(--bg);margin-bottom:16px}
-#sheet label{font-weight:800;display:block}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;padding:11px 0;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);min-height:48px}.it b{font-weight:650;font-size:18px;line-height:1.2}.it span{grid-row:2;font-size:15px;line-height:1.35}.it i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:650;font-size:15px;white-space:nowrap}.it.soon i{font-weight:450}a.it{transition:background .25s,color .25s,padding .25s}a.it:hover{background:var(--bg);color:var(--ui);padding-inline:10px}
+.list{border-bottom:1px solid color-mix(in srgb,currentColor 35%,transparent);margin-bottom:16px}
+#sheet label{font-weight:650;display:block}
 #sheet input{width:100%;height:44px;margin:0;accent-color:var(--bg)}
 #sheet small{font-size:14px;display:block}
 .x{position:absolute;right:14px;top:14px;width:46px;height:46px;font-size:28px;line-height:1;display:grid;place-items:center}
@@ -73,11 +75,11 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 @media(max-width:760px){
 .tl,.bl{left:16px}.tr{right:16px}.ruler,.bl,.br{display:none}
 nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:0;padding:0 11px}
-#title div{font-stretch:78%}
 #sheet{left:12px;right:12px;width:auto;top:auto;bottom:70px;max-height:60svh;padding:20px;transform:translateY(calc(100% + 90px))}#sheet.on{transform:none}
-#sheet h2{font-size:30px}#sheet p{display:none}#links{flex-direction:column;margin:14px 20px 0}#links>*{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:6px 14px}#desc{line-height:1.66}
+#sheet h2{font-size:30px}#sheet p{display:none}
 #profile{padding-inline:16px}#profile .g{grid-template-columns:1fr}#profile .r{grid-template-columns:minmax(0,1fr) auto}#profile .r span:nth-child(2){grid-row:2}
 }
+@media(max-height:480px){#desc{font-size:15px;line-height:1.4}#links{display:flex;gap:24px;margin-top:10px;border:0}#links>*{border:0;min-height:44px}#links a span{display:none}.calm #under .cta{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
@@ -119,7 +121,7 @@ const GIT = 'https://github.com/sarimtariq23', LINKEDIN = '', EMAIL = '';
 // list: the articles of a section, as [title, one line, link]. Without a link an article is shown as coming soon.
 const STOPS = [
   { w: 0, title: '', open: 'Find the structure', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
-  { w: 1, title: 'PSX quant|trading|system', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
+  { w: 1, title: 'PSX quant|trading system', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
     h: 'PSX Quant Trading System', d: 'Building a trading system for the Pakistan Stock Exchange, from raw data to live trades. Each part has its own article: how it works, what went wrong and what I learned.',
     list: [['The collector', 'Records market trades and quotes after each close', 'collector/'], ['The cleaner', 'Turns raw records into data a study can trust'], ['The backtester', 'Tests an idea with real trading costs included'], ['The trader', 'Takes what survives testing to the live market']], k: 'Move the spread', v: .22, note: 'The scene is a simulated order book: bids on one side, asks on the other.' },
   { w: 6, title: 'Linear|algebra', small: 'for quantitative finance', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[3.7, 2.9, 6.9], [0, 0, 0], 1.75], fog: .02,
@@ -128,7 +130,7 @@ const STOPS = [
   { w: 3, title: 'Research|articles', bg: ['#b9bfe0', '#e4e6f3'], ui: '#0d0f2b', cam: [[-5.6, 4.4, 8.6], [0, -.2, 0], 1.55], fog: .05,
     h: 'Research Articles', d: 'One mathematical model at a time. Each article builds the model from first principles, lets you change it, and asks where it is useful, in markets and beyond.',
     list: [['The Rasch model', 'Measuring what you cannot see', RASCH], ['Adaptive filters', 'Separating a trend from the noise around it']], k: 'Change the item difficulty', v: .5, note: 'The scene is the Rasch model. Each slat is one test item, and the red ridge marks a fifty-fifty chance.' },
-  { w: 7, title: 'Let\'s|talk', d: 'This site is where I document what I\'m learning and building in quantitative finance. If something here interests you, or you find a mistake, I\'d like to hear from you.', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
+  { w: 7, title: 'Let\'s talk', d: 'This site is where I document what I\'m learning and building in quantitative finance. If something here interests you, or you find a mistake, I\'d like to hear from you.', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
 ];
 const NS = STOPS.length;
 const row = ([t, l, u]) => u ? `<a class="it" href="${u}"><b>${t}</b><span>${l}</span><i>Read →</i></a>` : `<div class="it soon"><b>${t}</b><span>${l}</span><i>Coming soon</i></div>`;
@@ -251,11 +253,11 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   const main = RT(2, 2, { samples: 4 }), wallT = RT(2, 2, { samples: 4 }), b1 = RT(2, 2, { depthBuffer: false }), b2 = RT(2, 2, { depthBuffer: false });
   const quad = (f, u) => { const m = new T.Mesh(fsq, new T.ShaderMaterial({ vertexShader: FV, fragmentShader: 'precision highp float;varying vec2 vUv;' + f, uniforms: u, depthTest: false, depthWrite: false, blending: T.NoBlending })); m.frustumCulled = false; const s = new T.Scene(); s.add(m); return { s, u }; }, oc = new T.Camera();
   const blur = quad('uniform sampler2D t;uniform vec2 d;uniform float pre;void main(){vec4 s=vec4(0.);float w=0.;for(int i=-7;i<=7;i++){float k=exp(-float(i*i)/20.);vec4 c=texture2D(t,vUv+d*float(i));s+=(pre>.5?vec4(c.rgb*c.a,1.):c)*k;w+=k;}gl_FragColor=s/w;}', { t: { value: null }, d: { value: new T.Vector2() }, pre: { value: 1 } });
-  const post = quad(`uniform sampler2D a,b,g;uniform float w,v,t,lens,gl;uniform vec2 r;${NOISE}
+  const post = quad(`uniform sampler2D a,b,g;uniform float w,v,t,lens,gl,hz,he;uniform vec2 r;uniform vec3 hc,hs;${NOISE}
   void main(){vec2 c=vUv-.5;float d2=dot(c,c);vec2 u=.5+c*(1.-lens*.32*(.5-d2)-abs(v)*.05*(1.-2.*d2));
   float n=vn(vec2(u.x*5.,u.y*11.+t*1.4))-.5,n2=vn(vec2(u.y*8.-t,u.x*16.))-.5;u+=vec2(n,n2*.6)*v*.11;vec2 s=(c*.6+vec2(n,.25))*v*.022;
   vec3 A=vec3(texture2D(a,u+s).r,texture2D(a,u).g,texture2D(a,u-s).b);if(w>.001){vec3 B=vec3(texture2D(b,u+s).r,texture2D(b,u).g,texture2D(b,u-s).b);A=mix(A,B,w);}
-  A+=texture2D(g,u).rgb*gl*(1.-w);A*=1.-d2*.42;A+=(h21(vUv*r+fract(t)*61.)-.5)*.035;gl_FragColor=vec4(A,1.);}`, { a: { value: main.texture }, b: { value: wallT.texture }, g: { value: b1.texture }, w: { value: 0 }, v: { value: 0 }, t: { value: 0 }, lens: { value: 0 }, gl: { value: .9 }, r: { value: new T.Vector2() } });
+  A+=texture2D(g,u).rgb*gl*(1.-w);A*=1.-d2*.42;if(he>.001){float y=1.-vUv.y,wo=(vn(vUv*vec2(3.,5.)+vec2(t*.12,-t*.08))-.5)*.12,m=hs.x>.5?smoothstep(hs.y,hs.z,y+wo):1.-smoothstep(hs.y,hs.z,vUv.x+wo);m=max(m*.9*hz,he*max(.92*(1.-smoothstep(.045,.15,y)),hs.x>.5?0.:.92*smoothstep(.8,.92,y)));A=mix(A,hc,m);}A+=(h21(vUv*r+fract(t)*61.)-.5)*.035;gl_FragColor=vec4(A,1.);}`, { a: { value: main.texture }, b: { value: wallT.texture }, g: { value: b1.texture }, w: { value: 0 }, v: { value: 0 }, t: { value: 0 }, lens: { value: 0 }, gl: { value: .9 }, hz: { value: 0 }, he: { value: 0 }, hc: { value: col('#000') }, hs: { value: new T.Vector3() }, r: { value: new T.Vector2() } });
 
   // ---------- camera and world state ----------
   const P = new T.Vector3(), Q = new T.Vector3(), A3 = new T.Vector3(), B3 = new T.Vector3(); let W = 1, H = 1, yaw = 0, yawT = 0, tilt = 0, tiltT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0;
@@ -285,20 +287,21 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     if (v === 'index' && !wl.on) { wl.on = true; wl.pick = null; const k = mod(Math.round(pos)); wl.yaw = k * CA; wl.y = 0; wl.vyaw = wl.vy = 0; } else if (v !== 'index' && wl.on) wl.on = false;
     if (v === 'connect') { goTo(NS - 1); } mark();
   }
-  function mark() { const k = mod(stop), cur = view === 'profile' || view === 'index' ? view : k === NS - 1 ? 'connect' : 'work'; $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === cur)); const s = view === 'profile' ? ['#141414', '#ece7dc'] : view === 'index' ? ['#f3efe6', '#0b0b0d'] : [STOPS[k].ui, STOPS[k].chip || STOPS[k].bg[0]]; document.documentElement.style.setProperty('--ui', s[0]); document.documentElement.style.setProperty('--bg', s[1]); $$('.hud').forEach(h => h.classList.toggle('out', view === 'index' && h.classList.contains('br'))); }
+  function mark() { const k = mod(stop), cur = view === 'profile' || view === 'index' ? view : k === NS - 1 ? 'connect' : 'work'; $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === cur)); const s = view === 'profile' ? ['#141414', '#ece7dc'] : view === 'index' ? ['#f3efe6', '#0b0b0d'] : [STOPS[k].ui, STOPS[k].chip || STOPS[k].bg[0]]; document.documentElement.style.setProperty('--ui', s[0]); document.documentElement.style.setProperty('--bg', s[1]); document.documentElement.classList.toggle('calm', k > 0 && (view === 'work' || view === 'connect')); $$('.hud').forEach(h => h.classList.toggle('out', view === 'index' && h.classList.contains('br'))); }
   $$('nav button').forEach(b => { b.onclick = () => { const g = b.dataset.go; if (g === 'work') { if (view === 'work' || view === 'connect') { if (mod(stop) === NS - 1 || mod(stop) === 0) goTo(1); } setView('work'); } else setView(g === view && g !== 'connect' ? 'work' : g); }; });
   $('#ruler').onclick = e => { const i = e.target.dataset.i; if (i) { goTo(+i); setView('work'); } };
   $('#open').onclick = () => { const k = mod(stop); if (k === 0) step(1); else setPanel(true); };
   function setPanel(on) { const s = STOPS[mod(stop)]; panel = on && !!s.h; $('#sheet').classList.toggle('on', panel); if (panel) fill(); }
   function fill() { const k = mod(stop), s = STOPS[k]; if (!s.h) return setPanel(false); $('#sheet').innerHTML = `<button class="x" aria-label="Close">×</button><h2>${s.h}</h2><p>${s.d}</p><div class="list">${s.list.map(row).join('')}</div><label for="knob">${s.k}</label><input id="knob" type="range" min="0" max="100" value="${Math.round(Kt[s.w] * 100)}">${s.note ? `<small>${s.note}</small>` : ''}`; $('#knob').oninput = e => { Kt[s.w] = e.target.value / 100; }; $('#sheet .x').onclick = () => { setPanel(false); cv.focus({ preventScroll: true }); }; }
-  // size the title so its widest line fills a phone, and hang the equation just below it
-  let chars = [], titlePx = 100;
+  // place title, description and buttons as one group: low on a phone, on the left of a wide screen. haze says where the scene fades out behind them
+  let chars = [], titlePx = 100; const haze = new T.Vector3(0, .4, .5);
   function fit() {
-    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.translate = 'none'; d.style.fontSize = '100px'; if (!s.title) { un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : 180)) + 'px'; return; }
-    const w = Math.max(1, ...$$('#title .ln').map(l => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width; })), n = d.offsetHeight / 100, top = port ? 72 : 64, end = H - (port ? 76 : 84), uh = un.offsetHeight, px = Math.min(100 * W * (port ? .92 : .74) / w, (end - top - uh - 18) / n, W * (port ? .3 : .115)); d.style.fontSize = px + 'px'; titlePx = px;
-    const all = px * n + 18 + uh, y = top + (end - top - all) / 2; d.style.translate = `0 ${y + px * n / 2 - H / 2}px`; un.style.top = y + px * n + 18 + 'px';
+    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.fontSize = '100px'; if (!s.title) { un.style.left = un.style.width = ''; un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : 180)) + 'px'; return; }
+    const pad = port ? 20 : Math.max(20, W * .055), low = H < 480, w = Math.max(1, ...$$('#title .ln').map(l => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width; })), n = d.offsetHeight / 100, top = 64, end = H - (port ? 78 : 84), gap = low ? 8 : port ? 14 : 22;
+    un.style.left = pad + 'px'; un.style.width = (port ? Math.min(W - pad * 2, 520) : W * (low ? .56 : .37)) + 'px'; const uh = un.offsetHeight, px = Math.min(port ? 54 : 92, 100 * W * (port ? .86 : .41) / w, (end - top - uh - gap) / n); d.style.fontSize = px + 'px'; titlePx = px;
+    const all = px * n + gap + uh, y = port ? end - 14 - all : top + (end - top - all) / 2; d.style.left = pad - px * .05 + 'px'; d.style.top = y + 'px'; un.style.top = y + px * n + gap + 'px'; if (port) haze.set(1, y / H - .17, y / H + .04); else haze.set(0, low ? .5 : .36, low ? .85 : .68);
   }
-  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : []; if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); mark(); if (panel) fill(); }
+  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : []; if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; mark(); fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); if (panel) fill(); }
 
   // ---------- input ----------
   let dn = null, pa = 0, paT = 0; const ray = new T.Raycaster(), nd = new T.Vector2(9, 9); const setN = e => { nd.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); mx = nd.x; my = nd.y; };
@@ -331,7 +334,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     // letters scatter as the blocks do
     const vis = wl.k > .02 || panel || view === 'profile' ? 0 : 1; tv = mix(tv, vis, kf(8)); const af = Math.abs(fr); for (const c of chars) { const m = ss(0, .44, af * (1 + c.d * .4)), o = (1 - m) * tv; c.e.style.opacity = o.toFixed(3); c.e.style.transform = `translate(${(c.a * m * 180 + c.x * m * .11 * titlePx).toFixed(2)}px,${(-Math.sign(fr) * m * 130 + c.b * m * 160).toFixed(2)}px) rotate(${(c.a * m * 50).toFixed(2)}deg)`; } $('#under').classList.toggle('out', af > .12 || !vis);
     if (wl.k < .999 && !cover) {
-      aimAt(mod(a), mod(a + 1), f, W / H, true); const side = panel ? 1 : 0; off = mix(off, side, kf(4)); if (off > .002) { W < 760 ? cam.setViewOffset(W, H, 0, H * .2 * off, W, H) : cam.setViewOffset(W, H, W * .15 * off, 0, W, H); } else cam.clearViewOffset(); cam.updateMatrixWorld();
+      aimAt(mod(a), mod(a + 1), f, W / H, true); const side = panel ? 1 : 0; off = mix(off, side, kf(4)); tx = mix(STOPS[mod(a)].title ? 1 : 0, STOPS[mod(a + 1)].title ? 1 : 0, ss(0, 1, f)) * (1 - ss(.1, .6, wl.k)); if (off + tx > .002) { W < 760 ? cam.setViewOffset(W, H, 0, H * mix(.17 * tx, .2, off), W, H) : cam.setViewOffset(W, H, W * mix(-.17 * tx, .15, off), 0, W, H); } else cam.clearViewOffset(); cam.updateMatrixWorld();
       ray.setFromCamera(nd, cam); U.uRo.value.copy(ray.ray.origin); U.uRd.value.copy(ray.ray.direction); U.uPA.value = still ? 0 : pa; U.uRes.value.set(main.width, main.height); R.setRenderTarget(main); R.clear(); R.render(scene, cam);
       blur.u.t.value = main.texture; blur.u.pre.value = 1; blur.u.d.value.set(1.6 / b1.width, 0); R.setRenderTarget(b2); R.render(blur.s, oc); blur.u.t.value = b2.texture; blur.u.pre.value = 0; blur.u.d.value.set(0, 1.6 / b1.height); R.setRenderTarget(b1); R.render(blur.s, oc);
     }
@@ -339,12 +342,12 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
       if (wl.on && !dn) { wl.vyaw = mix(wl.vyaw, still ? 0 : .0011, kf(2.2)); wl.vy *= 1 - kf(3); wl.yaw += wl.vyaw; wl.y += wl.vy; } if (wl.pick) { wl.yaw = mix(wl.yaw, wl.pick.yaw, kf(7)); wl.y = mix(wl.y, wl.pick.y, kf(7)); }
       layout(); turn = (turn + 1) % NS; thumb(turn); const asp = W / H, full = 2 * Math.atan(Math.min(CHH / 2, CR * Math.sin(CW / 2) / asp) / CR) * 57.3, wide = asp < 1 ? 78 : 62; wcam.fov = mix(full, wide, wk); wcam.position.set(0, 0, 0); wcam.rotation.set(0, -wl.yaw, 0); wcam.updateProjectionMatrix(); wcam.updateMatrixWorld(); R.setClearColor('#0b0b0d', 1); R.setRenderTarget(wallT); R.clear(); R.render(wall, wcam); R.setClearColor('#000', 0);
     }
-    if (!cover) { const q = post.u; q.w.value = ss(0, .3, wl.k); q.v.value = clamp(vs * .55, -1, 1) + (wl.on ? clamp(wl.vyaw * 4, -.5, .5) : 0); q.t.value = clock % 97; q.lens.value = wk; const bright = i => (STOPS[mod(i)].bg[1] > '#b' ? .25 : .95); q.gl.value = mix(bright(a), bright(a + 1), f); R.setRenderTarget(null); R.render(post.s, oc); }
+    if (!cover) { const q = post.u; q.w.value = ss(0, .3, wl.k); q.v.value = clamp(vs * .55, -1, 1) + (wl.on ? clamp(wl.vyaw * 4, -.5, .5) : 0); q.t.value = clock % 97; q.lens.value = wk; q.he.value = tx; q.hz.value = tx * tv * (1 - .85 * Math.sin(f * Math.PI)); q.hs.value.lerp(haze, q.hs.value.z ? kf(6) : 1); q.hc.value.lerpColors(BGS[mod(a)][0], BGS[mod(a + 1)][0], ss(0, 1, f)); const bright = i => (STOPS[mod(i)].bg[1] > '#b' ? .25 : .95); q.gl.value = mix(bright(a), bright(a + 1), f); R.setRenderTarget(null); R.render(post.s, oc); }
     // keep it smooth on slower devices: lower the resolution first, then the number of blocks
     if (raw < 200 && !busy) { frames++; slow += raw; if (frames === 50) { const avg = slow / frames; frames = slow = 0; if (avg > 27 && !document.hidden) { if (dpr > 1.05) { dpr = Math.max(1, dpr - .35); size(); } else if (count > 96) { count = Math.max(96, Math.round(count * .8)); build(count); } } } } if (busy && now - t0 > 3500) busy = false;
     requestAnimationFrame(frame);
   }
-  let tv = 0; show(from); setView('work'); $('#load').classList.add('off'); prev = t0 = performance.now(); requestAnimationFrame(frame);
+  let tv = 0, tx = 0; show(from); setView('work'); $('#load').classList.add('off'); prev = t0 = performance.now(); requestAnimationFrame(frame);
   window.__go = i => { stop = pos = i; speed = 0; };
 })().catch(e => { console.error('3D unavailable', e); document.documentElement.classList.add('flat'); });
 </script>
