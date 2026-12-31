@@ -126,7 +126,6 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
     <ul><li><b>CS 100</b><span>Computational Problem Solving</span></li><li><b>CS 200</b><span>Introduction to Programming</span></li><li><b>DISC 326</b><span>Data Science for Decision Making</span></li><li><b>CS 331</b><span>Foundations of AI and Machine Learning (Spring 2027)</span></li></ul>
   </div></div>
   <div class="g"><h3>Projects</h3><div class="t"></div></div>
-  <div class="g"><h3>Certificates</h3><div class="t"></div></div>
 </section>
 <div id="load" role="status">0%</div>
 
@@ -134,28 +133,27 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const RASCH = 'https://sarimtariq23.github.io/sarimtariq.com/rasch-model.html';
 // Contact links. An empty one is shown as "coming soon".
 const GIT = 'https://github.com/sarimtariq23', LINKEDIN = '', EMAIL = '';
 
 // The five stops. span: how far the model reaches above and below its centre, so that it can be framed between title and description (all: on wide screens too). The same blocks build every one of them.
 // w: which scene of the shader it shows. cam: position, target, extra distance on a portrait screen. fog: how fast it fades with depth.
-// list: the articles of a section, as [title, one line, link]. Without a link an article is shown as coming soon.
+// list: the articles of a section, as [title, one line, link]. Without a link an article is shown as upcoming.
 const STOPS = [
   { w: 0, title: '', open: 'Explore My Work', span: [3.3, 2.1], all: 1, d: 'Quantitative Finance student at LUMS, building trading systems and mathematical models.', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
   { w: 1, title: 'PSX Quant|Trading System', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
     h: 'PSX Quant Trading System', d: 'How I\'m building a Systematic Quantitative Trading System for the Pakistan Stock Exchange, documented step by step.',
-    list: [['The collector', 'Records market trades and quotes after each close', 'collector/'], ['The cleaner', 'Turns raw records into data a study can trust'], ['The backtester', 'Tests an idea with real trading costs included'], ['The trader', 'Takes what survives testing to the live market']], k: 'Move the spread', v: .22, note: 'The scene is a simulated order book: bids on one side, asks on the other.' },
+    list: [['The collector', 'Records market trades and quotes after each close'], ['The cleaner', 'Turns raw records into data a study can trust'], ['The backtester', 'Tests an idea with real trading costs included'], ['The trader', 'Takes what survives testing to the live market']], k: 'Move the spread', v: .22, note: 'The scene is a simulated order book: bids on one side, asks on the other.' },
   { w: 6, title: 'Linear Algebra', span: [2.65, 3.0], small: 'for Quantitative Finance', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[3.7, 2.9, 6.9], [0, 0, 0], 1.75], fog: .02,
     h: 'Linear Algebra for Quantitative Finance', d: 'A deep dive into understanding Linear Algebra intuitively, with applications in Quantitative Finance and other fields, alongside an interactive book.',
     list: [['The Rubik\'s cube', 'Every turn is a matrix, and order matters'], ['Row reduction', 'What solving equations does to planes in space'], ['Regression is a shadow', 'Least squares is a projection']], k: 'Shear the cube', v: 0 },
   { w: 2, title: 'Research Articles', span: [1.8, 2.25], ink: '#fff6ec', glow: '#8f2002', bg: ['#b82a02', '#ff5a1f'], ui: '#1c0600', chip: '#ff7a45', cam: [[1.6, 1.1, 9.4], [0, 0, 0], 1.25], fog: .05,
     h: 'Research Articles', d: 'Independent studies, thoughts and ideas of mine that will spark your curiosity.',
-    list: [['The Rasch model', 'Measuring what you cannot see', RASCH], ['Adaptive filters', 'Separating a trend from the noise around it']], k: 'Smoothing', v: .4, note: 'The scene is an adaptive filter: scattered observations squeezed into one estimate. Smooth harder and the estimate falls behind the white line, the true signal.' },
+    list: [['The Rasch model', 'Measuring what you cannot see'], ['Adaptive filters', 'Separating a trend from the noise around it']], k: 'Smoothing', v: .4, note: 'The scene is an adaptive filter: scattered observations squeezed into one estimate. Smooth harder and the estimate falls behind the white line, the true signal.' },
   { w: 7, title: 'Let\'s Talk', span: [2.1, 2.55], all: 1, d: 'This website documents my journey and projects in Quantitative Finance. If you would like to have a conversation or collaborate, you can connect with me at:', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
 ];
 const NS = STOPS.length;
-const row = ([t, l, u]) => u ? `<a class="it" href="${u}"><b>${t}</b><span>${l}</span><i>Read →</i></a>` : `<div class="it soon"><b>${t}</b><span>${l}</span><i>Coming soon</i></div>`;
+const row = ([t, l, u]) => u ? `<a class="it" href="${u}"><b>${t}</b><span>${l}</span><i>Read →</i></a>` : `<div class="it soon"><b>${t}</b><span>${l}</span><i>Upcoming</i></div>`;
 const link = (t, u, v) => u ? `<a href="${u}"${u[0] === 'h' ? ' target="_blank" rel="noopener"' : ''}><b>${t}</b><span>${v}</span></a>` : `<span class="no"><b>${t}</b><span>Coming soon</span></span>`;
 $('#links').innerHTML = link('GitHub', GIT, '↗') + link('LinkedIn', LINKEDIN, '↗') + (EMAIL ? `<div class="mail">${link('Email', 'mailto:' + EMAIL, EMAIL)}<button id="copy" aria-label="Copy email address"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 5.5h8v8h-8z"/><path d="M10.5 5.5v-3h-8v8h3"/></svg><span aria-live="polite">Copy</span></button></div>` : link('Email', '', ''));
 if (EMAIL) $('#copy').onclick = async () => {
