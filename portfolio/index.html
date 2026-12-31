@@ -59,13 +59,13 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 #sheet small{font-size:14px;display:block}
 .x{position:absolute;right:14px;top:14px;width:46px;height:46px;font-size:28px;line-height:1;display:grid;place-items:center}
 
-#profile{--ac:#0b46a0;--x:max(20px,calc(50vw - 540px));position:fixed;inset:0;z-index:5;background:#f7f8f6;color:#14233a;font:400 18px/1.58 "STIX Two Text",Georgia,serif;counter-reset:s;overflow-y:auto;overscroll-behavior:contain;outline:0;clip-path:inset(100% 0 0 0);visibility:hidden;transition:clip-path .9s cubic-bezier(.7,0,.15,1),visibility 0s .9s;padding-bottom:130px}
+#profile{--ac:#0b46a0;--x:max(20px,calc(50vw - 540px));position:fixed;inset:0;z-index:5;background:#f7f8f6;color:#14233a;font:400 18px/1.58 "STIX Two Text",Georgia,serif;counter-reset:s;hyphens:manual;overflow-y:auto;overscroll-behavior:contain;outline:0;clip-path:inset(100% 0 0 0);visibility:hidden;transition:clip-path .9s cubic-bezier(.7,0,.15,1),visibility 0s .9s;padding-bottom:130px}
 #profile.on{clip-path:inset(0);visibility:visible;transition:clip-path .9s cubic-bezier(.7,0,.15,1)}
 #profile::before{content:"";display:block;height:14px;background:var(--ac)}
 #profile::after{content:"";position:fixed;left:0;right:0;bottom:0;height:78px;background:#f7f8f6}
 #profile :is(h2,h3,h4,p,ul){margin:0;padding:0}#profile .g{padding:0 var(--x)}#profile .t:empty{display:none}
 #profile h2{text-align:center;font-weight:400;font-size:clamp(46px,7vw,92px);letter-spacing:-.02em;line-height:1;padding:clamp(64px,8vw,110px) 0 .5em}
-#profile .g:first-child .t{columns:2 340px;column-gap:44px;hyphens:auto}
+#profile .g:first-child .t{columns:2 340px;column-gap:44px}
 #profile .g:first-child p:first-child{column-span:all;hyphens:none;max-width:36em;margin:0 auto clamp(36px,4vw,56px);padding:22px 0;border-block:1px solid #14233a;font-size:clamp(20px,1.9vw,23px);line-height:1.45;font-style:italic;text-align:center;text-wrap:balance}
 #profile .g:first-child p:nth-child(n+3){text-indent:1.4em}#profile .g:first-child p:nth-child(2)::first-letter{float:left;font-size:4.05em;line-height:.76;padding:.07em .04em 0 0;color:var(--ac)}
 #profile strong{color:var(--ac);font-weight:600;hyphens:none}#profile .g:first-child p:last-child{column-span:all;hyphens:none;text-indent:0;text-align:center;font-size:clamp(26px,3.3vw,44px);line-height:1.18;letter-spacing:-.012em;margin:clamp(40px,5vw,70px) auto;text-wrap:balance}#profile .g:first-child p:last-child strong{font-weight:400}
@@ -76,7 +76,7 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 #profile .g+.g .t.jobs:not(:empty){display:block;margin-top:20px}#profile .job+.job{margin-top:44px;padding-top:30px;border-top:1px solid #14233a40}
 #profile .job .top{display:flex;justify-content:space-between;align-items:center;gap:16px}#profile .job h4{font-style:normal;font-weight:600;font-size:clamp(23px,2.1vw,28px);line-height:1.2;margin:0}#profile .job .now{font:600 14px/1 Archivo,system-ui,sans-serif;color:#fff;background:var(--ac);padding:7px 11px;white-space:nowrap}
 #profile .job .org{color:var(--ac);font-weight:500;font-size:19px;line-height:1.4;margin-top:6px}#profile .job .when{font-style:italic}
-#profile .job .body{columns:2 340px;column-gap:44px;hyphens:auto;border-top:1px solid #14233a;margin-top:16px;padding-top:18px}#profile .job .body p+p{text-indent:1.4em}
+#profile .job .body{columns:2 340px;column-gap:44px;border-top:1px solid #14233a;margin-top:16px;padding-top:18px}#profile .job .body p+p{text-indent:1.4em}
 #profile .job h5{font:600 18px/1.4 "STIX Two Text",Georgia,serif;margin:22px 0 10px}#profile .tags{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}#profile .tags li{display:block;padding:7px 11px;border:1px solid var(--ac);color:var(--ac);font:600 14px/1.2 Archivo,system-ui,sans-serif}
 #profile .r{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.2,1)}#profile .r.in,.flat #profile .r{opacity:1;transform:none}
 #load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0b0b0d;color:#f3efe6;font-weight:850;font-size:clamp(64px,16vw,240px);letter-spacing:-.05em;font-variant-numeric:tabular-nums;transition:opacity .7s,visibility .7s}
@@ -336,6 +336,8 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   $$('nav button').forEach(b => { b.onclick = () => { const g = b.dataset.go; if (g === 'work') { if (view === 'work' || view === 'connect') { if (mod(stop) === NS - 1 || mod(stop) === 0) goTo(1); } setView('work'); } else setView(g === view && g !== 'connect' ? 'work' : g); }; });
   $('#ruler').onclick = e => { const i = e.target.dataset.i; if (i) { goTo(+i); setView('work'); } };
   $('#open').onclick = () => { const k = mod(stop); if (k === 0) step(1); else setPanel(true); };
+  // About: words are never split at a line's end, and compounds such as time-series stay in one piece
+  $$('#profile :is(p,li span)').forEach(p => { const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) if (/\w-\w/.test(w.currentNode.data)) l.push(w.currentNode); l.forEach(n => { const f = document.createDocumentFragment(); n.data.split(/([^\s]*\w-\w[^\s]*)/).forEach((t, i) => { if (i % 2) { const e = document.createElement('span'); e.style.whiteSpace = 'nowrap'; e.textContent = t; f.append(e); } else f.append(t); }); n.replaceWith(f); }); });
   // About: each block settles in as it is reached
   { const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: $('#profile'), rootMargin: '0px 0px -6% 0px' }); $$('#profile :is(.g:first-child p:last-child,h3,.t:not(.jobs) h4,.t:not(.jobs) ul,.job)').forEach(e => { e.classList.add('r'); io.observe(e); }); }
   function setPanel(on) { const s = STOPS[mod(stop)]; panel = on && !!s.h; $('#sheet').classList.toggle('on', panel); if (panel) fill(); }
