@@ -34,23 +34,15 @@ nav button{min-width:104px;min-height:46px;padding:0 14px;text-align:left;font-w
 nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 
 #title{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-#title div{position:absolute;white-space:nowrap;text-align:center;font-weight:850;line-height:.86;letter-spacing:-.035em;word-spacing:.12em;text-transform:uppercase}
+#title div{position:absolute;white-space:nowrap;text-align:center;font-weight:850;line-height:.86;letter-spacing:-.035em;word-spacing:.12em;text-transform:uppercase;font-stretch:88%}
 #title .ln{display:block}
 #title .ch{display:inline-block;will-change:transform,opacity}
 #under{position:fixed;z-index:3;left:0;right:0;top:calc(50% + clamp(62px,12.6vw,212px));text-align:center;pointer-events:none;transition:opacity .35s}
 #title .sm{font-size:.38em;line-height:1.35;letter-spacing:-.01em;font-stretch:100%;text-transform:none;word-spacing:0;font-weight:600}
 #desc{margin:0 auto;font-size:clamp(16px,1.3vw,19px);line-height:1.45;font-weight:550;text-wrap:balance}
-#title,#desc{color:var(--ink)}[data-text="3"] #title,[data-text="3"] #desc{color:var(--ui)}
-[data-text="1"] #desc,[data-text="2"] #desc,[data-text="1"] #title .sm{text-shadow:0 0 2px var(--glow),0 0 4px var(--glow),0 0 9px var(--glow),0 0 18px var(--glow)}
-/* 1: the letters are blocks in the scene, so the flat ones only hold the layout */
-[data-text="1"] #title div{font-weight:900;letter-spacing:-.02em}[data-text="1"] #title .ln:not(.sm){visibility:hidden}
-/* 2: flat capitals above the scene */
-[data-text="2"] #title div{font-stretch:88%}
-/* 3: calm lettering on one pane of glass */
-[data-text="3"] #title div{text-align:left;font-weight:600;line-height:1;letter-spacing:-.035em;word-spacing:0;text-transform:none}[data-text="3"] #title .sm{font-size:.5em;font-weight:500}[data-text="3"] #under{text-align:left}[data-text="3"] #desc{text-wrap:pretty}
-#glass{position:fixed;z-index:1;pointer-events:none;background:color-mix(in srgb,var(--bg) var(--tint),transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid color-mix(in srgb,var(--ui) 22%,transparent);transition:opacity .35s,background .4s}
-#pick{position:fixed;z-index:3;left:50%;top:16px;transform:translateX(-50%);height:44px;display:flex;align-items:center;transition:opacity .35s}#pick button{width:38px;height:44px;display:grid;place-items:center;font-weight:700}#pick button span{display:grid;place-items:center;width:28px;height:28px;background:var(--bg)}#pick button[aria-pressed=true] span{background:var(--ui);color:var(--bg)}
-#links{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:4px;margin-top:14px;pointer-events:auto;text-align:left}#links>*{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 14px;background:var(--ui);color:var(--bg);transition:transform .25s}#links a:hover{transform:scale(1.03)}#links b{font-weight:800}#links span span{opacity:.75}[data-text="3"] #links{grid-template-columns:1fr 1fr}[data-text="3"] #links>:last-child{grid-column:1/3}
+#title,#desc{color:var(--ink)}
+#desc{text-shadow:0 0 2px var(--glow),0 0 4px var(--glow),0 0 9px var(--glow),0 0 18px var(--glow)}
+#links{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:4px;margin-top:14px;pointer-events:auto;text-align:left}#links>*{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 14px;background:var(--ui);color:var(--bg);transition:transform .25s}#links a:hover{transform:scale(1.03)}#links b{font-weight:800}#links span span{opacity:.75}
 #under .cta{display:inline-flex;align-items:center;pointer-events:auto;margin-top:14px;min-height:48px;padding:0 24px;background:var(--ui);color:var(--bg);font-weight:800;transition:background .4s,color .4s,transform .25s}
 #under .cta:hover{transform:scale(1.06)}
 .out{opacity:0!important;pointer-events:none!important}.out *{pointer-events:none!important}
@@ -83,13 +75,13 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 @media(max-width:760px){
 .tl,.bl{left:16px}.tr{right:16px}.ruler,.bl,.br{display:none}
 nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:0;padding:0 11px}
-[data-text="2"] #title div{font-stretch:78%}
+#title div{font-stretch:78%}
 #links{grid-template-columns:1fr 1fr}#links>:last-child{grid-column:1/3}
 #sheet{left:12px;right:12px;width:auto;top:auto;bottom:70px;max-height:60svh;padding:20px;transform:translateY(calc(100% + 90px))}#sheet.on{transform:none}
 #sheet h2{font-size:30px}#sheet p{display:none}
 #profile{padding-inline:16px}#profile .g{grid-template-columns:1fr}#profile .r{grid-template-columns:minmax(0,1fr) auto}#profile .r span:nth-child(2){grid-row:2}
 }
-@media(max-height:480px){#desc{font-size:15px;line-height:1.4}[data-text="3"] #links{grid-template-columns:1fr 1fr 2fr}[data-text="3"] #links>:last-child{grid-column:auto}}
+@media(max-height:480px){#desc{font-size:15px;line-height:1.4}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
@@ -98,8 +90,6 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 <h1 class="sr">Sarim Tariq, quantitative research</h1>
 <div class="sr" id="plain"></div>
 <div id="title" aria-hidden="true"><div></div></div>
-<div id="glass" class="out"></div>
-<div id="pick" class="out" role="group" aria-label="Text style"><button aria-label="Text style 1"><span>1</span></button><button aria-label="Text style 2"><span>2</span></button><button aria-label="Text style 3"><span>3</span></button></div>
 <div id="under"><p id="desc"><span></span></p><button id="open" class="cta"></button><div id="links" hidden></div></div>
 <div class="hud tl"><span>Sarim Tariq</span></div>
 <div class="hud tr"><span id="count"></span><div class="ruler" id="ruler"></div></div>
@@ -128,21 +118,21 @@ const RASCH = 'https://sarimtariq23.github.io/sarimtariq.com/rasch-model.html';
 // Contact links. An empty one is shown as "coming soon".
 const GIT = 'https://github.com/sarimtariq23', LINKEDIN = '', EMAIL = '';
 
-// The five stops. The same blocks build every one of them.
+// The five stops. span: how far the model reaches above and below its centre, so that it can be framed between title and description (all: on wide screens too). The same blocks build every one of them.
 // w: which scene of the shader it shows. cam: position, target, extra distance on a portrait screen. fog: how fast it fades with depth.
 // list: the articles of a section, as [title, one line, link]. Without a link an article is shown as coming soon.
 const STOPS = [
   { w: 0, title: '', open: 'Find the structure', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
-  { w: 1, title: 'PSX Quant|Trading|System', two: 'PSX Quant|Trading System', tc: '#d6fff4', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
+  { w: 1, title: 'PSX Quant|Trading System', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
     h: 'PSX Quant Trading System', d: 'Building a trading system for the Pakistan Stock Exchange, from raw data to live trades. Each part has its own article: how it works, what went wrong and what I learned.',
     list: [['The collector', 'Records market trades and quotes after each close', 'collector/'], ['The cleaner', 'Turns raw records into data a study can trust'], ['The backtester', 'Tests an idea with real trading costs included'], ['The trader', 'Takes what survives testing to the live market']], k: 'Move the spread', v: .22, note: 'The scene is a simulated order book: bids on one side, asks on the other.' },
-  { w: 6, title: 'Linear|Algebra', two: 'Linear Algebra', tc: '#ffffff', cap: .225, lift: .055, small: 'for Quantitative Finance', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[3.7, 2.9, 6.9], [0, 0, 0], 2.05], fog: .02,
+  { w: 6, title: 'Linear Algebra', span: [2.65, 3.0], small: 'for Quantitative Finance', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[3.7, 2.9, 6.9], [0, 0, 0], 1.75], fog: .02,
     h: 'Linear Algebra for Quantitative Finance', d: 'Linear algebra you can see and use. Interactive visuals build the intuition, and a book I\'m writing alongside them works through the theory and applies it to finance.',
     list: [['The Rubik\'s cube', 'Every turn is a matrix, and order matters'], ['Row reduction', 'What solving equations does to planes in space'], ['Regression is a shadow', 'Least squares is a projection']], k: 'Shear the cube', v: 0 },
-  { w: 2, title: 'Research|Articles', two: 'Research Articles', tc: '#fff3e6', ink: '#fff6ec', glow: '#8f2002', lift: .05, tint: '70%', bg: ['#b82a02', '#ff5a1f'], ui: '#1c0600', chip: '#ff7a45', cam: [[1.6, 1.1, 9.4], [0, 0, 0], 1.25], fog: .05,
+  { w: 2, title: 'Research Articles', span: [1.8, 2.25], ink: '#fff6ec', glow: '#8f2002', bg: ['#b82a02', '#ff5a1f'], ui: '#1c0600', chip: '#ff7a45', cam: [[1.6, 1.1, 9.4], [0, 0, 0], 1.25], fog: .05,
     h: 'Research Articles', d: 'One mathematical model at a time. Each article builds the model from first principles, lets you change it, and asks where it is useful, in markets and beyond.',
     list: [['The Rasch model', 'Measuring what you cannot see', RASCH], ['Adaptive filters', 'Separating a trend from the noise around it']], k: 'Smoothing', v: .4, note: 'The scene is an adaptive filter: scattered observations squeezed into one estimate. Smooth harder and the estimate falls behind the white line, the true signal.' },
-  { w: 7, title: 'Let\'s|Talk', two: 'Let\'s Talk', tc: '#1b1917', mid: 1, lift: .11, wide: [1.28, .13], tint: '62%', d: 'This site is where I document what I\'m learning and building in quantitative finance. If something here interests you, or you find a mistake, I\'d like to hear from you.', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
+  { w: 7, title: 'Let\'s Talk', span: [2.1, 2.55], all: 1, d: 'This site is where I document what I\'m learning and building in quantitative finance. If something here interests you, or you find a mistake, I\'d like to hear from you.', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
 ];
 const NS = STOPS.length;
 const row = ([t, l, u]) => u ? `<a class="it" href="${u}"><b>${t}</b><span>${l}</span><i>Read →</i></a>` : `<div class="it soon"><b>${t}</b><span>${l}</span><i>Coming soon</i></div>`;
@@ -161,7 +151,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 const BG = `uniform vec3 uBg0,uBg1;uniform vec2 uRes;vec3 bgc(vec2 u){vec2 q=u-vec2(.5,.46);q.x*=uRes.x/uRes.y;return mix(uBg0,uBg1,smoothstep(1.,.0,length(q)*1.05));}`;
 const VERT = `
 attribute vec2 aG;attribute vec4 aR;attribute vec4 aX;attribute vec4 aC;attribute vec4 aB;
-uniform float uT,uM,uN,uFl,uPA,uVel;uniform int uA,uB;uniform float uK[8];uniform vec3 uRo,uRd;
+uniform float uT,uM,uN,uFl,uPA,uVel;uniform int uA,uB;uniform float uK[8],uCut;uniform vec3 uRo,uRd;
 varying vec3 vN,vC,vP;varying float vE,vD;
 ${NOISE}
 struct S{vec3 p;vec3 s;vec4 q;vec3 c;float e;float a;};
@@ -178,7 +168,7 @@ S world(int k){
   }else if(k==1){ // order book canyon
     float L=19.,sp=.9,z=mod(aG.y*L+T*sp,L),ab=z-T*sp,x=(aG.x-.5)*13.,mid=.75*sin(ab*.33)+.35*sin(ab*.83+1.),d=abs(x-mid)-mix(.1,1.9,uK[1]);
     float lv=floor(aG.x*uN+.5);
-    if(d<0.){o.p=vec3(mid+(r.x-.5)*.3,.25+r.y*.9+.2*sin(T+r.z*30.),z-L+5.5);o.s=vec3(.035,.035,.16)*step(.72,r.w);o.c=vec3(1.);o.e=1.;}
+    if(d<0.){o.p=vec3(mid+(r.x-.5)*.3,.25+r.y*.9+.2*sin(T+r.z*30.),z-L+5.5);o.s=vec3(.035,.035,.16)*step(.72,r.w)*(1.-smoothstep(uCut-1.,uCut,o.p.z));o.c=vec3(1.);o.e=1.;}
     else{float h=(1.-exp(-d*.75))*3.7*(.22+.78*vn(vec2(lv*.21,ab*1.1)))*(.7+.3*vn(vec2(lv*.9,ab*3.))),big=step(.992,h21(vec2(lv,floor(ab*2.2))))*step(.3,d);h+=.03+big*1.3;
       o.p=vec3(x,h*.5-.6,z-L+5.5);o.s=vec3(13./uN*.8,h,L/uN*.84);bool bid=x<mid;o.c=bid?mix(vec3(.0,.24,.24),vec3(.24,1.,.78),clamp(h*.33,0.,1.)):mix(vec3(.28,.05,.02),vec3(1.,.36,.13),clamp(h*.33,0.,1.));o.e=max(big*.9,smoothstep(.12,.0,d)*.8);o.a=.75;}
     o.s*=smoothstep(0.,.05,aG.y*0.+z/L)*smoothstep(1.,.96,z/L);
@@ -234,7 +224,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   const col = h => new T.Color(h), BGS = STOPS.map(s => s.bg.map(col)), K = Array(8).fill(0), Kt = [...K]; STOPS.forEach(s => { K[s.w] = Kt[s.w] = s.v || 0; });
 
   // ---------- blocks ----------
-  const U = { uT: { value: 0 }, uM: { value: 0 }, uN: { value: 0 }, uFl: { value: .03 }, uA: { value: 0 }, uB: { value: 1 }, uK: { value: K }, uRo: { value: new T.Vector3() }, uRd: { value: new T.Vector3(0, 0, 1) }, uPA: { value: 0 }, uVel: { value: 0 }, uF: { value: .03 }, uD0: { value: 10 }, uBg0: { value: col('#000') }, uBg1: { value: col('#000') }, uRes: { value: new T.Vector2(1, 1) }, cam: { value: new T.Vector3() } };
+  const U = { uT: { value: 0 }, uM: { value: 0 }, uN: { value: 0 }, uFl: { value: .03 }, uA: { value: 0 }, uB: { value: 1 }, uK: { value: K }, uCut: { value: 99 }, uRo: { value: new T.Vector3() }, uRd: { value: new T.Vector3(0, 0, 1) }, uPA: { value: 0 }, uVel: { value: 0 }, uF: { value: .03 }, uD0: { value: 10 }, uBg0: { value: col('#000') }, uBg1: { value: col('#000') }, uRes: { value: new T.Vector2(1, 1) }, cam: { value: new T.Vector3() } };
   const scene = new T.Scene(), mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: U, blending: T.NoBlending }); let blocks = null;
   const fsq = new T.BufferGeometry(); fsq.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const FV = 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,.9999,1.);}';
@@ -260,24 +250,6 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   }
   let count = small ? 142 : 216; build(count); progress(.65);
 
-  // ---------- block letters for the section titles ----------
-  const LN = small ? 9000 : 14000, LU = { uT: U.uT, uP: { value: new T.Matrix4() }, uMs: { value: 1 }, uCell: { value: 3 }, uC: { value: col('#fff') }, uHot: { value: 0 } }, lpos = new Float32Array(LN * 2), lg = new T.InstancedBufferGeometry(), lcam = new T.PerspectiveCamera(36, 1, 10, 9000), lobj = new T.Object3D();
-  { const box = new T.BoxGeometry(1, 1, 1), r = new Float32Array(LN * 4).map(() => Math.random()); lg.index = box.index; lg.setAttribute('position', box.attributes.position); lg.setAttribute('normal', box.attributes.normal); lg.setAttribute('aP', new T.InstancedBufferAttribute(lpos, 2).setUsage(T.DynamicDrawUsage)); lg.setAttribute('aR', new T.InstancedBufferAttribute(r, 4)); lg.instanceCount = 0; }
-  const letters = new T.Mesh(lg, new T.ShaderMaterial({ uniforms: LU, blending: T.NoBlending, vertexShader: `attribute vec2 aP;attribute vec4 aR;uniform float uT,uMs,uCell,uHot;uniform vec3 uC;uniform mat4 uP;varying vec3 vN,vC;${NOISE}
-    vec3 rot(vec3 v,vec3 a,float t){return v*cos(t)+cross(a,v)*sin(t)+a*dot(a,v)*(1.-cos(t));}
-    void main(){vec2 q=aP/(uCell*26.);float w=vn(q+vec2(uT*.32,-uT*.2)),m=clamp(uMs*1.6-aR.x*.6,0.,1.);m=m*m*(3.-2.*m);float z=uCell*(2.+9.*w*w+aR.y*.8);
-    vec3 ax=normalize(aR.xyz-.5+.001),l=rot(position*vec3(uCell,uCell,z)*(1.-m),ax,m*6.);vec3 p=vec3(aP,z*.5)+(vec3(vn(q*2.+3.),vn(q*2.+9.),vn(q*2.+17.))-.5+(aR.yzw-.5)*.9)*m*uCell*150.;
-    vN=rot(normal,ax,m*6.);float hot=step(1.-uHot,aR.w);vC=mix(uC*(.92+.16*w+(aR.z-.5)*.06),vec3(1.,.3,.08),hot);vec4 c=uP*vec4(p+l,1.);c.z=c.w*(-.55+.4*clamp(c.z/c.w,-1.,1.));gl_Position=c;}`,
-    fragmentShader: `precision highp float;varying vec3 vN,vC;void main(){vec3 n=normalize(vN),L=normalize(vec3(-.45,.8,.55));float d=dot(n,L)*.5+.5;gl_FragColor=vec4(vC*(.46+1.08*d*d)+vec3(pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),24.)*.1),0.);}` }));
-  letters.frustumCulled = false; letters.renderOrder = 5; letters.visible = false; scene.add(letters);
-  // sample every letter of the flat title where the page has laid it out
-  function carve(px, s) {
-    const d = $('#title div'), c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }), w = d.offsetWidth, h = d.offsetHeight + px * .2, pts = []; let cell = 1.2;
-    for (; cell < 14; cell *= 1.06) { c.width = Math.ceil(w / cell); c.height = Math.ceil(h / cell); q.scale(1 / cell, 1 / cell); q.font = `900 ${px}px Archivo, "Arial Black", sans-serif`; q.textBaseline = 'alphabetic'; const f = q.measureText('H'), A = f.fontBoundingBoxAscent, D = f.fontBoundingBoxDescent; for (const o of chars) if (!o.sm) q.fillText(o.e.textContent.toUpperCase(), o.e.offsetLeft, o.e.offsetTop + (o.e.offsetHeight - A - D) / 2 + A); const a = q.getImageData(0, 0, c.width, c.height).data; pts.length = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (a[(y * c.width + x) * 4 + 3] > 118) pts.push(x, y); if (pts.length / 2 <= LN) break; }
-    const n = Math.min(LN, pts.length / 2); for (let i = 0; i < n; i++) { lpos[i * 2] = (pts[i * 2] + .5) * cell - w / 2; lpos[i * 2 + 1] = d.offsetHeight / 2 - (pts[i * 2 + 1] + .5) * cell; } lg.instanceCount = n; lg.attributes.aP.needsUpdate = true; LU.uCell.value = cell;
-    lobj.position.set(d.offsetLeft + w / 2 - W / 2, H / 2 - d.offsetTop - d.offsetHeight / 2, 0); lcam.aspect = W / H; lcam.position.set(0, 0, H / 2 / Math.tan(18 / 57.29578)); lcam.updateProjectionMatrix(); lcam.updateMatrixWorld(); LU.uC.value.set(s.tc); LU.uHot.value = s.mid ? .012 : 0;
-  }
-
   // ---------- targets and post ----------
   const cam = new T.PerspectiveCamera(36, 1, .1, 200), RT = (w, h, o) => new T.WebGLRenderTarget(w, h, { type: T.UnsignedByteType, ...o });
   const main = RT(2, 2, { samples: 4 }), wallT = RT(2, 2, { samples: 4 }), b1 = RT(2, 2, { depthBuffer: false }), b2 = RT(2, 2, { depthBuffer: false });
@@ -290,9 +262,9 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   A+=texture2D(g,u).rgb*gl*(1.-w);A*=1.-d2*.42;A+=(h21(vUv*r+fract(t)*61.)-.5)*.035;gl_FragColor=vec4(A,1.);}`, { a: { value: main.texture }, b: { value: wallT.texture }, g: { value: b1.texture }, w: { value: 0 }, v: { value: 0 }, t: { value: 0 }, lens: { value: 0 }, gl: { value: .9 }, r: { value: new T.Vector2() } });
 
   // ---------- camera and world state ----------
-  const P = new T.Vector3(), Q = new T.Vector3(), A3 = new T.Vector3(), B3 = new T.Vector3(); let W = 1, H = 1, yaw = 0, yawT = 0, tilt = 0, tiltT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0;
+  const P = new T.Vector3(), Q = new T.Vector3(), A3 = new T.Vector3(), B3 = new T.Vector3(); const zoom = STOPS.map(() => 1), lift = STOPS.map(() => 0); let W = 1, H = 1, yaw = 0, yawT = 0, tilt = 0, tiltT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0;
   function aimAt(a, b, f, asp, live) {
-    const port = ss(1.25, .5, asp), e = ss(0, 1, f), one = (s, o, t) => { const [p, q, k] = STOPS[s].cam; t.fromArray(q); o.fromArray(p).sub(t).multiplyScalar(mix(STOPS[s].wide?.[0] || 1, k, port)).add(t); };
+    const port = ss(1.25, .5, asp), e = ss(0, 1, f), one = (s, o, t) => { const [p, q, k] = STOPS[s].cam; t.fromArray(q); o.fromArray(p).sub(t).multiplyScalar(mix(1, k, port) * (live ? mix(zoom[s], 1, ss(.1, .6, wl.k)) : 1)).add(t); };
     one(a, P, Q); one(b, A3, B3); P.lerp(A3, e); Q.lerp(B3, e); const d = P.distanceTo(Q); P.sub(Q); if (live) { P.applyAxisAngle(new T.Vector3(0, 1, 0), yaw + mxs * .16); const ri = new T.Vector3(P.z, 0, -P.x).normalize(); P.applyAxisAngle(ri, tilt + mys * .09); P.multiplyScalar(1 + Math.sin(f * Math.PI) * .22); } P.add(Q);
     cam.aspect = asp; cam.position.copy(P); cam.lookAt(Q); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     U.cam.value.copy(P); U.uD0.value = d; U.uF.value = mix(STOPS[a].fog, STOPS[b].fog, e) * mix(1, .75, port); U.uBg0.value.lerpColors(BGS[a][0], BGS[b][0], e); U.uBg1.value.lerpColors(BGS[a][1], BGS[b][1], e); U.uA.value = STOPS[a].w; U.uB.value = STOPS[b].w; U.uM.value = f;
@@ -306,7 +278,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     for (let r = -2; r <= 2; r++) for (let c = 0; c < WC; c++) { const m = new T.Mesh(g, mats[0]), l = new T.Mesh(lg, labs[0]); m.rotation.y = l.rotation.y = -c * CA; wall.add(m, l); cards.push({ m, l, r, c, mats, labs }); } }
   const wl = { on: false, k: 0, yaw: 0, y: 0, vy: 0, vyaw: 0, pick: null }, worldAt = (c, r) => (((c + r * 3) % NS) + NS) % NS;
   function layout() { for (const o of cards) { const row = Math.round(wl.y / RH) + o.r, k = worldAt(o.c, row); o.k = k; o.row = row; o.m.material = o.mats[k]; o.l.material = o.labs[k]; o.m.position.y = o.l.position.y = wl.y - row * RH; } }
-  function thumb(k) { letters.visible = false; const w = thumbs[k].width, h = thumbs[k].height; aimAt(k, k, 0, w / h, false); cam.clearViewOffset(); U.uPA.value = 0; U.uRes.value.set(w, h); R.setRenderTarget(thumbs[k]); R.clear(); R.render(scene, cam); }
+  function thumb(k) { const w = thumbs[k].width, h = thumbs[k].height; aimAt(k, k, 0, w / h, false); cam.clearViewOffset(); U.uPA.value = 0; U.uRes.value.set(w, h); R.setRenderTarget(thumbs[k]); R.clear(); R.render(scene, cam); }
   U.uT.value = 12; for (let k = 0; k < NS; k++) { thumb(k); progress(.65 + .35 * (k + 1) / NS); await new Promise(r => setTimeout(r)); }
 
   // ---------- travelling ----------
@@ -323,19 +295,25 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   $('#open').onclick = () => { const k = mod(stop); if (k === 0) step(1); else setPanel(true); };
   function setPanel(on) { const s = STOPS[mod(stop)]; panel = on && !!s.h; $('#sheet').classList.toggle('on', panel); if (panel) fill(); }
   function fill() { const k = mod(stop), s = STOPS[k]; if (!s.h) return setPanel(false); $('#sheet').innerHTML = `<button class="x" aria-label="Close">×</button><h2>${s.h}</h2><p>${s.d}</p><div class="list">${s.list.map(row).join('')}</div><label for="knob">${s.k}</label><input id="knob" type="range" min="0" max="100" value="${Math.round(Kt[s.w] * 100)}">${s.note ? `<small>${s.note}</small>` : ''}`; $('#knob').oninput = e => { Kt[s.w] = e.target.value / 100; }; $('#sheet .x').onclick = () => { setPanel(false); cv.focus({ preventScroll: true }); }; }
-  // text style 1: block letters over the middle of the scene; 2: flat title above it; 3: both on a pane of glass. The description always sits low, where the scenes are quiet
-  let chars = [], titlePx = 100, style = 1; const styled = () => shown > 0;
-  $$('#pick button').forEach((b, i) => { b.onclick = () => { style = i + 1; show(shown); }; });
+  // title at the top, description low, and the model framed in the space between them
+  let chars = [], titlePx = 100;
   function fit() {
-    const d = $('#title div'), s = STOPS[shown], un = $('#under'), gl = $('#glass'), port = W < 760; d.style.fontSize = '100px'; un.style.width = un.style.left = ''; if (!s.title) { un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : 180)) + 'px'; return; }
-    const g3 = style === 3, pad = g3 ? port ? 18 : 28 : 0, side = port ? 20 : 40, bw = Math.min(W - side * 2, g3 && H >= 480 ? 520 : 640), left = g3 && !port ? side : (W - bw) / 2; un.style.left = left + pad + 'px'; un.style.width = bw - pad * 2 + 'px';
-    const top = 70, end = H - (port ? 78 : 86), uh = un.offsetHeight, w = d.offsetWidth, n = d.offsetHeight / 100, uy = end - (g3 ? pad : 12) - uh, gap = 12; let px, x, y;
-    if (g3) { px = Math.min(port ? 44 : 60, 100 * (bw - pad * 2) / w, (uy - gap - pad - top) / n); x = left + pad; y = uy - gap - px * n; }
-    else { px = Math.min(100 * W * (port ? .92 : .8) / w, (uy - gap - top) / n, style === 1 ? W * (port ? s.cap || .3 : .13) : port ? 76 : Math.min(120, H * .16)); x = (W - w * px / 100) / 2; y = style === 1 && s.mid ? top + (uy - gap - top - px * n) / 2 : top; }
-    d.style.fontSize = titlePx = px; d.style.fontSize = px + 'px'; d.style.left = x + 'px'; d.style.top = y + 'px'; un.style.top = uy + 'px';
-    if (g3) Object.assign(gl.style, { left: left + 'px', top: y - pad + 'px', width: bw + 'px', height: end - y + pad + 'px' }); if (style === 1) carve(px, s);
+    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.fontSize = '100px'; un.style.width = un.style.left = ''; if (!s.title) { un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : 180)) + 'px'; return; }
+    const bw = Math.min(W - (port ? 40 : 80), 640); un.style.left = (W - bw) / 2 + 'px'; un.style.width = bw + 'px';
+    const top = 70, uh = un.offsetHeight, uy = H - (port ? 90 : 98) - uh, w = d.offsetWidth, n = d.offsetHeight / 100, px = Math.min(100 * W * (port ? .92 : .8) / w, (uy - 12 - top) / n, port ? 76 : Math.min(120, H * .16));
+    titlePx = px; d.style.fontSize = px + 'px'; d.style.left = (W - w * px / 100) / 2 + 'px'; d.style.top = top + 'px'; un.style.top = uy + 'px'; frame1(shown, top + px * n + 8, uy - 18);
   }
-  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? (style === 1 && H >= 480 ? s.title : s.two).split('|') : []; const rs = document.documentElement; rs.dataset.text = style; rs.style.setProperty('--ink', s.ink || s.ui); rs.style.setProperty('--tint', s.tint || '46%'); rs.style.setProperty('--glow', s.glow || s.bg[0]); $$('#pick button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === style)); if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, sm: e.parentNode.classList.contains('sm'), x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; mark(); fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); if (panel) fill(); }
+  // step back and shift the view until the model fits between two heights on the screen
+  function frame1(k, from, to) {
+    const { w, span, all, cam: [p, q, far] } = STOPS[k]; zoom[k] = 1; lift[k] = 0;
+    // the order book fills the screen, so there the stream of trades ends just above the description on a phone
+    if (w === 1) { U.uCut.value = 99; if (W < 760) { const c = new T.PerspectiveCamera(36, W / H, .1, 200), t = new T.Vector3(...q), v = new T.Vector3(); c.position.set(...p).sub(t).multiplyScalar(mix(1, far, ss(1.25, .5, W / H))).add(t); c.lookAt(t); c.updateMatrixWorld(); let z = -8; while (z < 6 && (1 - v.set(0, .5, z).project(c).y) * H / 2 < to) z += .05; U.uCut.value = z; } }
+    if (!span || W >= 760 && !all) return;
+    const half = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * mix(1, far, ss(1.25, .5, W / H)) * Math.tan(18 / 57.29578); zoom[k] = clamp((span[0] + span[1]) * H / 2 / Math.max(40, to - from) / half, 1, 2.2); lift[k] = Math.max(0, H / 2 * (1 + span[1] / half / zoom[k]) - to) / H;
+  }
+  // every stop is laid out once per screen size, so the view is right before it is reached
+  function layAll() { const k = shown; for (let i = 1; i < NS; i++) show(i); show(k); }
+  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : [], rs = document.documentElement.style; rs.setProperty('--ink', s.ink || s.ui); rs.setProperty('--glow', s.glow || s.bg[0]); if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; mark(); fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); if (panel) fill(); }
 
   // ---------- input ----------
   let dn = null, pa = 0, paT = 0; const ray = new T.Raycaster(), nd = new T.Vector2(9, 9); const setN = e => { nd.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); mx = nd.x; my = nd.y; };
@@ -354,7 +332,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   addEventListener('keydown', e => { if (e.target.matches?.('input')) return; const k = e.key; if (k === 'Escape') { if (panel) setPanel(false); else setView('work'); } else if (view !== 'profile' && ['ArrowDown', 'PageDown'].includes(k)) { e.preventDefault(); step(1); } else if (view !== 'profile' && ['ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); step(-1); } else if (k === 'ArrowLeft') { yawT -= .25; wl.vyaw -= .03; } else if (k === 'ArrowRight') { yawT += .25; wl.vyaw += .03; } });
   function enter(o) { wl.pick = { yaw: o.c * CA + Math.round((wl.yaw - o.c * CA) / 6.28319) * 6.28319, y: o.row * RH }; stop = o.k; pos = o.k; pull = 0; show(o.k); setView('work'); }
 
-  function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); const w = Math.round(W * dpr), h = Math.round(H * dpr); main.setSize(w, h); wallT.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); post.u.r.value.set(w, h); wcam.aspect = W / H; if (shown >= 0) fit(); } size(); addEventListener('resize', size);
+  function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); const w = Math.round(W * dpr), h = Math.round(H * dpr); main.setSize(w, h); wallT.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); post.u.r.value.set(w, h); wcam.aspect = W / H; if (shown >= 0) layAll(); } size(); addEventListener('resize', size);
 
   // ---------- frame ----------
   let prev = performance.now(), clock = 12, vs = 0, slow = 0, frames = 0, turn = 0, busy = true;
@@ -366,11 +344,10 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     for (let i = 0; i < 8; i++) K[i] = mix(K[i], Kt[i], kf(6)); if (!dn) { yawT *= 1 - kf(.7); tiltT *= 1 - kf(.7); } yaw = mix(yaw, yawT, kf(6)); tilt = mix(tilt, tiltT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, wl.on ? 0 : paT, kf(paT > pa ? 7 : 2.5));
     wl.k = clamp(wl.k + (wl.on ? 1 : -1) * dt / (still ? .05 : 1.25), 0, 1); const wk = wl.k * wl.k * (3 - 2 * wl.k), cover = view === 'profile' && $('#profile').classList.contains('on') && now - t0 > 1000;
     // letters scatter as the blocks do
-    const vis = wl.k > .02 || panel || view === 'profile' ? 0 : 1; tv = mix(tv, vis, kf(8)); const af = Math.abs(fr); for (const c of chars) { const m = ss(0, .44, af * (1 + c.d * .4)), o = (1 - m) * tv; c.e.style.opacity = o.toFixed(3); c.e.style.transform = `translate(${(c.a * m * 180 + c.x * m * .11 * titlePx).toFixed(2)}px,${(-Math.sign(fr) * m * 130 + c.b * m * 160).toFixed(2)}px) rotate(${(c.a * m * 50).toFixed(2)}deg)`; } const away = af > .12 || !vis; $('#under').classList.toggle('out', away); $('#glass').classList.toggle('out', away || style !== 3 || !shown); $('#pick').classList.toggle('out', away || !shown);
-    letters.visible = style === 1 && shown > 0 && !cover; if (letters.visible) { LU.uMs.value = Math.max(ss(0, .46, af), 1 - tv); lobj.rotation.set(-mys * .1 - tilt * .3, yaw * -.45 + mxs * .16 + (still ? 0 : Math.sin(clock * .45) * .09), 0); lobj.updateMatrixWorld(); LU.uP.value.multiplyMatrices(lcam.projectionMatrix, lcam.matrixWorldInverse).multiply(lobj.matrixWorld); if (LU.uMs.value > .995) letters.visible = false; }
+    const vis = wl.k > .02 || panel || view === 'profile' ? 0 : 1; tv = mix(tv, vis, kf(8)); const af = Math.abs(fr); for (const c of chars) { const m = ss(0, .44, af * (1 + c.d * .4)), o = (1 - m) * tv; c.e.style.opacity = o.toFixed(3); c.e.style.transform = `translate(${(c.a * m * 180 + c.x * m * .11 * titlePx).toFixed(2)}px,${(-Math.sign(fr) * m * 130 + c.b * m * 160).toFixed(2)}px) rotate(${(c.a * m * 50).toFixed(2)}deg)`; } $('#under').classList.toggle('out', af > .12 || !vis);
     if (wl.k < .999 && !cover) {
-      aimAt(mod(a), mod(a + 1), f, W / H, true); const side = panel ? 1 : 0; off = mix(off, side, kf(4)); const up = i => { const t = STOPS[mod(i)]; return (W < 760 ? t.lift : t.wide?.[1]) || 0; }, lift = mix(up(a), up(a + 1), ss(0, 1, f)) * (1 - ss(.1, .6, wl.k)); if (off + lift > .002) { W < 760 ? cam.setViewOffset(W, H, 0, H * Math.max(.2 * off, lift), W, H) : cam.setViewOffset(W, H, W * .15 * off, H * lift, W, H); } else cam.clearViewOffset(); cam.updateMatrixWorld();
-      ray.setFromCamera(nd, cam); U.uRo.value.copy(ray.ray.origin); U.uRd.value.copy(ray.ray.direction); U.uPA.value = still ? 0 : pa; U.uRes.value.set(main.width, main.height); R.setRenderTarget(main); R.clear(); R.render(scene, cam); letters.visible = false;
+      aimAt(mod(a), mod(a + 1), f, W / H, true); const side = panel ? 1 : 0; off = mix(off, side, kf(4)); const up = mix(lift[mod(a)], lift[mod(a + 1)], ss(0, 1, f)) * (1 - ss(.1, .6, wl.k)); if (off + up > .002) { W < 760 ? cam.setViewOffset(W, H, 0, H * Math.max(.2 * off, up), W, H) : cam.setViewOffset(W, H, W * .15 * off, H * up, W, H); } else cam.clearViewOffset(); cam.updateMatrixWorld();
+      ray.setFromCamera(nd, cam); U.uRo.value.copy(ray.ray.origin); U.uRd.value.copy(ray.ray.direction); U.uPA.value = still ? 0 : pa; U.uRes.value.set(main.width, main.height); R.setRenderTarget(main); R.clear(); R.render(scene, cam);
       blur.u.t.value = main.texture; blur.u.pre.value = 1; blur.u.d.value.set(1.6 / b1.width, 0); R.setRenderTarget(b2); R.render(blur.s, oc); blur.u.t.value = b2.texture; blur.u.pre.value = 0; blur.u.d.value.set(0, 1.6 / b1.height); R.setRenderTarget(b1); R.render(blur.s, oc);
     }
     if (wl.k > .001 && !cover) {
@@ -382,7 +359,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     if (raw < 200 && !busy) { frames++; slow += raw; if (frames === 50) { const avg = slow / frames; frames = slow = 0; if (avg > 27 && !document.hidden) { if (dpr > 1.05) { dpr = Math.max(1, dpr - .35); size(); } else if (count > 96) { count = Math.max(96, Math.round(count * .8)); build(count); } } } } if (busy && now - t0 > 3500) busy = false;
     requestAnimationFrame(frame);
   }
-  let tv = 0; show(from); setView('work'); $('#load').classList.add('off'); prev = t0 = performance.now(); requestAnimationFrame(frame);
+  let tv = 0; show(from); layAll(); setView('work'); $('#load').classList.add('off'); prev = t0 = performance.now(); requestAnimationFrame(frame);
   window.__go = i => { stop = pos = i; speed = 0; };
 })().catch(e => { console.error('3D unavailable', e); document.documentElement.classList.add('flat'); });
 </script>
