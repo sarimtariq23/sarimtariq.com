@@ -353,17 +353,17 @@ vec4 qa(vec3 a,float t){return vec4(a*sin(t*.5),cos(t*.5));}
 vec4 qm(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}`;
 const GLSL = '#version 300 es\nprecision highp float;precision highp int;\n';
-// Pass 1 works out where each block is, once per block. The result is stored in a buffer that pass 2 draws from,
-// so the expensive part no longer runs again for all 24 corners of all the blocks.
-const MOVE = GLSL + `
-in vec4 aR,aX,aC;out vec4 oP,oS,oQ,oC;
+// Every corner of every block works out its own place, straight in the drawing pass. A lighter version stored the places
+// in a buffer first (transform feedback), but the Claude app on Android then drew no blocks at all, so don't bring it back untested.
+const DRAW = GLSL + `
+in vec3 aV,aF;in vec4 aR,aX,aC;in float aI;out vec4 vC;out float vE;uniform mat4 uVP;uniform vec3 uEye,uFw;uniform float uF,uD0;
 uniform float uT,uM,uN,uPA;uniform int uA,uB;uniform float uK[8];uniform vec3 uRo,uRd;uniform vec4 uL;
 vec2 aG;
 ${NOISE}${QUAT}
 struct S{vec3 p;vec3 s;vec4 q;vec3 c;float e;float a;};
 float day(float u){return .42+1.5*pow(abs(u-.5)*2.,2.4);} // busy at the open and the close
 S world(int k){
-  S o;o.q=vec4(0,0,0,1);o.e=0.;o.a=0.;o.s=vec3(.03);o.c=vec3(1);o.p=vec3(0);float T=uT,id=float(gl_VertexID);vec4 r=aR;vec3 Y=vec3(0,1,0);
+  S o;o.q=vec4(0,0,0,1);o.e=0.;o.a=0.;o.s=vec3(.03);o.c=vec3(1);o.p=vec3(0);float T=uT,id=aI;vec4 r=aR;vec3 Y=vec3(0,1,0);
   if(k==0){ // a funnel of ticks pouring into one box
     float mc=uL.x,K=uK[0]*1.06,ly=floor(id/(mc*mc)),ord=(ly+r.x)/mc,ph=fract(T*.04+r.y),R=mix(6.4,.3,pow(ph,.5))*(.72+.56*r.z),an=r.x*6.283+ph*10.5+T*.22;
     vec3 f=vec3(cos(an)*R,mix(4.9,-.5,ph)+(r.z-.5)*1.1*(1.-ph),sin(an)*R),b=(vec3(mod(id,mc),ly,mod(floor(id/mc),mc))+.5)/mc-.5;float m=step(ly,mc-.5)*smoothstep(ord,ord+.05,K);
@@ -414,24 +414,17 @@ S world(int k){
   return o;
 }
 void main(){
-  float gi=float(gl_VertexID);aG=(vec2(mod(gi,uN),floor(gi/uN))+.5)/uN;
+  float gi=aI;aG=(vec2(mod(gi,uN),floor(gi/uN))+.5)/uN;
   S o;if(uM<.0005)o=world(uA);else if(uM>.9995)o=world(uB);else{
     S a=world(uA),b=world(uB);float m=clamp(uM*1.7-aR.x*.7,0.,1.);m=m*m*m*(m*(m*6.-15.)+10.);float w=sin(3.14159*m);
     vec3 n=vec3(vn(a.p.xy*.55+uT*.2)-.5,vn(a.p.yz*.55+7.)-.5,vn(a.p.zx*.55+3.)-.5)+(aR.yzw-.5)*.75;float tw=w*2.4;vec3 p=mix(a.p,b.p,m);p.xz=mat2(cos(tw),-sin(tw),sin(tw),cos(tw))*p.xz;
     o.p=p+n*w*6.;vec4 bq=dot(a.q,b.q)<0.?-b.q:b.q;o.q=qm(qa(normalize(aR.xyz-.5+.001),w*7.),normalize(mix(a.q,bq,m)));o.s=mix(mix(a.s,b.s,m),vec3(.045+.03*aR.y),w*.85);o.c=mix(a.c,b.c,m);o.e=mix(a.e,b.e,m);o.a=mix(a.a,b.a,m)*(1.-w);
   }
   if(uPA>.003){vec3 to=o.p-uRo,pr=to-uRd*dot(to,uRd);float dd=dot(pr,pr),f=uPA*exp(-dd*1.5);o.p+=normalize(pr+vec3(.001))*f*.85+(aR.xyz-.5)*f*.9;o.q=qm(qa(normalize(aR.yzx-.5+.001),f*4.),o.q);o.e=max(o.e,f*.35);}
-  oP=vec4(o.p,o.e);oS=vec4(o.s,o.a);oQ=o.q;oC=vec4(o.c,1.);
-}`;
-// Pass 2 draws only the three faces of each block that can face the camera, and lights them per corner.
-const DRAW = GLSL + `
-in vec3 aV,aF;in vec4 iP,iS,iQ,iC;uniform mat4 uVP;uniform vec3 uEye,uFw;uniform float uF,uD0;out vec4 vC;out float vE;
-${QUAT}
-void main(){
-  if(max(iS.x,max(iS.y,iS.z))<.0004){gl_Position=vec4(2.,2.,2.,1.);return;}
-  vec3 ld=qr(vec4(-iQ.xyz,iQ.w),uEye-iP.xyz),sg=vec3(ld.x<0.?-1.:1.,ld.y<0.?-1.:1.,ld.z<0.?-1.:1.),l=aV*sg,n=qr(iQ,aF*sg),w=iP.xyz+qr(iQ,l*iS.xyz),v=normalize(uEye-w),L=vec3(-.4306,.7656,.4785);
-  vec3 b=iC.rgb*mix(1.,.3+.7*smoothstep(-.5,.5,l.y),iS.w);float d=dot(n,L)*.5+.5,s=pow(max(dot(n,normalize(L+v)),0.),24.);
-  vec3 c=b*(.2+.95*d*d)+b*s*.35+vec3(s*.12);c=mix(c,b*1.15+.06,iP.w);float f=1.-exp(-pow(max(dot(w-uEye,uFw)-uD0*.8,0.)*uF,1.6));vC=vec4(c,f);vE=iP.w*(1.-f);gl_Position=uVP*vec4(w,1.);
+  if(max(o.s.x,max(o.s.y,o.s.z))<.0004){gl_Position=vec4(2.,2.,2.,1.);return;}
+  vec3 n=qr(o.q,aF),w=o.p+qr(o.q,aV*o.s),v=normalize(uEye-w),L=vec3(-.4306,.7656,.4785),b=o.c*mix(1.,.3+.7*smoothstep(-.5,.5,aV.y),o.a);
+  float d=dot(n,L)*.5+.5,s=pow(max(dot(n,normalize(L+v)),0.),24.);vec3 c=b*(.2+.95*d*d)+b*s*.35+vec3(s*.12);c=mix(c,b*1.15+.06,o.e);
+  float f=1.-exp(-pow(max(dot(w-uEye,uFw)-uD0*.8,0.)*uF,1.6));vC=vec4(c,f);vE=o.e*(1.-f);gl_Position=uVP*vec4(w,1.);
 }`;
 const DRAWF = GLSL + `in vec4 vC;in float vE;out vec4 o;${BG}void main(){o=vec4(mix(vC.rgb,bgc(gl_FragCoord.xy/uRes),vC.a),vE);}`;
 const FULL = GLSL + 'out vec2 vUv;void main(){vUv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(vUv*2.-1.,.9999,1.);}';
@@ -459,11 +452,11 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;uni
   const K = CH.map(c => c.dial.a), Kt = [...K], held = CH.map(() => false), pane = CH.map(() => -1), mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
   // ---------- programs ----------
-  function program(vs, fs, out) {
+  function program(vs, fs) {
     const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); p.logs = [...(p.logs || []), o]; }
-    if (out) gl.transformFeedbackVaryings(p, out, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); return p;
+    gl.bindAttribLocation(p, 0, 'aV'); gl.linkProgram(p); return p;
   }
-  const raw = { move: program(MOVE, GLSL + 'out vec4 o;void main(){o=vec4(0.);}', ['oP', 'oS', 'oQ', 'oC']), draw: program(DRAW, DRAWF), back: program(FULL, BACKF), blur: program(FULL, BLUR), post: program(FULL, POST), title: program(TITLE, TITLEF) }, P = {};
+  const raw = { draw: program(DRAW, DRAWF), back: program(FULL, BACKF), blur: program(FULL, BLUR), post: program(FULL, POST), title: program(TITLE, TITLEF) }, P = {};
   for (const [k, p] of Object.entries(raw)) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(k + ' ' + gl.getProgramInfoLog(p) + p.logs.map(o => gl.getShaderInfoLog(o)).join());
     const loc = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const u = gl.getActiveUniform(p, i), n = u.name.replace('[0]', ''); loc[n] = [gl.getUniformLocation(p, u.name), u.type, u.size]; }
@@ -474,8 +467,8 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;uni
   const attr = (b, l, n, stride = 0, off = 0, div = 0) => { if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(l, div); };
 
   // ---------- blocks ----------
-  // the three faces +x, +y, +z of a unit block; the shader mirrors them towards the camera
-  const V = [], F = [], I = []; [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(([a, b, c], f) => { for (const [u, v] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { const p = [0, 0, 0], n = [0, 0, 0]; p[a] = .5; p[b] = u; p[c] = v; n[a] = 1; V.push(...p); F.push(...n); } I.push(...[0, 1, 2, 0, 2, 3].map(i => i + f * 4)); });
+  // the six faces of a unit block
+  const V = [], F = [], I = []; [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(([a, b, c], f) => { for (const e of [1, -1]) { const o = V.length / 3; for (const [u, v] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { const p = [0, 0, 0], n = [0, 0, 0]; p[a] = .5 * e; p[b] = u * e; p[c] = v; n[a] = e; V.push(...p); F.push(...n); } I.push(...[0, 1, 2, 0, 2, 3].map(i => i + o)); } });
   const bV = buffer(new Float32Array(V)), bF = buffer(new Float32Array(F)), bI = gl.createBuffer(); const sizes = []; let lod = 0;
   // spell two lines with at most `most` blocks: [x, y, size, on] for each block
   function spell(lines, most, rnd) {
@@ -485,11 +478,9 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;uni
   function build(n) {
     const N = n * n; let s = 9173; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, r = new Float32Array(N * 4).map(rnd), X = new Float32Array(N * 4), C = new Float32Array(N * 4);
     spell(['200', 'OK'], N * .94 | 0, rnd).forEach((p, i) => X.set(p, i * 4)); spell(['0', 'ROWS'], N * .94 | 0, rnd).forEach((p, i) => C.set(p, i * 4));
-    const [bR, bX, bC] = [r, X, C].map(d => buffer(d)), bO = buffer(N * 64, gl.DYNAMIC_COPY), move = gl.createVertexArray(), draw = gl.createVertexArray(), tf = gl.createTransformFeedback();
-    gl.bindVertexArray(move); attr(bR, P.move.at('aR'), 4); attr(bX, P.move.at('aX'), 4); attr(bC, P.move.at('aC'), 4);
-    gl.bindVertexArray(draw); attr(bV, P.draw.at('aV'), 3); attr(bF, P.draw.at('aF'), 3); ['iP', 'iS', 'iQ', 'iC'].forEach((k, i) => attr(bO, P.draw.at(k), 4, 64, i * 16, 1)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
-    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, bO); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
-    sizes.push({ n, N, move, draw, tf, uL: [Math.floor(Math.cbrt(N) + 1e-6), Math.floor(Math.sqrt(N * .0056)), Math.floor(Math.sqrt(Math.floor(N / 70) / 17)), 0] });
+    const draw = gl.createVertexArray(), ids = new Float32Array(N).map((_, i) => i), at = P.draw.at; gl.bindVertexArray(draw); attr(bV, at('aV'), 3); attr(bF, at('aF'), 3);
+    for (const [k, d, z] of [['aR', r, 4], ['aX', X, 4], ['aC', C, 4], ['aI', ids, 1]]) attr(buffer(d), at(k), z, 0, 0, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bindVertexArray(null);
+    sizes.push({ n, N, draw, uL: [Math.floor(Math.cbrt(N) + 1e-6), Math.floor(Math.sqrt(N * .0056)), Math.floor(Math.sqrt(Math.floor(N / 70) / 17)), 0] });
   }
   gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(I), gl.STATIC_DRAW);
 
@@ -526,18 +517,16 @@ const TITLEF = GLSL + 'in vec2 vU;in float vA;out vec4 o;uniform sampler2D t;uni
   // ---------- one picture ----------
   function draw(s, clock, rip, pa, af, O, tk) {
     const sw = Math.max(2, Math.round(mw * s)), sh = Math.max(2, Math.round(mh * s)), bw = Math.max(2, Math.round(surf.b1.w * s)), bh = Math.max(2, Math.round(surf.b1.h * s)), us = [sw / mw, sh / mh], B = sizes[lod], ub = [bw / surf.b1.w, bh / surf.b1.h], res = [sw, sh];
-    // 1. move the blocks
-    P.move.use({ ...view, uT: clock, uN: B.n, uK: K, uL: B.uL, uPA: pa }); gl.bindVertexArray(B.move); gl.enable(gl.RASTERIZER_DISCARD); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, B.tf); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, B.N); gl.endTransformFeedback(); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD);
-    // 2. draw them, then the background wherever nothing was drawn
-    gl.bindFramebuffer(gl.FRAMEBUFFER, surf.ms); gl.viewport(0, 0, sw, sh); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); P.draw.use({ ...view, uRes: res }); gl.bindVertexArray(B.draw); gl.drawElementsInstanced(gl.TRIANGLES, 18, gl.UNSIGNED_BYTE, 0, B.N);
+    // 1. the blocks, then the background wherever nothing was drawn
+    gl.bindFramebuffer(gl.FRAMEBUFFER, surf.ms); gl.viewport(0, 0, sw, sh); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); gl.enable(gl.CULL_FACE); P.draw.use({ ...view, uRes: res, uT: clock, uN: B.n, uK: K, uL: B.uL, uPA: pa }); gl.bindVertexArray(B.draw); gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_BYTE, 0, B.N); gl.disable(gl.CULL_FACE);
     P.back.use({ ...view, uRes: res }); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, surf.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, surf.main.f); gl.blitFramebuffer(0, 0, sw, sh, 0, 0, sw, sh, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
-    // 3. glow
+    // 2. glow
     gl.activeTexture(gl.TEXTURE0); gl.viewport(0, 0, bw, bh); gl.bindFramebuffer(gl.FRAMEBUFFER, surf.b2.f); gl.bindTexture(gl.TEXTURE_2D, surf.main.t); P.blur.use({ t: 0, d: [1.9 * us[0] / bw, 0], us, mx: [us[0] - 1 / mw, us[1] - 1 / mh], pre: 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, surf.b1.f); gl.bindTexture(gl.TEXTURE_2D, surf.b2.t); P.blur.use({ t: 0, d: [0, 1.9 * ub[1] / bh], us: ub, mx: [ub[0] - .5 / surf.b1.w, ub[1] - .5 / surf.b1.h], pre: 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // 4. finish
+    // 3. finish
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, mw, mh); gl.bindTexture(gl.TEXTURE_2D, surf.main.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, surf.b1.t); P.post.use({ uSh: [...hex(CH[tk].bg[CH[tk].light ? 1 : 0]), .8 * O * Math.max(0, 1 - Math.abs(af) / .3)], uSy: shade, a: 0, g: 1, v: rip, t: clock % 97, gl: view.gl, r: [mw, mh], us, ug: ub, mx: [us[0] - .5 / mw, us[1] - .5 / mh] }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
-    // 5. title
+    // 4. title
     const q = sets[tk]; if (q.count && Math.abs(af) < .44 && O > .01) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, atlas); P.title.use({ uW: [W, H], uP: [nx * W / 2 - tx, ny * H / 2 - ty], uPr: pa, uTl: mxs * .22, uAf: af, uT: clock, uPx: titlePx, uO: O, uCo: hex(CH[tk].ui), t: 0 }); gl.viewport(Math.round(tx * dpr), Math.round(ty * dpr), mw, mh); gl.bindVertexArray(q.va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.count); gl.disable(gl.BLEND); }
   }
 
