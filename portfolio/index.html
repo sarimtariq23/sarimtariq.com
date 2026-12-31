@@ -27,7 +27,6 @@ button,a{font:inherit;color:inherit;text-decoration:none;background:none;border:
 .ruler{display:flex}.ruler button{width:16px;height:44px;display:grid;place-items:center}
 .ruler button::before{content:"";width:2px;height:12px;background:currentColor;opacity:.45;transition:height .4s,opacity .4s}
 .ruler button[aria-current=true]::before{height:28px;opacity:1}
-.bl{left:20px;bottom:20px;min-height:46px;display:flex;align-items:center;font-variant-numeric:tabular-nums}
 .br{right:20px;bottom:20px;min-height:46px;display:flex;align-items:center}
 nav{position:fixed;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px}
 nav button{min-width:104px;min-height:46px;padding:0 14px;text-align:left;font-weight:700;background:var(--bg);transition:background .4s,color .4s}
@@ -73,7 +72,7 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 .flat,.flat body{overflow:auto;height:auto}.flat .hud,.flat nav,.flat #title,.flat #under,.flat #load,.flat #gl{display:none}
 .flat .sr{position:static;width:auto;height:auto;clip-path:none;padding:24px;max-width:70ch}.flat #profile{position:static;clip-path:none;visibility:visible}
 @media(max-width:760px){
-.tl,.bl{left:16px}.tr{right:16px}.ruler,.bl,.br{display:none}
+.tl{left:16px}.tr{right:16px}.ruler,.br{display:none}
 nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:0;padding:0 11px}
 #title div{font-stretch:78%}
 #links{grid-template-columns:1fr 1fr}#links>:last-child{grid-column:1/3}
@@ -93,7 +92,6 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 <div id="under"><p id="desc"><span></span></p><button id="open" class="cta"></button><div id="links" hidden></div></div>
 <div class="hud tl"><span>Sarim Tariq</span></div>
 <div class="hud tr"><span id="count"></span><div class="ruler" id="ruler"></div></div>
-<div class="hud bl"><span id="clock"></span></div>
 <div class="hud br"><span id="hint"></span></div>
 <nav aria-label="Main"><button data-go="work">Work</button><button data-go="index">Index</button><button data-go="profile">Profile</button><button data-go="connect">Connect</button></nav>
 <aside id="sheet" aria-live="polite"></aside>
@@ -141,7 +139,6 @@ $('#links').innerHTML = link('GitHub', GIT, '↗') + link('LinkedIn', LINKEDIN, 
 $('#plain').innerHTML = STOPS.filter(s => s.h).map(s => `<h2>${s.h}</h2><p>${s.d}</p>${s.list.map(row).join('')}`).join('') + `<a href="${GIT}">GitHub</a>`;
 $('#ruler').innerHTML = STOPS.map((s, i) => `<button data-i="${i}" aria-label="${s.h || ['Start', 'Contact'][+(i > 0)]}"></button>`).join('');
 $('#hint').textContent = touch ? 'Swipe to travel' : 'Scroll to travel, drag to look';
-const tickClock = () => { $('#clock').textContent = 'Lahore ' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi' }); }; tickClock(); setInterval(tickClock, 1000);
 const progress = p => { $('#load').textContent = Math.round(p * 100) + '%'; };
 
 const NOISE = `
@@ -289,7 +286,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     if (v === 'index' && !wl.on) { wl.on = true; wl.pick = null; const k = mod(Math.round(pos)); wl.yaw = k * CA; wl.y = 0; wl.vyaw = wl.vy = 0; } else if (v !== 'index' && wl.on) wl.on = false;
     if (v === 'connect') { goTo(NS - 1); } mark();
   }
-  function mark() { const k = mod(stop), cur = view === 'profile' || view === 'index' ? view : k === NS - 1 ? 'connect' : 'work'; $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === cur)); const s = view === 'profile' ? ['#141414', '#ece7dc'] : view === 'index' ? ['#f3efe6', '#0b0b0d'] : [STOPS[k].ui, STOPS[k].chip || STOPS[k].bg[0]]; document.documentElement.style.setProperty('--ui', s[0]); document.documentElement.style.setProperty('--bg', s[1]); $$('.hud').forEach(h => h.classList.toggle('out', view === 'index' && h.classList.contains('br'))); }
+  let marked = -1; function mark() { const k = marked = mod(stop), cur = view === 'profile' || view === 'index' ? view : k === NS - 1 ? 'connect' : 'work'; $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === cur)); const s = view === 'profile' ? ['#141414', '#ece7dc'] : view === 'index' ? ['#f3efe6', '#0b0b0d'] : [STOPS[k].ui, STOPS[k].chip || STOPS[k].bg[0]]; document.documentElement.style.setProperty('--ui', s[0]); document.documentElement.style.setProperty('--bg', s[1]); $$('.hud').forEach(h => h.classList.toggle('out', view === 'index' && h.classList.contains('br'))); }
   $$('nav button').forEach(b => { b.onclick = () => { const g = b.dataset.go; if (g === 'work') { if (view === 'work' || view === 'connect') { if (mod(stop) === NS - 1 || mod(stop) === 0) goTo(1); } setView('work'); } else setView(g === view && g !== 'connect' ? 'work' : g); }; });
   $('#ruler').onclick = e => { const i = e.target.dataset.i; if (i) { goTo(+i); setView('work'); } };
   $('#open').onclick = () => { const k = mod(stop); if (k === 0) step(1); else setPanel(true); };
@@ -340,7 +337,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     const dt = Math.min(.05, (now - prev) / 1000), raw = now - prev; prev = now; clock += dt * (still ? .15 : 1); U.uT.value = clock; const kf = r => 1 - Math.exp(-dt * r);
     if (!holding && now - last > 160) pull += (0 - pull) * kf(9);
     const want = stop + pull, before = pos; if (still) pos = Math.abs(want - pos) < .01 ? want : mix(pos, want, kf(9)); else { const acc = holding ? 90 : 17, damp = 2 * Math.sqrt(acc); speed += ((want - pos) * acc - speed * damp) * dt; pos += speed * dt; if (!holding && Math.abs(want - pos) < .0004 && Math.abs(speed) < .002) { pos = want; speed = 0; } }
-    const vel = dt ? clamp((pos - before) / dt, -3, 3) : 0; vs = mix(vs, still ? 0 : vel, kf(7)); const a = Math.floor(pos + 1e-6), f = clamp(pos - a, 0, 1), near = mod(Math.round(pos)), fr = pos - Math.round(pos); if (near !== shown) show(near);
+    const vel = dt ? clamp((pos - before) / dt, -3, 3) : 0; vs = mix(vs, still ? 0 : vel, kf(7)); const a = Math.floor(pos + 1e-6), f = clamp(pos - a, 0, 1), near = mod(Math.round(pos)), fr = pos - Math.round(pos); if (near !== shown) show(near); else if (marked !== near && mod(stop) === near) mark();
     for (let i = 0; i < 8; i++) K[i] = mix(K[i], Kt[i], kf(6)); if (!dn) { yawT *= 1 - kf(.7); tiltT *= 1 - kf(.7); } yaw = mix(yaw, yawT, kf(6)); tilt = mix(tilt, tiltT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, wl.on ? 0 : paT, kf(paT > pa ? 7 : 2.5));
     wl.k = clamp(wl.k + (wl.on ? 1 : -1) * dt / (still ? .05 : 1.25), 0, 1); const wk = wl.k * wl.k * (3 - 2 * wl.k), cover = view === 'profile' && $('#profile').classList.contains('on') && now - t0 > 1000;
     // letters scatter as the blocks do
