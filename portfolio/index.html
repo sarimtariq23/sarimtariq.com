@@ -43,6 +43,7 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 #desc{text-shadow:0 0 2px var(--glow),0 0 4px var(--glow),0 0 9px var(--glow),0 0 18px var(--glow)}
 #links{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:4px;margin-top:14px;pointer-events:auto;text-align:left}#links>*{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 14px;background:var(--ui);color:var(--bg);transition:transform .25s}#links a:hover{transform:scale(1.03)}#links b{font-weight:800}#links span span{opacity:.75}
 #under .cta{display:inline-flex;align-items:center;pointer-events:auto;margin-top:14px;min-height:48px;padding:0 24px;background:var(--ui);color:var(--bg);font-weight:800;transition:background .4s,color .4s,transform .25s}
+#tip{margin:12px 20px 0;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg);line-height:1.4;font-weight:600}
 #under .cta:hover{transform:scale(1.06)}
 .out{opacity:0!important;pointer-events:none!important}.out *{pointer-events:none!important}
 
@@ -89,7 +90,7 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 <h1 class="sr">Sarim Tariq, quantitative research</h1>
 <div class="sr" id="plain"></div>
 <div id="title" aria-hidden="true"><div></div></div>
-<div id="under"><p id="desc"><span></span></p><button id="open" class="cta"></button><div id="links" hidden></div></div>
+<div id="under"><p id="desc"><span></span></p><button id="open" class="cta"></button><div id="links" hidden></div><p id="tip"></p></div>
 <div class="hud tl"><span>Sarim Tariq</span></div>
 <div class="hud tr"><span id="count"></span><div class="ruler" id="ruler"></div></div>
 <div class="hud br"><span id="hint"></span></div>
@@ -122,15 +123,15 @@ const GIT = 'https://github.com/sarimtariq23', LINKEDIN = '', EMAIL = '';
 const STOPS = [
   { w: 0, title: '', open: 'Find the structure', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
   { w: 1, title: 'PSX Quant|Trading System', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
-    h: 'PSX Quant Trading System', d: 'How I\'m building a systematic quantitative trading system for the Pakistan Stock Exchange, documented step by step.',
+    h: 'PSX Quant Trading System', d: 'How I\'m building a Systematic Quantitative Trading System for the Pakistan Stock Exchange, documented step by step.',
     list: [['The collector', 'Records market trades and quotes after each close', 'collector/'], ['The cleaner', 'Turns raw records into data a study can trust'], ['The backtester', 'Tests an idea with real trading costs included'], ['The trader', 'Takes what survives testing to the live market']], k: 'Move the spread', v: .22, note: 'The scene is a simulated order book: bids on one side, asks on the other.' },
   { w: 6, title: 'Linear Algebra', span: [2.65, 3.0], small: 'for Quantitative Finance', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[3.7, 2.9, 6.9], [0, 0, 0], 1.75], fog: .02,
-    h: 'Linear Algebra for Quantitative Finance', d: 'A deep dive into understanding linear algebra intuitively, with applications in quantitative finance and other fields, alongside an interactive book.',
+    h: 'Linear Algebra for Quantitative Finance', d: 'A deep dive into understanding Linear Algebra intuitively, with applications in Quantitative Finance and other fields, alongside an interactive book.',
     list: [['The Rubik\'s cube', 'Every turn is a matrix, and order matters'], ['Row reduction', 'What solving equations does to planes in space'], ['Regression is a shadow', 'Least squares is a projection']], k: 'Shear the cube', v: 0 },
   { w: 2, title: 'Research Articles', span: [1.8, 2.25], ink: '#fff6ec', glow: '#8f2002', bg: ['#b82a02', '#ff5a1f'], ui: '#1c0600', chip: '#ff7a45', cam: [[1.6, 1.1, 9.4], [0, 0, 0], 1.25], fog: .05,
     h: 'Research Articles', d: 'Independent studies, thoughts and ideas of mine that will spark your curiosity.',
     list: [['The Rasch model', 'Measuring what you cannot see', RASCH], ['Adaptive filters', 'Separating a trend from the noise around it']], k: 'Smoothing', v: .4, note: 'The scene is an adaptive filter: scattered observations squeezed into one estimate. Smooth harder and the estimate falls behind the white line, the true signal.' },
-  { w: 7, title: 'Let\'s Talk', span: [2.1, 2.55], all: 1, d: 'This website documents my journey and projects in quantitative finance. If you would like to have a conversation or collaborate, you can connect with me at:', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
+  { w: 7, title: 'Let\'s Talk', span: [2.1, 2.55], all: 1, d: 'This website documents my journey and projects in Quantitative Finance. If you would like to have a conversation or collaborate, you can connect with me at:', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
 ];
 const NS = STOPS.length;
 const row = ([t, l, u]) => u ? `<a class="it" href="${u}"><b>${t}</b><span>${l}</span><i>Read →</i></a>` : `<div class="it soon"><b>${t}</b><span>${l}</span><i>Coming soon</i></div>`;
@@ -138,7 +139,7 @@ const link = (t, u, v) => u ? `<a href="${u}"${u[0] === 'h' ? ' target="_blank" 
 $('#links').innerHTML = link('GitHub', GIT, '↗') + link('LinkedIn', LINKEDIN, '↗') + link('Email', EMAIL && 'mailto:' + EMAIL, EMAIL);
 $('#plain').innerHTML = STOPS.filter(s => s.h).map(s => `<h2>${s.h}</h2><p>${s.d}</p>${s.list.map(row).join('')}`).join('') + `<a href="${GIT}">GitHub</a>`;
 $('#ruler').innerHTML = STOPS.map((s, i) => `<button data-i="${i}" aria-label="${s.h || ['Start', 'Contact'][+(i > 0)]}"></button>`).join('');
-$('#hint').textContent = touch ? 'Swipe to travel' : 'Scroll to travel, drag to look';
+$('#tip').textContent = touch ? 'Swipe up to move to the next page' : 'Scroll to move to the next page'; $('#hint').textContent = touch ? 'Swipe to travel' : 'Scroll to travel, drag to look';
 const progress = p => { $('#load').textContent = Math.round(p * 100) + '%'; };
 
 const NOISE = `
@@ -286,7 +287,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     if (v === 'index' && !wl.on) { wl.on = true; wl.pick = null; const k = mod(Math.round(pos)); wl.yaw = k * CA; wl.y = 0; wl.vyaw = wl.vy = 0; } else if (v !== 'index' && wl.on) wl.on = false;
     if (v === 'connect') { goTo(NS - 1); } mark();
   }
-  let marked = -1; function mark() { const k = marked = mod(stop), cur = view === 'profile' || view === 'index' ? view : k === NS - 1 ? 'connect' : 'work'; $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === cur)); const s = view === 'profile' ? ['#141414', '#ece7dc'] : view === 'index' ? ['#f3efe6', '#0b0b0d'] : [STOPS[k].ui, STOPS[k].chip || STOPS[k].bg[0]]; document.documentElement.style.setProperty('--ui', s[0]); document.documentElement.style.setProperty('--bg', s[1]); $$('.hud').forEach(h => h.classList.toggle('out', view === 'index' && h.classList.contains('br'))); }
+  let marked = -1; function mark() { const k = marked = mod(stop), cur = view === 'profile' || view === 'index' ? view : k === NS - 1 ? 'connect' : 'work'; $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === cur)); const s = view === 'profile' ? ['#141414', '#ece7dc'] : view === 'index' ? ['#f3efe6', '#0b0b0d'] : [STOPS[k].ui, STOPS[k].chip || STOPS[k].bg[0]]; document.documentElement.style.setProperty('--ui', s[0]); document.documentElement.style.setProperty('--bg', s[1]); $$('.hud').forEach(h => h.classList.toggle('out', (view === 'index' || k === 0) && h.classList.contains('br'))); }
   $$('nav button').forEach(b => { b.onclick = () => { const g = b.dataset.go; if (g === 'work') { if (view === 'work' || view === 'connect') { if (mod(stop) === NS - 1 || mod(stop) === 0) goTo(1); } setView('work'); } else setView(g === view && g !== 'connect' ? 'work' : g); }; });
   $('#ruler').onclick = e => { const i = e.target.dataset.i; if (i) { goTo(+i); setView('work'); } };
   $('#open').onclick = () => { const k = mod(stop); if (k === 0) step(1); else setPanel(true); };
@@ -295,7 +296,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   // title at the top, description low, and the model framed in the space between them
   let chars = [], titlePx = 100;
   function fit() {
-    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.fontSize = '100px'; un.style.width = un.style.left = ''; if (!s.title) { un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : 180)) + 'px'; return; }
+    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.fontSize = '100px'; un.style.width = un.style.left = ''; if (!s.title) { un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : H < 480 ? 216 : 208)) + 'px'; return; }
     const bw = Math.min(W - (port ? 40 : 80), 640); un.style.left = (W - bw) / 2 + 'px'; un.style.width = bw + 'px';
     const top = 70, uh = un.offsetHeight, uy = H - (port ? 90 : 98) - uh, w = d.offsetWidth, n = d.offsetHeight / 100, px = Math.min(100 * W * (port ? .92 : .8) / w, (uy - 12 - top) / n, port ? 76 : Math.min(120, H * .16));
     titlePx = px; d.style.fontSize = px + 'px'; d.style.left = (W - w * px / 100) / 2 + 'px'; d.style.top = top + 'px'; un.style.top = uy + 'px'; frame1(shown, top + px * n + 8, uy - 18);
@@ -310,7 +311,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   }
   // every stop is laid out once per screen size, so the view is right before it is reached
   function layAll() { const k = shown; for (let i = 1; i < NS; i++) show(i); show(k); }
-  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : [], rs = document.documentElement.style; rs.setProperty('--ink', s.ink || s.ui); rs.setProperty('--glow', s.glow || s.bg[0]); if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; mark(); fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); if (panel) fill(); }
+  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : [], rs = document.documentElement.style; rs.setProperty('--ink', s.ink || s.ui); rs.setProperty('--glow', s.glow || s.bg[0]); if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; $('#tip').hidden = k !== 0; mark(); fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); if (panel) fill(); }
 
   // ---------- input ----------
   let dn = null, pa = 0, paT = 0; const ray = new T.Raycaster(), nd = new T.Vector2(9, 9); const setN = e => { nd.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); mx = nd.x; my = nd.y; };
