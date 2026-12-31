@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sarim Tariq</title>
-<meta name="claude:search" content="Full-screen WebGL quant portfolio. Tens of thousands of 3D blocks spell a name, then dissolve into noise and reform as an order book canyon, a filter, logistic curves, a loss landscape, a regression shadow, a Rubik's cube and a bell curve. Swipe or scroll to travel, drag to look around, open a project to change its model with a slider, or browse a curved wall of live scenes.">
+<meta name="claude:search" content="Full-screen 3D portfolio with five stops: a name built from thousands of blocks, a PSX quant trading system, linear algebra for quantitative finance, research articles and contact. Swipe or scroll to travel, drag to look around, and open a section for its articles.">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <style>
 :root{color-scheme:dark;--ui:#f3efe6;--bg:#0b0b0d}
@@ -22,7 +21,7 @@ button,a{font:inherit;color:inherit;text-decoration:none;background:none;border:
 #gl:active{cursor:grabbing}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .hud{position:fixed;z-index:3;transition:opacity .5s}
-.hud span,#eq .katex{background:var(--bg);transition:background .4s}.hud span{padding:5px 10px}#eq .katex{display:inline-block;padding:5px 14px}
+.hud span{background:var(--bg);transition:background .4s;padding:5px 10px}
 .tl{left:20px;top:16px;font-weight:800;font-size:17px;letter-spacing:-.02em;min-height:44px;display:flex;align-items:center}
 .tr{right:20px;top:16px;min-height:44px;display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
 .ruler{display:flex}.ruler button{width:16px;height:44px;display:grid;place-items:center}
@@ -39,7 +38,9 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 #title .ln{display:block;white-space:nowrap}
 #title .ch{display:inline-block;will-change:transform,opacity}
 #under{position:fixed;z-index:3;left:0;right:0;top:calc(50% + clamp(62px,12.6vw,212px));text-align:center;pointer-events:none;transition:opacity .35s}
-#under .m{font-size:clamp(17px,1.5vw,22px);min-height:36px}
+#title .sm{font-size:.36em;line-height:1.15;letter-spacing:-.03em}
+#desc{margin:0 auto;padding:0 20px;max-width:680px;font-size:clamp(16px,1.35vw,20px);line-height:1.72;font-weight:600;text-wrap:balance}#desc span{background:var(--bg);padding:4px 9px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .4s}
+#links{display:flex;justify-content:center;gap:4px;margin-top:18px;pointer-events:auto}#links>*{display:block;text-align:left;min-width:150px;min-height:56px;padding:9px 16px;background:var(--ui);color:var(--bg);transition:transform .25s}#links a:hover{transform:scale(1.04)}#links b{display:block;font-weight:800}#links span span{opacity:.75}#links a span{overflow-wrap:anywhere}
 #under .cta{display:inline-flex;align-items:center;pointer-events:auto;margin-top:14px;min-height:48px;padding:0 24px;background:var(--ui);color:var(--bg);font-weight:800;transition:background .4s,color .4s,transform .25s}
 #under .cta:hover{transform:scale(1.06)}
 .out{opacity:0!important;pointer-events:none!important}.out *{pointer-events:none!important}
@@ -48,11 +49,11 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 #sheet.on{transform:translate(0,-50%);visibility:visible;transition:transform .8s cubic-bezier(.7,0,.15,1)}
 #sheet h2{font-weight:850;font-size:clamp(32px,3vw,44px);line-height:.92;letter-spacing:-.04em;margin:0 48px 14px 0;text-transform:uppercase}
 #sheet p{margin:0 0 14px;font-size:17px;line-height:1.42}
-#sheet .m{font-size:18px;overflow-x:auto;overflow-y:hidden;padding:2px 0 14px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;padding:11px 0;border-top:2px solid var(--bg);min-height:48px}.it b{font-weight:800;font-size:18px;line-height:1.2}.it span{grid-row:2;font-size:15px;line-height:1.35}.it i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:15px;white-space:nowrap}.it.soon i{font-weight:500}a.it{transition:background .25s,color .25s,padding .25s}a.it:hover{background:var(--bg);color:var(--ui);padding-inline:10px}
+.list{border-bottom:2px solid var(--bg);margin-bottom:16px}
 #sheet label{font-weight:800;display:block}
 #sheet input{width:100%;height:44px;margin:0;accent-color:var(--bg)}
 #sheet small{font-size:14px;display:block}
-.go{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:var(--bg);color:var(--ui);font-weight:800;margin-top:12px}
 .x{position:absolute;right:14px;top:14px;width:46px;height:46px;font-size:28px;line-height:1;display:grid;place-items:center}
 
 #profile{position:fixed;inset:0;z-index:5;background:#ece7dc;color:#141414;overflow-y:auto;clip-path:inset(100% 0 0 0);visibility:hidden;transition:clip-path .9s cubic-bezier(.7,0,.15,1),visibility 0s .9s;padding:92px 20px 120px}
@@ -74,7 +75,7 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:0;padding:0 11px}
 #title div{font-stretch:78%}
 #sheet{left:12px;right:12px;width:auto;top:auto;bottom:70px;max-height:60svh;padding:20px;transform:translateY(calc(100% + 90px))}#sheet.on{transform:none}
-#sheet h2{font-size:30px}#sheet p{font-size:16px;margin-bottom:8px}#sheet .m{padding-bottom:8px;font-size:17px}
+#sheet h2{font-size:30px}#sheet p{display:none}#links{flex-direction:column;margin:14px 20px 0}#links>*{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:6px 14px}#desc{line-height:1.66}
 #profile{padding-inline:16px}#profile .g{grid-template-columns:1fr}#profile .r{grid-template-columns:minmax(0,1fr) auto}#profile .r span:nth-child(2){grid-row:2}
 }
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
@@ -85,7 +86,7 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 <h1 class="sr">Sarim Tariq, quantitative research</h1>
 <div class="sr" id="plain"></div>
 <div id="title" aria-hidden="true"><div></div></div>
-<div id="under"><div class="m" id="eq"></div><button id="open" class="cta"></button><a id="git" class="cta" href="https://github.com/sarimtariq23" hidden>Find me on GitHub ↗</a></div>
+<div id="under"><p id="desc"><span></span></p><button id="open" class="cta"></button><div id="links" hidden></div></div>
 <div class="hud tl"><span>Sarim Tariq</span></div>
 <div class="hud tr"><span id="count"></span><div class="ruler" id="ruler"></div></div>
 <div class="hud bl"><span id="clock"></span></div>
@@ -105,35 +106,36 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 </section>
 <div id="load" role="status">0%</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script type="module">
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const tex = s => { try { return katex.renderToString(s); } catch { return ''; } };
-const RASCH = 'https://sarimtariq23.github.io/sarimtariq.com/rasch-model.html', GIT = 'https://github.com/sarimtariq23';
+const RASCH = 'https://sarimtariq23.github.io/sarimtariq.com/rasch-model.html';
+// Contact links. An empty one is shown as "coming soon".
+const GIT = 'https://github.com/sarimtariq23', LINKEDIN = '', EMAIL = '';
 
-// The eight stops. The same blocks build every one of them.
-// cam: position, target, extra distance on a portrait screen. fog: how fast it fades with depth.
+// The five stops. The same blocks build every one of them.
+// w: which scene of the shader it shows. cam: position, target, extra distance on a portrait screen. fog: how fast it fades with depth.
+// list: the articles of a section, as [title, one line, link]. Without a link an article is shown as coming soon.
 const STOPS = [
-  { title: '', eq: 'x_t=s_t+\\varepsilon_t', open: 'Find the structure', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
-  { title: 'PSX|research', eq: 'm_t=\\tfrac{1}{2}(a_t+b_t)', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
-    h: 'PSX quantitative research', t: 'Intraday tick data, liquidity and cost-aware backtesting, fed by a collector I built myself. You are flying through an order book: bids on one side, asks on the other, trades in the gap.', k: 'Spread', v: .22, note: 'Simulated order book.', a: ['collector/', 'Read the collector article'] },
-  { title: 'Adaptive|filters', eq: 'w^\\ast\\propto(\\Gamma+\\mu T+\\rho D^\\top D)^{-1}\\gamma', bg: ['#b82a02', '#ff5a1f'], ui: '#1c0600', chip: '#ff7a45', cam: [[1.6, 1.1, 9.4], [0, 0, 0], 1.25], fog: .05,
-    h: 'Adaptive financial filters', t: 'Momentum as signal extraction. Noise pours in from the left and the filter squeezes it into one estimate. The white line is the true signal: smooth harder and you will see the estimate fall behind it.', k: 'Smoothing', v: .4 },
-  { title: 'The Rasch|model', eq: 'P(X=1\\mid\\theta)=\\dfrac{1}{1+e^{-(\\theta-b)}}', bg: ['#b9bfe0', '#e4e6f3'], ui: '#0d0f2b', cam: [[-5.6, 4.4, 8.6], [0, -.2, 0], 1.55], fog: .05,
-    h: 'The Rasch model', t: 'Measuring what you cannot see. Each slat is one test item. Along it, the chance of a right answer climbs with ability, and the red ridge marks fifty-fifty.', k: 'Item difficulty', v: .5, a: [RASCH, 'Read the article'] },
-  { title: 'Machine|learning', eq: '\\theta_{k+1}=\\theta_k-\\eta\\,\\nabla L(\\theta_k)', bg: ['#12031f', '#3a0b52'], ui: '#ffd9ef', cam: [[0, 6.2, 8.8], [0, -1.1, 0], 1.5], fog: .06,
-    h: 'Machine learning for finance', t: 'Features, validation and model risk. The white blocks are models learning by rolling downhill. Raise the learning rate and they start to overshoot.', k: 'Learning rate', v: .2 },
-  { title: 'Regression|is a|shadow', eq: '\\hat y=X(X^\\top X)^{-1}X^\\top y', bg: ['#e0b100', '#ffdf3a'], ui: '#1a1400', cam: [[5.3, 4., 9.4], [0, 0, 0], 1.5], fog: .03,
-    h: 'Regression is a shadow', t: 'Least squares is a projection. The cloud is your data, the dark patch is its shadow on the plane your features can reach, and the red lines are the residuals.', k: 'Residual size', v: .55 },
-  { title: 'Linear|algebra', eq: 'P^4=I', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[3.7, 2.9, 6.9], [0, 0, 0], 1.75], fog: .02,
-    h: 'Linear algebra for quant finance', t: 'A book built from first principles. A quarter turn is a permutation matrix, and four of them bring you back to where you began. The slider applies a shear.', k: 'Shear', v: 0 },
-  { title: 'Let\'s|talk', eq: '\\sqrt n\\,(\\bar X_n-\\mu)\\xrightarrow{d}\\mathcal N(0,\\sigma^2)', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
+  { w: 0, title: '', open: 'Find the structure', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
+  { w: 1, title: 'PSX quant|trading|system', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
+    h: 'PSX Quant Trading System', d: 'Building a trading system for the Pakistan Stock Exchange, from raw data to live trades. Each part has its own article: how it works, what went wrong and what I learned.',
+    list: [['The collector', 'Records the market's trades and quotes after each close', 'collector/'], ['The cleaner', 'Turns raw records into data a study can trust'], ['The backtester', 'Tests an idea with real trading costs included'], ['The trader', 'Takes what survives testing to the live market']], k: 'Move the spread', v: .22, note: 'The scene is a simulated order book: bids on one side, asks on the other.' },
+  { w: 6, title: 'Linear|algebra', small: 'for quantitative finance', bg: ['#0a1470', '#2438d6'], ui: '#ffffff', cam: [[3.7, 2.9, 6.9], [0, 0, 0], 1.75], fog: .02,
+    h: 'Linear Algebra for Quantitative Finance', d: 'Linear algebra you can see and use. Interactive visuals build the intuition, and a book I\'m writing alongside them works through the theory and applies it to finance.',
+    list: [['The Rubik\'s cube', 'Every turn is a matrix, and order matters'], ['Row reduction', 'What solving equations does to planes in space'], ['Regression is a shadow', 'Least squares is a projection']], k: 'Shear the cube', v: 0 },
+  { w: 3, title: 'Research|articles', bg: ['#b9bfe0', '#e4e6f3'], ui: '#0d0f2b', cam: [[-5.6, 4.4, 8.6], [0, -.2, 0], 1.55], fog: .05,
+    h: 'Research Articles', d: 'One mathematical model at a time. Each article builds the model from first principles, lets you change it, and asks where it is useful, in markets and beyond.',
+    list: [['The Rasch model', 'Measuring what you cannot see', RASCH], ['Adaptive filters', 'Separating a trend from the noise around it']], k: 'Change the item difficulty', v: .5, note: 'The scene is the Rasch model. Each slat is one test item, and the red ridge marks a fifty-fifty chance.' },
+  { w: 7, title: 'Let\'s|talk', d: 'This site is where I document what I\'m learning and building in quantitative finance. If something here interests you, or you find a mistake, I\'d like to hear from you.', bg: ['#d9d2c3', '#f4f0e7'], ui: '#161412', cam: [[0, 2.7, 9.8], [0, 1.35, 0], 1.7], fog: .02 },
 ];
 const NS = STOPS.length;
-$('#plain').innerHTML = STOPS.filter(s => s.h).map(s => `<h2>${s.h}</h2><p>${s.t}</p>${s.a ? `<a href="${s.a[0]}">${s.a[1]}</a>` : ''}`).join('') + `<a href="${GIT}">GitHub</a>`;
-$('#ruler').innerHTML = STOPS.map((s, i) => `<button data-i="${i}" aria-label="${s.h || ['Start', 'Connect'][+(i > 0)]}"></button>`).join('');
+const row = ([t, l, u]) => u ? `<a class="it" href="${u}"><b>${t}</b><span>${l}</span><i>Read →</i></a>` : `<div class="it soon"><b>${t}</b><span>${l}</span><i>Coming soon</i></div>`;
+const link = (t, u, v) => u ? `<a href="${u}"${u[0] === 'h' ? ' target="_blank" rel="noopener"' : ''}><b>${t}</b><span>${v}</span></a>` : `<span class="no"><b>${t}</b><span>Coming soon</span></span>`;
+$('#links').innerHTML = link('GitHub', GIT, GIT.split('/').pop()) + link('LinkedIn', LINKEDIN, 'Connect') + link('Email', EMAIL && 'mailto:' + EMAIL, EMAIL);
+$('#plain').innerHTML = STOPS.filter(s => s.h).map(s => `<h2>${s.h}</h2><p>${s.d}</p>${s.list.map(row).join('')}`).join('') + `<a href="${GIT}">GitHub</a>`;
+$('#ruler').innerHTML = STOPS.map((s, i) => `<button data-i="${i}" aria-label="${s.h || ['Start', 'Contact'][+(i > 0)]}"></button>`).join('');
 $('#hint').textContent = touch ? 'Swipe to travel' : 'Scroll to travel, drag to look';
 const tickClock = () => { $('#clock').textContent = 'Lahore ' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi' }); }; tickClock(); setInterval(tickClock, 1000);
 const progress = p => { $('#load').textContent = Math.round(p * 100) + '%'; };
@@ -215,7 +217,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.ready]), new Promise(r => setTimeout(r, 3500))]); progress(.5);
   const cv = $('#gl'), R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); R.autoClear = false; T.ColorManagement.enabled = false; R.outputColorSpace = T.LinearSRGBColorSpace;
   const small = touch || innerWidth < 760; let dpr = Math.min(devicePixelRatio, small ? 1.75 : 2);
-  const col = h => new T.Color(h), BGS = STOPS.map(s => s.bg.map(col)), K = STOPS.map(s => s.v || 0), Kt = [...K];
+  const col = h => new T.Color(h), BGS = STOPS.map(s => s.bg.map(col)), K = Array(8).fill(0), Kt = [...K]; STOPS.forEach(s => { K[s.w] = Kt[s.w] = s.v || 0; });
 
   // ---------- blocks ----------
   const U = { uT: { value: 0 }, uM: { value: 0 }, uN: { value: 0 }, uFl: { value: .03 }, uA: { value: 0 }, uB: { value: 1 }, uK: { value: K }, uRo: { value: new T.Vector3() }, uRd: { value: new T.Vector3(0, 0, 1) }, uPA: { value: 0 }, uVel: { value: 0 }, uF: { value: .03 }, uD0: { value: 10 }, uBg0: { value: col('#000') }, uBg1: { value: col('#000') }, uRes: { value: new T.Vector2(1, 1) }, cam: { value: new T.Vector3() } };
@@ -261,22 +263,22 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     const port = ss(1.25, .5, asp), e = ss(0, 1, f), one = (s, o, t) => { const [p, q, k] = STOPS[s].cam; t.fromArray(q); o.fromArray(p).sub(t).multiplyScalar(mix(1, k, port)).add(t); };
     one(a, P, Q); one(b, A3, B3); P.lerp(A3, e); Q.lerp(B3, e); const d = P.distanceTo(Q); P.sub(Q); if (live) { P.applyAxisAngle(new T.Vector3(0, 1, 0), yaw + mxs * .16); const ri = new T.Vector3(P.z, 0, -P.x).normalize(); P.applyAxisAngle(ri, tilt + mys * .09); P.multiplyScalar(1 + Math.sin(f * Math.PI) * .22); } P.add(Q);
     cam.aspect = asp; cam.position.copy(P); cam.lookAt(Q); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    U.cam.value.copy(P); U.uD0.value = d; U.uF.value = mix(STOPS[a].fog, STOPS[b].fog, e) * mix(1, .75, port); U.uBg0.value.lerpColors(BGS[a][0], BGS[b][0], e); U.uBg1.value.lerpColors(BGS[a][1], BGS[b][1], e); U.uA.value = a; U.uB.value = b; U.uM.value = f;
+    U.cam.value.copy(P); U.uD0.value = d; U.uF.value = mix(STOPS[a].fog, STOPS[b].fog, e) * mix(1, .75, port); U.uBg0.value.lerpColors(BGS[a][0], BGS[b][0], e); U.uBg1.value.lerpColors(BGS[a][1], BGS[b][1], e); U.uA.value = STOPS[a].w; U.uB.value = STOPS[b].w; U.uM.value = f;
   }
 
   // ---------- index: a curved wall of live scenes ----------
-  const wall = new T.Scene(), wcam = new T.PerspectiveCamera(60, 1, .1, 60), CR = 4, CA = Math.PI * 2 / NS, CW = CA * .87, CHH = CR * CW / 1.5, RH = CHH + .42, cards = [], thumbs = STOPS.map(() => RT(small ? 420 : 600, small ? 280 : 400, { samples: 2 }));
+  const wall = new T.Scene(), wcam = new T.PerspectiveCamera(60, 1, .1, 60), CR = 4, WC = NS * 2, CA = Math.PI * 2 / WC, CW = CA * .87, CHH = CR * CW / 1.5, RH = CHH + .42, cards = [], thumbs = STOPS.map(() => RT(small ? 420 : 600, small ? 280 : 400, { samples: 2 }));
   { const g = new T.PlaneGeometry(1, CHH, 24, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i) * CW; p.setXYZ(i, Math.sin(a) * CR, p.getY(i), -Math.cos(a) * CR); }
     const lg = g.clone(), lp = lg.attributes.position; for (let i = 0; i < lp.count; i++) lp.setY(i, lp.getY(i) / CHH * .2 - CHH / 2 - .14);
     const mats = thumbs.map(t => new T.MeshBasicMaterial({ map: t.texture, side: T.DoubleSide })), labs = STOPS.map((s, i) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 73; const q = c.getContext('2d'); q.fillStyle = '#f3efe6'; q.font = '800 46px Archivo, sans-serif'; q.textBaseline = 'middle'; q.fillText(s.h || ['Sarim Tariq', 'Let\'s talk'][+(i > 0)], 0, 38); const t = new T.CanvasTexture(c); return new T.MeshBasicMaterial({ map: t, transparent: true, side: T.DoubleSide }); });
-    for (let r = -2; r <= 2; r++) for (let c = 0; c < NS; c++) { const m = new T.Mesh(g, mats[0]), l = new T.Mesh(lg, labs[0]); m.rotation.y = l.rotation.y = -c * CA; wall.add(m, l); cards.push({ m, l, r, c, mats, labs }); } }
+    for (let r = -2; r <= 2; r++) for (let c = 0; c < WC; c++) { const m = new T.Mesh(g, mats[0]), l = new T.Mesh(lg, labs[0]); m.rotation.y = l.rotation.y = -c * CA; wall.add(m, l); cards.push({ m, l, r, c, mats, labs }); } }
   const wl = { on: false, k: 0, yaw: 0, y: 0, vy: 0, vyaw: 0, pick: null }, worldAt = (c, r) => (((c + r * 3) % NS) + NS) % NS;
   function layout() { for (const o of cards) { const row = Math.round(wl.y / RH) + o.r, k = worldAt(o.c, row); o.k = k; o.row = row; o.m.material = o.mats[k]; o.l.material = o.labs[k]; o.m.position.y = o.l.position.y = wl.y - row * RH; } }
   function thumb(k) { const w = thumbs[k].width, h = thumbs[k].height; aimAt(k, k, 0, w / h, false); cam.clearViewOffset(); U.uPA.value = 0; U.uRes.value.set(w, h); R.setRenderTarget(thumbs[k]); R.clear(); R.render(scene, cam); }
   U.uT.value = 12; for (let k = 0; k < NS; k++) { thumb(k); progress(.65 + .35 * (k + 1) / NS); await new Promise(r => setTimeout(r)); }
 
   // ---------- travelling ----------
-  const from = location.hash === '#psx' ? 1 : 0; let stop = from, pull = 0, pos = still ? from : from - .999, speed = 0, lock = 0, shown = -1, holding = false, t0 = performance.now(), panel = false, view = 'work'; const mod = i => ((i % NS) + NS) % NS;
+  const from = Math.max(0, ['', '#psx', '#linear-algebra', '#research', '#contact'].indexOf(location.hash)); let stop = from, pull = 0, pos = still ? from : from - .999, speed = 0, lock = 0, shown = -1, holding = false, t0 = performance.now(), panel = false, view = 'work'; const mod = i => ((i % NS) + NS) % NS;
   const step = d => { stop += d; pull = 0; }, goTo = i => { let d = mod(i - stop); if (d > NS / 2) d -= NS; stop += d; pull = 0; };
   function setView(v) {
     view = v; $('#profile').classList.toggle('on', v === 'profile'); if (v !== 'work') setPanel(false);
@@ -288,11 +290,15 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   $('#ruler').onclick = e => { const i = e.target.dataset.i; if (i) { goTo(+i); setView('work'); } };
   $('#open').onclick = () => { const k = mod(stop); if (k === 0) step(1); else setPanel(true); };
   function setPanel(on) { const s = STOPS[mod(stop)]; panel = on && !!s.h; $('#sheet').classList.toggle('on', panel); if (panel) fill(); }
-  function fill() { const k = mod(stop), s = STOPS[k]; if (!s.h) return setPanel(false); $('#sheet').innerHTML = `<button class="x" aria-label="Close">×</button><h2>${s.h}</h2><p>${s.t}</p><div class="m">${tex(s.eq)}</div><label for="knob">${s.k}</label><input id="knob" type="range" min="0" max="100" value="${Math.round(Kt[k] * 100)}">${s.note ? `<small>${s.note}</small>` : ''}${s.a ? `<a class="go" href="${s.a[0]}">${s.a[1]} ↗</a>` : ''}`; $('#knob').oninput = e => { Kt[k] = e.target.value / 100; }; $('#sheet .x').onclick = () => { setPanel(false); cv.focus({ preventScroll: true }); }; }
+  function fill() { const k = mod(stop), s = STOPS[k]; if (!s.h) return setPanel(false); $('#sheet').innerHTML = `<button class="x" aria-label="Close">×</button><h2>${s.h}</h2><p>${s.d}</p><div class="list">${s.list.map(row).join('')}</div><label for="knob">${s.k}</label><input id="knob" type="range" min="0" max="100" value="${Math.round(Kt[s.w] * 100)}">${s.note ? `<small>${s.note}</small>` : ''}`; $('#knob').oninput = e => { Kt[s.w] = e.target.value / 100; }; $('#sheet .x').onclick = () => { setPanel(false); cv.focus({ preventScroll: true }); }; }
   // size the title so its widest line fills a phone, and hang the equation just below it
   let chars = [], titlePx = 100;
-  function fit() { const d = $('#title div'), s = STOPS[shown], n = Math.max(1, s.title.split('|').length); d.style.fontSize = '100px'; const w = Math.max(1, ...$$('#title .ln').map(l => l.offsetWidth ? (() => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width; })() : 1)); const px = Math.min(100 * W * (W < 760 ? .92 : .74) / w, H * (W < 760 ? .34 : .5) / n, W < 760 ? W * .3 : W * .135); d.style.fontSize = px + 'px'; titlePx = px; $('#under').style.top = Math.min(H / 2 + (s.title ? px * .84 * n / 2 + 16 : H * (W < 760 ? .16 : .24)), H - (W < 760 ? 200 : 180)) + 'px'; }
-  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : []; $('#title').classList.toggle('three', lines.length > 2); $('#title div').innerHTML = lines.map(l => `<span class="ln">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#eq').innerHTML = k ? tex(s.eq) : ''; $('#open').textContent = s.open || 'Open project'; $('#open').hidden = k === NS - 1; $('#git').hidden = k !== NS - 1; fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); mark(); if (panel) fill(); }
+  function fit() {
+    const d = $('#title div'), s = STOPS[shown], un = $('#under'), port = W < 760; d.style.translate = 'none'; d.style.fontSize = '100px'; if (!s.title) { un.style.top = 36 + Math.min(H / 2 + H * (port ? .16 : .24), H - (port ? 200 : 180)) + 'px'; return; }
+    const w = Math.max(1, ...$$('#title .ln').map(l => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width; })), n = d.offsetHeight / 100, top = port ? 72 : 64, end = H - (port ? 76 : 84), uh = un.offsetHeight, px = Math.min(100 * W * (port ? .92 : .74) / w, (end - top - uh - 18) / n, W * (port ? .3 : .115)); d.style.fontSize = px + 'px'; titlePx = px;
+    const all = px * n + 18 + uh, y = top + (end - top - all) / 2; d.style.translate = `0 ${y + px * n / 2 - H / 2}px`; un.style.top = y + px * n + 18 + 'px';
+  }
+  function show(k) { shown = k; const s = STOPS[k], lines = s.title ? s.title.split('|') : []; if (s.small) lines.push(s.small); $('#title div').innerHTML = lines.map(l => `<span class="ln${l === s.small ? ' sm' : ''}">${[...l].map(c => c === ' ' ? '&nbsp;' : `<span class="ch">${c}</span>`).join('')}</span>`).join(''); chars = $$('#title .ch').map(e => ({ e, x: [...e.parentNode.children].indexOf(e) - (e.parentNode.children.length - 1) / 2, a: Math.random() - .5, b: Math.random() - .5, d: Math.random() })); $('#desc').hidden = !s.d; $('#desc span').textContent = s.d || ''; $('#open').textContent = s.open || 'See the articles'; $('#open').hidden = k === NS - 1; $('#links').hidden = k !== NS - 1; fit(); $('#count').textContent = `${k + 1} / ${NS}`; $$('#ruler button').forEach((b, i) => b.setAttribute('aria-current', i === k)); mark(); if (panel) fill(); }
 
   // ---------- input ----------
   let dn = null, pa = 0, paT = 0; const ray = new T.Raycaster(), nd = new T.Vector2(9, 9); const setN = e => { nd.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); mx = nd.x; my = nd.y; };
@@ -320,7 +326,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     if (!holding && now - last > 160) pull += (0 - pull) * kf(9);
     const want = stop + pull, before = pos; if (still) pos = Math.abs(want - pos) < .01 ? want : mix(pos, want, kf(9)); else { const acc = holding ? 90 : 17, damp = 2 * Math.sqrt(acc); speed += ((want - pos) * acc - speed * damp) * dt; pos += speed * dt; if (!holding && Math.abs(want - pos) < .0004 && Math.abs(speed) < .002) { pos = want; speed = 0; } }
     const vel = dt ? clamp((pos - before) / dt, -3, 3) : 0; vs = mix(vs, still ? 0 : vel, kf(7)); const a = Math.floor(pos + 1e-6), f = clamp(pos - a, 0, 1), near = mod(Math.round(pos)), fr = pos - Math.round(pos); if (near !== shown) show(near);
-    for (let i = 0; i < NS; i++) K[i] = mix(K[i], Kt[i], kf(6)); if (!dn) { yawT *= 1 - kf(.7); tiltT *= 1 - kf(.7); } yaw = mix(yaw, yawT, kf(6)); tilt = mix(tilt, tiltT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, wl.on ? 0 : paT, kf(paT > pa ? 7 : 2.5));
+    for (let i = 0; i < 8; i++) K[i] = mix(K[i], Kt[i], kf(6)); if (!dn) { yawT *= 1 - kf(.7); tiltT *= 1 - kf(.7); } yaw = mix(yaw, yawT, kf(6)); tilt = mix(tilt, tiltT, kf(6)); mxs = mix(mxs, mx, kf(3)); mys = mix(mys, my, kf(3)); pa = mix(pa, wl.on ? 0 : paT, kf(paT > pa ? 7 : 2.5));
     wl.k = clamp(wl.k + (wl.on ? 1 : -1) * dt / (still ? .05 : 1.25), 0, 1); const wk = wl.k * wl.k * (3 - 2 * wl.k), cover = view === 'profile' && $('#profile').classList.contains('on') && now - t0 > 1000;
     // letters scatter as the blocks do
     const vis = wl.k > .02 || panel || view === 'profile' ? 0 : 1; tv = mix(tv, vis, kf(8)); const af = Math.abs(fr); for (const c of chars) { const m = ss(0, .44, af * (1 + c.d * .4)), o = (1 - m) * tv; c.e.style.opacity = o.toFixed(3); c.e.style.transform = `translate(${(c.a * m * 180 + c.x * m * .11 * titlePx).toFixed(2)}px,${(-Math.sign(fr) * m * 130 + c.b * m * 160).toFixed(2)}px) rotate(${(c.a * m * 50).toFixed(2)}deg)`; } $('#under').classList.toggle('out', af > .12 || !vis);
@@ -333,7 +339,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
       if (wl.on && !dn) { wl.vyaw = mix(wl.vyaw, still ? 0 : .0011, kf(2.2)); wl.vy *= 1 - kf(3); wl.yaw += wl.vyaw; wl.y += wl.vy; } if (wl.pick) { wl.yaw = mix(wl.yaw, wl.pick.yaw, kf(7)); wl.y = mix(wl.y, wl.pick.y, kf(7)); }
       layout(); turn = (turn + 1) % NS; thumb(turn); const asp = W / H, full = 2 * Math.atan(Math.min(CHH / 2, CR * Math.sin(CW / 2) / asp) / CR) * 57.3, wide = asp < 1 ? 78 : 62; wcam.fov = mix(full, wide, wk); wcam.position.set(0, 0, 0); wcam.rotation.set(0, -wl.yaw, 0); wcam.updateProjectionMatrix(); wcam.updateMatrixWorld(); R.setClearColor('#0b0b0d', 1); R.setRenderTarget(wallT); R.clear(); R.render(wall, wcam); R.setClearColor('#000', 0);
     }
-    if (!cover) { const q = post.u; q.w.value = ss(0, .3, wl.k); q.v.value = clamp(vs * .55, -1, 1) + (wl.on ? clamp(wl.vyaw * 4, -.5, .5) : 0); q.t.value = clock % 97; q.lens.value = wk; const bright = i => (STOPS[mod(i)].bg[1] > '#b' || [2, 5].includes(mod(i)) ? .25 : .95); q.gl.value = mix(bright(a), bright(a + 1), f); R.setRenderTarget(null); R.render(post.s, oc); }
+    if (!cover) { const q = post.u; q.w.value = ss(0, .3, wl.k); q.v.value = clamp(vs * .55, -1, 1) + (wl.on ? clamp(wl.vyaw * 4, -.5, .5) : 0); q.t.value = clock % 97; q.lens.value = wk; const bright = i => (STOPS[mod(i)].bg[1] > '#b' ? .25 : .95); q.gl.value = mix(bright(a), bright(a + 1), f); R.setRenderTarget(null); R.render(post.s, oc); }
     // keep it smooth on slower devices: lower the resolution first, then the number of blocks
     if (raw < 200 && !busy) { frames++; slow += raw; if (frames === 50) { const avg = slow / frames; frames = slow = 0; if (avg > 27 && !document.hidden) { if (dpr > 1.05) { dpr = Math.max(1, dpr - .35); size(); } else if (count > 96) { count = Math.max(96, Math.round(count * .8)); build(count); } } } } if (busy && now - t0 > 3500) busy = false;
     requestAnimationFrame(frame);
