@@ -41,7 +41,8 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 #desc{margin:0 auto;font-size:clamp(16px,1.3vw,19px);line-height:1.45;font-weight:550;text-wrap:balance}
 #title,#desc{color:var(--ink)}
 #desc{text-shadow:0 0 2px var(--glow),0 0 4px var(--glow),0 0 9px var(--glow),0 0 18px var(--glow)}
-#links{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:4px;margin-top:14px;pointer-events:auto;text-align:left}#links>*{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 14px;background:var(--ui);color:var(--bg);transition:transform .25s}#links a:hover{transform:scale(1.03)}#links b{font-weight:800}#links span span{opacity:.75}
+#links{display:grid;grid-template-columns:1fr 1fr 2.6fr;gap:4px;margin-top:14px;pointer-events:auto;text-align:left}#links>*{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 14px;background:var(--ui);color:var(--bg);transition:transform .25s}#links a:hover{transform:scale(1.03)}#links b{font-weight:800}#links span span{opacity:.75}
+#links .mail{padding:0;background:none;gap:4px;align-items:stretch}.mail a,.mail button{display:flex;align-items:center;background:var(--ui);color:var(--bg);transition:transform .25s}.mail a{flex:1;justify-content:space-between;gap:10px;padding:6px 14px}.mail button{flex:none;width:84px;justify-content:center;gap:6px;font-weight:800}.mail button:hover{transform:scale(1.03)}.mail .done svg{display:none}
 #under .cta{display:inline-flex;align-items:center;pointer-events:auto;margin-top:14px;min-height:48px;padding:0 24px;background:var(--ui);color:var(--bg);font-weight:800;transition:background .4s,color .4s,transform .25s}
 #tip{margin:12px 20px 0;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg);line-height:1.4;font-weight:600}
 #under .cta:hover{transform:scale(1.06)}
@@ -82,6 +83,7 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 #profile{padding-inline:16px}#profile .g{grid-template-columns:1fr}#profile .r{grid-template-columns:minmax(0,1fr) auto}#profile .r span:nth-child(2){grid-row:2}
 }
 @media(max-height:480px){#desc{font-size:15px;line-height:1.4}}
+@media(max-width:379px){.mail button{width:56px}.mail button:not(.done) span{display:none}.mail .done{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
@@ -136,7 +138,11 @@ const STOPS = [
 const NS = STOPS.length;
 const row = ([t, l, u]) => u ? `<a class="it" href="${u}"><b>${t}</b><span>${l}</span><i>Read →</i></a>` : `<div class="it soon"><b>${t}</b><span>${l}</span><i>Coming soon</i></div>`;
 const link = (t, u, v) => u ? `<a href="${u}"${u[0] === 'h' ? ' target="_blank" rel="noopener"' : ''}><b>${t}</b><span>${v}</span></a>` : `<span class="no"><b>${t}</b><span>Coming soon</span></span>`;
-$('#links').innerHTML = link('GitHub', GIT, '↗') + link('LinkedIn', LINKEDIN, '↗') + link('Email', EMAIL && 'mailto:' + EMAIL, EMAIL);
+$('#links').innerHTML = link('GitHub', GIT, '↗') + link('LinkedIn', LINKEDIN, '↗') + (EMAIL ? `<div class="mail">${link('Email', 'mailto:' + EMAIL, EMAIL)}<button id="copy" aria-label="Copy email address"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 5.5h8v8h-8z"/><path d="M10.5 5.5v-3h-8v8h3"/></svg><span aria-live="polite">Copy</span></button></div>` : link('Email', '', ''));
+if (EMAIL) $('#copy').onclick = async () => {
+  let ok = true; try { await navigator.clipboard.writeText(EMAIL); } catch { const t = document.createElement('textarea'); t.value = EMAIL; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } t.remove(); }
+  const b = $('#copy'), w = b.lastChild; b.classList.add('done'); w.textContent = ok ? 'Copied' : 'Failed'; clearTimeout(b.t); b.t = setTimeout(() => { b.classList.remove('done'); w.textContent = 'Copy'; }, 2000);
+};
 $('#plain').innerHTML = STOPS.filter(s => s.h).map(s => `<h2>${s.h}</h2><p>${s.d}</p>${s.list.map(row).join('')}`).join('') + `<a href="${GIT}">GitHub</a>`;
 $('#ruler').innerHTML = STOPS.map((s, i) => `<button data-i="${i}" aria-label="${s.h || ['Start', 'Contact'][+(i > 0)]}"></button>`).join('');
 $('#tip').textContent = touch ? 'Swipe up to move to the next page' : 'Scroll to move to the next page'; $('#hint').textContent = touch ? 'Swipe to travel' : 'Scroll to travel, drag to look';
