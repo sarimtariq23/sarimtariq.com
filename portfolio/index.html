@@ -73,7 +73,7 @@ nav button[aria-current=true]{background:var(--ui);color:var(--bg)}
 .tl,.bl{left:16px}.tr{right:16px}.ruler,.bl,.br{display:none}
 nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:0;padding:0 11px}
 #title div{font-stretch:78%}
-#sheet{left:12px;right:12px;width:auto;top:auto;bottom:70px;max-height:52svh;padding:20px;transform:translateY(calc(100% + 90px))}#sheet.on{transform:none}
+#sheet{left:12px;right:12px;width:auto;top:auto;bottom:70px;max-height:60svh;padding:20px;transform:translateY(calc(100% + 90px))}#sheet.on{transform:none}
 #sheet h2{font-size:30px}#sheet p{font-size:16px;margin-bottom:8px}#sheet .m{padding-bottom:8px;font-size:17px}
 #profile{padding-inline:16px}#profile .g{grid-template-columns:1fr}#profile .r{grid-template-columns:minmax(0,1fr) auto}#profile .r span:nth-child(2){grid-row:2}
 }
@@ -94,9 +94,9 @@ nav{left:12px;right:12px;bottom:12px;transform:none}nav button{flex:1;min-width:
 <aside id="sheet" aria-live="polite"></aside>
 <section id="profile" aria-label="Profile">
   <h2>Every strategy is a hypothesis until the data says otherwise</h2>
-  <div class="g"><p>I study Accounting and Finance at LUMS, with a minor in Computer Science. I'm drawn to problems where a clean idea has to survive contact with real data, so I built my own tick collector for the Pakistan Stock Exchange.</p>
+  <div class="g"><p>I study Accounting and Finance at LUMS, with a minor in Computer Science. I'm drawn to problems where a clean idea has to survive contact with real data, so I designed and run my own tick collector for the Pakistan Stock Exchange.</p>
   <div>
-    <div class="r"><b>PSX research</b><span>Independent</span><span>Now</span></div>
+    <a class="r" href="collector/"><b>PSX research →</b><span>Read the collector article</span><span>Now</span></a>
     <div class="r"><b>CFA program</b><span>Investment foundations</span><span>Now</span></div>
     <div class="r"><b>Halan Microfinance Bank</b><span>Legal and compliance support</span><span>2026</span></div>
     <div class="r"><b>Grant Thornton Anjum Rahman</b><span>Audit intern</span><span>2026</span></div>
@@ -118,7 +118,7 @@ const RASCH = 'https://sarimtariq23.github.io/sarimtariq.com/rasch-model.html', 
 const STOPS = [
   { title: '', eq: 'x_t=s_t+\\varepsilon_t', open: 'Find the structure', bg: ['#0b0b0d', '#17171c'], ui: '#f3efe6', cam: [[0, -2.3, 11.2], [0, -.75, 0], 2.85], fog: .03 },
   { title: 'PSX|research', eq: 'm_t=\\tfrac{1}{2}(a_t+b_t)', bg: ['#021114', '#07313a'], ui: '#c9fff0', cam: [[0, 2.5, 4.8], [0, 1.0, -2.5], 1.12], fog: .1,
-    h: 'PSX quantitative research', t: 'Intraday tick data, liquidity and cost-aware backtesting, fed by a collector I built myself. You are flying through an order book: bids on one side, asks on the other, trades in the gap.', k: 'Spread', v: .22, note: 'Simulated order book.' },
+    h: 'PSX quantitative research', t: 'Intraday tick data, liquidity and cost-aware backtesting, fed by a collector I designed and operate. You are flying through an order book: bids on one side, asks on the other, trades in the gap.', k: 'Spread', v: .22, note: 'Simulated order book.', a: ['collector/', 'Read the collector article'] },
   { title: 'Adaptive|filters', eq: 'w^\\ast\\propto(\\Gamma+\\mu T+\\rho D^\\top D)^{-1}\\gamma', bg: ['#b82a02', '#ff5a1f'], ui: '#1c0600', chip: '#ff7a45', cam: [[1.6, 1.1, 9.4], [0, 0, 0], 1.25], fog: .05,
     h: 'Adaptive financial filters', t: 'Momentum as signal extraction. Noise pours in from the left and the filter squeezes it into one estimate. The white line is the true signal: smooth harder and you will see the estimate fall behind it.', k: 'Smoothing', v: .4 },
   { title: 'The Rasch|model', eq: 'P(X=1\\mid\\theta)=\\dfrac{1}{1+e^{-(\\theta-b)}}', bg: ['#b9bfe0', '#e4e6f3'], ui: '#0d0f2b', cam: [[-5.6, 4.4, 8.6], [0, -.2, 0], 1.55], fog: .05,
@@ -143,15 +143,18 @@ float h11(float n){return fract(sin(n*127.1)*43758.5453);}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}`;
 const BG = `uniform vec3 uBg0,uBg1;uniform vec2 uRes;vec3 bgc(vec2 u){vec2 q=u-vec2(.5,.46);q.x*=uRes.x/uRes.y;return mix(uBg0,uBg1,smoothstep(1.,.0,length(q)*1.05));}`;
-const VERT = `
-attribute vec2 aG;attribute vec4 aR;attribute vec4 aX;attribute vec4 aC;attribute vec4 aB;
-uniform float uT,uM,uN,uFl,uPA,uVel;uniform int uA,uB;uniform float uK[8];uniform vec3 uRo,uRd;
-varying vec3 vN,vC,vP;varying float vE,vD;
-${NOISE}
-struct S{vec3 p;vec3 s;vec4 q;vec3 c;float e;float a;};
+const QUAT = `
 vec4 qa(vec3 a,float t){return vec4(a*sin(t*.5),cos(t*.5));}
 vec4 qm(vec4 a,vec4 b){return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz),a.w*b.w-dot(a.xyz,b.xyz));}
-vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}`;
+// Pass 1 works out where each block is, once per block. The result is stored in buffers that pass 2 draws from,
+// so the expensive part does not run again for every corner of every block.
+const MOVE = `#version 300 es
+precision highp float;precision highp int;
+in vec2 aG;in vec4 aR,aX,aC,aB;out vec4 oP,oS,oQ,oC;
+uniform float uT,uM,uN,uFl,uPA;uniform int uA,uB;uniform float uK[8];uniform vec3 uRo,uRd;
+${NOISE}${QUAT}
+struct S{vec3 p;vec3 s;vec4 q;vec3 c;float e;float a;};
 float sig(float x,float t){return .95*sin(x*.62-t*.45)+.42*sin(x*1.45+t*.3);}
 float loss(vec2 p){return .1*dot(p,p)-1.7*exp(-dot(p-vec2(-1.9,.6),p-vec2(-1.9,.6))*.62)-2.7*exp(-dot(p-vec2(1.5,-.9),p-vec2(1.5,-.9))*.5)-1.2*exp(-dot(p-vec2(.4,2.4),p-vec2(.4,2.4))*.9)+.12*sin(p.x*2.3)*cos(p.y*2.)-.6;}
 S world(int k){
@@ -203,28 +206,40 @@ void main(){
     vec3 n=vec3(vn(a.p.xy*.55+uT*.2)-.5,vn(a.p.yz*.55+7.)-.5,vn(a.p.zx*.55+3.)-.5)+(aR.yzw-.5)*.75;float tw=w*2.4;vec3 p=mix(a.p,b.p,m);p.xz=mat2(cos(tw),-sin(tw),sin(tw),cos(tw))*p.xz;
     o.p=p+n*w*6.;vec4 bq=dot(a.q,b.q)<0.?-b.q:b.q;o.q=qm(qa(normalize(aR.xyz-.5+.001),w*7.),normalize(mix(a.q,bq,m)));o.s=mix(mix(a.s,b.s,m),vec3(.045+.03*aR.y),w*.85);o.c=mix(a.c,b.c,m);o.e=mix(a.e,b.e,m);o.a=mix(a.a,b.a,m)*(1.-w);
   }
-  vec3 to=o.p-uRo,pr=to-uRd*dot(to,uRd);float dd=dot(pr,pr),f=uPA*exp(-dd*1.5);o.p+=normalize(pr+vec3(.001))*f*.85+(aR.xyz-.5)*f*.9;o.q=qm(qa(normalize(aR.yzx-.5+.001),f*4.),o.q);o.e=max(o.e,f*.35);
-  vec3 l=position*o.s;vec4 mv=viewMatrix*vec4(o.p+qr(o.q,l),1.);vN=qr(o.q,normal);vC=o.c*mix(1.,.3+.7*smoothstep(-.5,.5,position.y),o.a);vE=o.e;vP=o.p;vD=-mv.z;gl_Position=projectionMatrix*mv;
+  if(uPA>.003){vec3 to=o.p-uRo,pr=to-uRd*dot(to,uRd);float dd=dot(pr,pr),f=uPA*exp(-dd*1.5);o.p+=normalize(pr+vec3(.001))*f*.85+(aR.xyz-.5)*f*.9;o.q=qm(qa(normalize(aR.yzx-.5+.001),f*4.),o.q);o.e=max(o.e,f*.35);}
+  oP=vec4(o.p,o.e);oS=vec4(o.s,o.a);oQ=o.q;oC=vec4(o.c,1.);
 }`;
-const FRAG = `precision highp float;varying vec3 vN,vC,vP;varying float vE,vD;uniform float uF,uD0;uniform vec3 cam;${BG}
-void main(){vec3 n=normalize(vN),v=normalize(cam-vP),L=normalize(vec3(-.45,.8,.55));float d=dot(n,L)*.5+.5,s=pow(max(dot(n,normalize(L+v)),0.),24.);
-vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-exp(-pow(max(vD-uD0*.8,0.)*uF,1.6));gl_FragColor=vec4(mix(c,bgc(gl_FragCoord.xy/uRes),f),vE*(1.-f));}`;
+// Pass 2 draws only the three faces of each block that can face the camera, and lights them per corner.
+const VERT = `
+attribute vec4 iP,iS,iQ,iC;uniform vec3 cam;uniform float uF,uD0;varying vec4 vC;varying float vE;
+${QUAT}
+void main(){
+  if(max(iS.x,max(iS.y,iS.z))<.0004){gl_Position=vec4(2.,2.,2.,1.);return;}
+  vec3 ld=qr(vec4(-iQ.xyz,iQ.w),cam-iP.xyz),sg=vec3(ld.x<0.?-1.:1.,ld.y<0.?-1.:1.,ld.z<0.?-1.:1.),l=position*sg,n=qr(iQ,normal*sg),w=iP.xyz+qr(iQ,l*iS.xyz),v=normalize(cam-w),L=vec3(-.4306,.7656,.5263);
+  vec3 b=iC.rgb*mix(1.,.3+.7*smoothstep(-.5,.5,l.y),iS.w);float d=dot(n,L)*.5+.5,s=pow(max(dot(n,normalize(L+v)),0.),24.);
+  vec3 c=b*(.2+.95*d*d)+b*s*.35+vec3(s*.12);c=mix(c,b*1.15+.06,iP.w);vec4 mv=viewMatrix*vec4(w,1.);float f=1.-exp(-pow(max(-mv.z-uD0*.8,0.)*uF,1.6));vC=vec4(c,f);vE=iP.w*(1.-f);gl_Position=projectionMatrix*mv;
+}`;
+const FRAG = `precision highp float;varying vec4 vC;varying float vE;${BG}
+void main(){gl_FragColor=vec4(mix(vC.rgb,bgc(gl_FragCoord.xy/uRes),vC.a),vE);}`;
 
 (async () => {
   const T = await import('three'); progress(.35);
   await Promise.race([Promise.all([document.fonts.load('900 100px Archivo'), document.fonts.ready]), new Promise(r => setTimeout(r, 3500))]); progress(.5);
   const cv = $('#gl'), R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); R.autoClear = false; T.ColorManagement.enabled = false; R.outputColorSpace = T.LinearSRGBColorSpace;
-  const small = touch || innerWidth < 760; let dpr = Math.min(devicePixelRatio, small ? 1.75 : 2);
+  const small = touch || innerWidth < 760, gl = R.getContext(), dpr = Math.min(devicePixelRatio, small ? 1.6 : 1.75);
+  const move = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, MOVE], [gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;out vec4 o;void main(){o=vec4(0.);}']]) { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(move, o); }
+  gl.transformFeedbackVaryings(move, ['oP', 'oS', 'oQ', 'oC'], gl.SEPARATE_ATTRIBS); gl.linkProgram(move); if (!gl.getProgramParameter(move, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(move)); const at = n => gl.getAttribLocation(move, n), loc = Object.fromEntries(['uT', 'uM', 'uN', 'uFl', 'uPA', 'uA', 'uB', 'uK', 'uRo', 'uRd'].map(n => [n, gl.getUniformLocation(move, n)]));
   const col = h => new T.Color(h), BGS = STOPS.map(s => s.bg.map(col)), K = STOPS.map(s => s.v || 0), Kt = [...K];
 
   // ---------- blocks ----------
   const U = { uT: { value: 0 }, uM: { value: 0 }, uN: { value: 0 }, uFl: { value: .03 }, uA: { value: 0 }, uB: { value: 1 }, uK: { value: K }, uRo: { value: new T.Vector3() }, uRd: { value: new T.Vector3(0, 0, 1) }, uPA: { value: 0 }, uVel: { value: 0 }, uF: { value: .03 }, uD0: { value: 10 }, uBg0: { value: col('#000') }, uBg1: { value: col('#000') }, uRes: { value: new T.Vector2(1, 1) }, cam: { value: new T.Vector3() } };
-  const scene = new T.Scene(), mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: U, blending: T.NoBlending }); let blocks = null;
+  const scene = new T.Scene(), mat = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: U, blending: T.NoBlending, side: T.DoubleSide }), sizes = []; let lod = 0;
   const fsq = new T.BufferGeometry(); fsq.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const FV = 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,.9999,1.);}';
   const back = new T.Mesh(fsq, new T.ShaderMaterial({ vertexShader: FV, fragmentShader: `precision highp float;varying vec2 vUv;${BG}void main(){gl_FragColor=vec4(bgc(vUv),0.);}`, uniforms: U, depthWrite: false, depthTest: false, blending: T.NoBlending })); back.frustumCulled = false; back.renderOrder = -1; scene.add(back);
   function build(n) {
-    const N = n * n, box = new T.BoxGeometry(1, 1, 1), g = new T.InstancedBufferGeometry(); g.index = box.index; g.setAttribute('position', box.attributes.position); g.setAttribute('normal', box.attributes.normal); g.instanceCount = N;
+    const N = n * n, g = new T.InstancedBufferGeometry(), V = [], F = [], I = []; [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(([a, b, c], f) => { for (const [u, v] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { const p = [0, 0, 0], q = [0, 0, 0]; p[a] = .5; p[b] = u; p[c] = v; q[a] = 1; V.push(...p); F.push(...q); } I.push(...[0, 1, 2, 0, 2, 3].map(i => i + f * 4)); });
+    g.setIndex(I); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(F, 3)); g.instanceCount = N;
     let s = 9173; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, G = new Float32Array(N * 2), r = new Float32Array(N * 4), X = new Float32Array(N * 4), C = new Float32Array(N * 4), B = new Float32Array(N * 4);
     // name: choose the pixel grid so that letters use about 88% of the blocks
     let px = [], cw = 0, ch = 0; for (let w = Math.round(n * 2.1); w > 40; w = Math.floor(w * .965)) { const c = document.createElement('canvas'); cw = c.width = w; ch = c.height = Math.round(w * .56); const q = c.getContext('2d', { willReadFrequently: true }); q.font = '900 100px Archivo, Arial Black, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'alphabetic'; const m = Math.max(q.measureText('SARIM').width, q.measureText('TARIQ').width), k = w * .985 / m; q.fillStyle = '#fff'; ['SARIM', 'TARIQ'].forEach((t, i) => { const kw = w * .985 / q.measureText(t).width; q.setTransform(kw, 0, 0, k * 1.18, w / 2, ch * (.475 + i * .47)); q.fillText(t, 0, 0); }); const d = q.getImageData(0, 0, w, ch).data; px = []; for (let y = 0; y < ch; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 120) px.push([x, y]); if (px.length <= N * .9) break; }
@@ -238,22 +253,29 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
       const o = ord[i]; if (o < 54 * m * m) { const f = o / (9 * m * m) | 0, t = o % (9 * m * m), a = (t % (3 * m) + .5) / m - 1.5, b = ((t / (3 * m) | 0) + .5) / m - 1.5, gap = v => (Math.round(v) + (v - Math.round(v)) * .88), u = gap(a), v = gap(b), w = f % 2 ? -1.47 : 1.47; C.set(f < 2 ? [w, u, v, f] : f < 4 ? [u, w, v, f] : [u, v, w, f], i * 4); } else C.set([0, 0, 0, -1], i * 4);
       const z = Math.sqrt(-2 * Math.log(rnd() || .5)) * Math.cos(6.2832 * rnd()), bin = clamp(Math.round(z / .16), -24, 24), k = bin; bins[k] = (bins[k] || 0) + 1; const lay = Math.floor(bins[k] / 26); peak = Math.max(peak, lay); B.set([bin, lay, 1 / m, part], i * 4);
     }
-    // the triple shares random numbers in the regression scene, elsewhere they should differ
-    for (const [k, a, z] of [['aG', G, 2], ['aR', r, 4], ['aX', X, 4], ['aC', C, 4], ['aB', B, 4]]) g.setAttribute(k, new T.InstancedBufferAttribute(a, z));
-    U.uN.value = n; U.uFl.value = 4.1 / peak; if (blocks) { scene.remove(blocks); blocks.geometry.dispose(); } blocks = new T.Mesh(g, mat); blocks.frustumCulled = false; scene.add(blocks);
+    // input of pass 1, and the four buffers it writes
+    const vao = gl.createVertexArray(), tf = gl.createTransformFeedback(); gl.bindVertexArray(vao);
+    for (const [k, a, z] of [['aG', G, 2], ['aR', r, 4], ['aX', X, 4], ['aC', C, 4], ['aB', B, 4]]) { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); if (at(k) >= 0) { gl.enableVertexAttribArray(at(k)); gl.vertexAttribPointer(at(k), z, gl.FLOAT, false, 0, 0); } }
+    gl.bindVertexArray(null); const out = ['iP', 'iS', 'iQ', 'iC'].map(k => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, N * 16, gl.DYNAMIC_COPY); const a = new T.GLBufferAttribute(b, gl.FLOAT, 4, 4, N); a.isInstancedBufferAttribute = true; a.meshPerAttribute = 1; g.setAttribute(k, a); return b; });
+    gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf); out.forEach((b, i) => gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, i, b)); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
+    const mesh = new T.Mesh(g, mat); mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh); sizes.push({ n, N, fl: 4.1 / peak, vao, tf, mesh }); R.resetState();
   }
-  let count = small ? 142 : 216; build(count); progress(.65);
+  function moveBlocks() {
+    const B = sizes[lod], v = n => U[n].value; sizes.forEach(b => { b.mesh.visible = b === B; }); gl.useProgram(move); gl.uniform1f(loc.uT, v('uT')); gl.uniform1f(loc.uM, v('uM')); gl.uniform1f(loc.uN, B.n); gl.uniform1f(loc.uFl, B.fl); gl.uniform1f(loc.uPA, v('uPA')); gl.uniform1i(loc.uA, v('uA')); gl.uniform1i(loc.uB, v('uB')); gl.uniform1fv(loc.uK, K); gl.uniform3f(loc.uRo, ...v('uRo')); gl.uniform3f(loc.uRd, ...v('uRd'));
+    gl.bindVertexArray(B.vao); gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.enable(gl.RASTERIZER_DISCARD); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, B.tf); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, B.N); gl.endTransformFeedback(); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); gl.disable(gl.RASTERIZER_DISCARD); gl.bindVertexArray(null); R.resetState();
+  }
+  for (const n of small ? [142, 112] : [216, 150]) build(n); progress(.65);
 
   // ---------- targets and post ----------
   const cam = new T.PerspectiveCamera(36, 1, .1, 200), RT = (w, h, o) => new T.WebGLRenderTarget(w, h, { type: T.UnsignedByteType, ...o });
   const main = RT(2, 2, { samples: 4 }), wallT = RT(2, 2, { samples: 4 }), b1 = RT(2, 2, { depthBuffer: false }), b2 = RT(2, 2, { depthBuffer: false });
   const quad = (f, u) => { const m = new T.Mesh(fsq, new T.ShaderMaterial({ vertexShader: FV, fragmentShader: 'precision highp float;varying vec2 vUv;' + f, uniforms: u, depthTest: false, depthWrite: false, blending: T.NoBlending })); m.frustumCulled = false; const s = new T.Scene(); s.add(m); return { s, u }; }, oc = new T.Camera();
-  const blur = quad('uniform sampler2D t;uniform vec2 d;uniform float pre;void main(){vec4 s=vec4(0.);float w=0.;for(int i=-7;i<=7;i++){float k=exp(-float(i*i)/20.);vec4 c=texture2D(t,vUv+d*float(i));s+=(pre>.5?vec4(c.rgb*c.a,1.):c)*k;w+=k;}gl_FragColor=s/w;}', { t: { value: null }, d: { value: new T.Vector2() }, pre: { value: 1 } });
-  const post = quad(`uniform sampler2D a,b,g;uniform float w,v,t,lens,gl;uniform vec2 r;${NOISE}
+  const blur = quad('uniform sampler2D t;uniform vec2 d,us,mx;uniform float pre;void main(){vec4 s=vec4(0.);float w=0.;for(int i=-7;i<=7;i++){float k=exp(-float(i*i)/20.);vec4 c=texture2D(t,clamp(vUv*us+d*float(i),vec2(0.),mx));s+=(pre>.5?vec4(c.rgb*c.a,1.):c)*k;w+=k;}gl_FragColor=s/w;}', { t: { value: null }, d: { value: new T.Vector2() }, us: { value: new T.Vector2(1, 1) }, mx: { value: new T.Vector2(1, 1) }, pre: { value: 1 } });
+  const post = quad(`uniform sampler2D a,b,g;uniform float w,v,t,lens,gl;uniform vec2 r,us,ug,mx;${NOISE}
   void main(){vec2 c=vUv-.5;float d2=dot(c,c);vec2 u=.5+c*(1.-lens*.32*(.5-d2)-abs(v)*.05*(1.-2.*d2));
   float n=vn(vec2(u.x*5.,u.y*11.+t*1.4))-.5,n2=vn(vec2(u.y*8.-t,u.x*16.))-.5;u+=vec2(n,n2*.6)*v*.11;vec2 s=(c*.6+vec2(n,.25))*v*.022;
-  vec3 A=vec3(texture2D(a,u+s).r,texture2D(a,u).g,texture2D(a,u-s).b);if(w>.001){vec3 B=vec3(texture2D(b,u+s).r,texture2D(b,u).g,texture2D(b,u-s).b);A=mix(A,B,w);}
-  A+=texture2D(g,u).rgb*gl*(1.-w);A*=1.-d2*.42;A+=(h21(vUv*r+fract(t)*61.)-.5)*.035;gl_FragColor=vec4(A,1.);}`, { a: { value: main.texture }, b: { value: wallT.texture }, g: { value: b1.texture }, w: { value: 0 }, v: { value: 0 }, t: { value: 0 }, lens: { value: 0 }, gl: { value: .9 }, r: { value: new T.Vector2() } });
+  vec3 A=vec3(texture2D(a,min((u+s)*us,mx)).r,texture2D(a,min(u*us,mx)).g,texture2D(a,min((u-s)*us,mx)).b);if(w>.001){vec3 B=vec3(texture2D(b,u+s).r,texture2D(b,u).g,texture2D(b,u-s).b);A=mix(A,B,w);}
+  A+=texture2D(g,u*ug).rgb*gl*(1.-w);A*=1.-d2*.42;A+=(h21(vUv*r+fract(t)*61.)-.5)*.035;gl_FragColor=vec4(A,1.);}`, { a: { value: main.texture }, b: { value: wallT.texture }, g: { value: b1.texture }, w: { value: 0 }, v: { value: 0 }, t: { value: 0 }, lens: { value: 0 }, gl: { value: .9 }, r: { value: new T.Vector2() }, us: { value: new T.Vector2(1, 1) }, ug: { value: new T.Vector2(1, 1) }, mx: { value: new T.Vector2(1, 1) } });
 
   // ---------- camera and world state ----------
   const P = new T.Vector3(), Q = new T.Vector3(), A3 = new T.Vector3(), B3 = new T.Vector3(); let W = 1, H = 1, yaw = 0, yawT = 0, tilt = 0, tiltT = 0, mxs = 0, mys = 0, mx = 0, my = 0, off = 0;
@@ -272,11 +294,11 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     for (let r = -2; r <= 2; r++) for (let c = 0; c < NS; c++) { const m = new T.Mesh(g, mats[0]), l = new T.Mesh(lg, labs[0]); m.rotation.y = l.rotation.y = -c * CA; wall.add(m, l); cards.push({ m, l, r, c, mats, labs }); } }
   const wl = { on: false, k: 0, yaw: 0, y: 0, vy: 0, vyaw: 0, pick: null }, worldAt = (c, r) => (((c + r * 3) % NS) + NS) % NS;
   function layout() { for (const o of cards) { const row = Math.round(wl.y / RH) + o.r, k = worldAt(o.c, row); o.k = k; o.row = row; o.m.material = o.mats[k]; o.l.material = o.labs[k]; o.m.position.y = o.l.position.y = wl.y - row * RH; } }
-  function thumb(k) { const w = thumbs[k].width, h = thumbs[k].height; aimAt(k, k, 0, w / h, false); cam.clearViewOffset(); U.uPA.value = 0; U.uRes.value.set(w, h); R.setRenderTarget(thumbs[k]); R.clear(); R.render(scene, cam); }
+  function thumb(k) { const w = thumbs[k].width, h = thumbs[k].height; aimAt(k, k, 0, w / h, false); cam.clearViewOffset(); U.uPA.value = 0; U.uRes.value.set(w, h); moveBlocks(); R.setRenderTarget(thumbs[k]); R.clear(); R.render(scene, cam); }
   U.uT.value = 12; for (let k = 0; k < NS; k++) { thumb(k); progress(.65 + .35 * (k + 1) / NS); await new Promise(r => setTimeout(r)); }
 
   // ---------- travelling ----------
-  let stop = 0, pull = 0, pos = still ? 0 : -.999, speed = 0, lock = 0, shown = -1, holding = false, t0 = performance.now(), panel = false, view = 'work'; const mod = i => ((i % NS) + NS) % NS;
+  const from = location.hash === '#psx' ? 1 : location.hash === '#connect' ? NS - 1 : 0; let stop = from, pull = 0, pos = still ? from : from - .999, speed = 0, lock = 0, shown = -1, holding = false, t0 = performance.now(), panel = false, view = 'work'; const mod = i => ((i % NS) + NS) % NS;
   const step = d => { stop += d; pull = 0; }, goTo = i => { let d = mod(i - stop); if (d > NS / 2) d -= NS; stop += d; pull = 0; };
   function setView(v) {
     view = v; $('#profile').classList.toggle('on', v === 'profile'); if (v !== 'work') setPanel(false);
@@ -288,7 +310,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
   $('#ruler').onclick = e => { const i = e.target.dataset.i; if (i) { goTo(+i); setView('work'); } };
   $('#open').onclick = () => { const k = mod(stop); if (k === 0) step(1); else setPanel(true); };
   function setPanel(on) { const s = STOPS[mod(stop)]; panel = on && !!s.h; $('#sheet').classList.toggle('on', panel); if (panel) fill(); }
-  function fill() { const k = mod(stop), s = STOPS[k]; if (!s.h) return setPanel(false); $('#sheet').innerHTML = `<button class="x" aria-label="Close">×</button><h2>${s.h}</h2><p>${s.t}</p><div class="m">${tex(s.eq)}</div><label for="knob">${s.k}</label><input id="knob" type="range" min="0" max="100" value="${Math.round(Kt[k] * 100)}">${s.note ? `<small>${s.note}</small>` : ''}${s.a ? `<a class="go" href="${s.a[0]}">${s.a[1]} ↗</a>` : ''}`; $('#knob').oninput = e => { Kt[k] = e.target.value / 100; }; $('#sheet .x').onclick = () => { setPanel(false); cv.focus({ preventScroll: true }); }; }
+  function fill() { const k = mod(stop), s = STOPS[k]; if (!s.h) return setPanel(false); $('#sheet').innerHTML = `<button class="x" aria-label="Close">×</button><h2>${s.h}</h2><p>${s.t}</p><div class="m">${tex(s.eq)}</div><label for="knob">${s.k}</label><input id="knob" type="range" min="0" max="100" value="${Math.round(Kt[k] * 100)}">${s.note ? `<small>${s.note}</small>` : ''}${s.a ? `<a class="go" href="${s.a[0]}">${s.a[1]} →</a>` : ''}`; $('#knob').oninput = e => { Kt[k] = e.target.value / 100; }; $('#sheet .x').onclick = () => { setPanel(false); cv.focus({ preventScroll: true }); }; }
   // size the title so its widest line fills a phone, and hang the equation just below it
   let chars = [], titlePx = 100;
   function fit() { const d = $('#title div'), s = STOPS[shown], n = Math.max(1, s.title.split('|').length); d.style.fontSize = '100px'; const w = Math.max(1, ...$$('#title .ln').map(l => l.offsetWidth ? (() => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect().width; })() : 1)); const px = Math.min(100 * W * (W < 760 ? .92 : .74) / w, H * (W < 760 ? .34 : .5) / n, W < 760 ? W * .3 : W * .135); d.style.fontSize = px + 'px'; titlePx = px; $('#under').style.top = Math.min(H / 2 + (s.title ? px * .84 * n / 2 + 16 : H * (W < 760 ? .16 : .24)), H - (W < 760 ? 200 : 180)) + 'px'; }
@@ -313,8 +335,21 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
 
   function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); const w = Math.round(W * dpr), h = Math.round(H * dpr); main.setSize(w, h); wallT.setSize(w, h); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); post.u.r.value.set(w, h); wcam.aspect = W / H; if (shown >= 0) fit(); } size(); addEventListener('resize', size);
 
+  // ---------- one picture: blocks, then the glow, at the current sharpness ----------
+  let scale = 1, most = 1; const part = (t, w, h) => { t.viewport.set(0, 0, w, h); return [w / t.width, h / t.height]; }, px1 = v => Math.max(2, Math.round(v * scale));
+  function paint() {
+    const w = px1(main.width), h = px1(main.height), gw = px1(b1.width), gh = px1(b1.height), us = part(main, w, h), ug = part(b1, gw, gh); part(b2, gw, gh); U.uRes.value.set(w, h); moveBlocks(); R.setRenderTarget(main); R.clear(); R.render(scene, cam);
+    const u = blur.u; u.t.value = main.texture; u.pre.value = 1; u.us.value.set(...us); u.mx.value.set(us[0] - 1 / main.width, us[1] - 1 / main.height); u.d.value.set(1.6 * us[0] / gw, 0); R.setRenderTarget(b2); R.render(blur.s, oc); u.t.value = b2.texture; u.pre.value = 0; u.us.value.set(...ug); u.mx.value.set(ug[0] - .5 / b1.width, ug[1] - .5 / b1.height); u.d.value.set(0, 1.6 * ug[1] / gh); R.setRenderTarget(b1); R.render(blur.s, oc);
+    post.u.us.value.set(...us); post.u.ug.value.set(...ug); post.u.mx.value.set(us[0] - .5 / main.width, us[1] - .5 / main.height);
+  }
+  // fit the work to this device before the first picture is shown
+  if (self.__force) { lod = self.__force[0]; scale = most = self.__force[1]; } else {
+    const p = new Uint8Array(4), time = v => { scale = v; const a = []; for (let i = 0; i < 4; i++) { const t = performance.now(); aimAt(1, 2, .5, W / H, true); paint(); R.setRenderTarget(null); R.render(post.s, oc); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); a.push(performance.now() - t); } return a.sort((x, y) => x - y)[1]; };
+    time(1); const full = time(1), fill = Math.max(.1, (full - time(.5)) / .75), fixed = Math.max(.1, full - fill); scale = clamp(Math.sqrt(Math.max(.5, 9 - fixed) / fill), .6, 1);
+  }
+
   // ---------- frame ----------
-  let prev = performance.now(), clock = 12, vs = 0, slow = 0, frames = 0, turn = 0, busy = true;
+  let prev = performance.now(), clock = 12, vs = 0, turn = 0, avg = 16, beat = 16, good = 0, seen = 0, since = 0, raised = false;
   function frame(now) {
     const dt = Math.min(.05, (now - prev) / 1000), raw = now - prev; prev = now; clock += dt * (still ? .15 : 1); U.uT.value = clock; const kf = r => 1 - Math.exp(-dt * r);
     if (!holding && now - last > 160) pull += (0 - pull) * kf(9);
@@ -326,7 +361,7 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
     const vis = wl.k > .02 || panel || view === 'profile' ? 0 : 1; tv = mix(tv, vis, kf(8)); const af = Math.abs(fr); for (const c of chars) { const m = ss(0, .44, af * (1 + c.d * .4)), o = (1 - m) * tv; c.e.style.opacity = o.toFixed(3); c.e.style.transform = `translate(${(c.a * m * 180 + c.x * m * .11 * titlePx).toFixed(2)}px,${(-Math.sign(fr) * m * 130 + c.b * m * 160).toFixed(2)}px) rotate(${(c.a * m * 50).toFixed(2)}deg)`; } $('#under').classList.toggle('out', af > .12 || !vis);
     if (wl.k < .999 && !cover) {
       aimAt(mod(a), mod(a + 1), f, W / H, true); const side = panel ? 1 : 0; off = mix(off, side, kf(4)); if (off > .002) { W < 760 ? cam.setViewOffset(W, H, 0, H * .2 * off, W, H) : cam.setViewOffset(W, H, W * .15 * off, 0, W, H); } else cam.clearViewOffset(); cam.updateMatrixWorld();
-      ray.setFromCamera(nd, cam); U.uRo.value.copy(ray.ray.origin); U.uRd.value.copy(ray.ray.direction); U.uPA.value = still ? 0 : pa; U.uRes.value.set(main.width, main.height); R.setRenderTarget(main); R.clear(); R.render(scene, cam);
+      ray.setFromCamera(nd, cam); U.uRo.value.copy(ray.ray.origin); U.uRd.value.copy(ray.ray.direction); U.uPA.value = still ? 0 : pa; paint();
       blur.u.t.value = main.texture; blur.u.pre.value = 1; blur.u.d.value.set(1.6 / b1.width, 0); R.setRenderTarget(b2); R.render(blur.s, oc); blur.u.t.value = b2.texture; blur.u.pre.value = 0; blur.u.d.value.set(0, 1.6 / b1.height); R.setRenderTarget(b1); R.render(blur.s, oc);
     }
     if (wl.k > .001 && !cover) {
@@ -334,12 +369,15 @@ vec3 c=vC*(.2+.95*d*d)+vC*s*.35+vec3(s*.12);c=mix(c,vC*1.15+.06,vE);float f=1.-e
       layout(); turn = (turn + 1) % NS; thumb(turn); const asp = W / H, full = 2 * Math.atan(Math.min(CHH / 2, CR * Math.sin(CW / 2) / asp) / CR) * 57.3, wide = asp < 1 ? 78 : 62; wcam.fov = mix(full, wide, wk); wcam.position.set(0, 0, 0); wcam.rotation.set(0, -wl.yaw, 0); wcam.updateProjectionMatrix(); wcam.updateMatrixWorld(); R.setClearColor('#0b0b0d', 1); R.setRenderTarget(wallT); R.clear(); R.render(wall, wcam); R.setClearColor('#000', 0);
     }
     if (!cover) { const q = post.u; q.w.value = ss(0, .3, wl.k); q.v.value = clamp(vs * .55, -1, 1) + (wl.on ? clamp(wl.vyaw * 4, -.5, .5) : 0); q.t.value = clock % 97; q.lens.value = wk; const bright = i => (STOPS[mod(i)].bg[1] > '#b' || [2, 5].includes(mod(i)) ? .25 : .95); q.gl.value = mix(bright(a), bright(a + 1), f); R.setRenderTarget(null); R.render(post.s, oc); }
-    // keep it smooth on slower devices: lower the resolution first, then the number of blocks
-    if (raw < 200 && !busy) { frames++; slow += raw; if (frames === 50) { const avg = slow / frames; frames = slow = 0; if (avg > 27 && !document.hidden) { if (dpr > 1.05) { dpr = Math.max(1, dpr - .35); size(); } else if (count > 96) { count = Math.max(96, Math.round(count * .8)); build(count); } } } } if (busy && now - t0 > 3500) busy = false;
+    // sharpness follows the frame rate; nothing is rebuilt while someone looks around
+    if (raw > 2 && raw < 250 && now - t0 > 900 && !self.__force) {
+      avg += (raw - avg) * .12; beat = seen++ < 60 ? (seen > 1 ? Math.min(beat, Math.max(raw, avg * .9)) : raw) : beat;
+      if (now - since > 420) { if (avg > Math.max(beat * 1.3, 18.5)) { if (scale > .5) { if (raised) most = scale * .9; scale = Math.max(.5, scale * .84); } else if (lod < sizes.length - 1) lod++; else scale = Math.max(.4, scale * .9); raised = false; since = now; good = 0; } else if (avg < Math.max(beat * 1.08, 17.2) && ++good > 240 && scale < most) { scale = Math.min(most, scale * 1.08); raised = true; good = 120; since = now; } }
+    }
     requestAnimationFrame(frame);
   }
-  let tv = 0; show(0); setView('work'); $('#load').classList.add('off'); prev = t0 = performance.now(); requestAnimationFrame(frame);
-  window.__go = i => { stop = pos = i; speed = 0; };
+  let tv = 0; show(from); setView('work'); $('#load').classList.add('off'); prev = t0 = performance.now(); requestAnimationFrame(frame);
+  window.__go = i => { stop = pos = i; speed = 0; }; window.__state = () => ({ pos, stop, scale, lod, view, panel }); window.__time = (a, f, v) => { scale = v; const p = new Uint8Array(4), o = []; for (let i = 0; i < 7; i++) { const t = performance.now(); aimAt(a, a + 1, f, W / H, true); paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); o.push(performance.now() - t); } return o.sort((x, y) => x - y)[3]; };
 })().catch(e => { console.error('3D unavailable', e); document.documentElement.classList.add('flat'); });
 </script>
 </body>
